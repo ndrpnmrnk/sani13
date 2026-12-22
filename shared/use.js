@@ -7,11 +7,11 @@ export const maxPan = mods => 3 + (mods.armor || 0);
 export function pickUse(w, p) {   // w: phase, cars, pan[], mods, stock, players, obj, stalls
   const n = w.cars.length, P = panelsOf(w.cars), CR = carryOf(p); if (p.mg) return { k: 'mg', off: 1 };
   for (const q of w.players) if (q.down && q !== p && q.n !== p.n && q.lv === p.lv && hyp(q.x - p.x, q.z - p.z) < 1.9) return { k: 'revive', q };
-  if (p.lv === 1 && p.carry) { const q = freeCell(w.cars, p.x, p.z); if (q) return { k: 'place', ...q }; }
+  if (p.lv === 1 && p.carry && w.phase === 'station') { const q = freeCell(w.cars, p.x, p.z); if (q) return { k: 'place', ...q }; }
   if (p.lv === 1 && w.phase === 'station') {
     if (hyp(p.x - FURN.x, p.z - FURN.z) < 1.55 && !p.coal && (w.fl || 0) < 3) return { k: 'upg', t: 'fl', c: FURN_UP[w.fl || 0] };
     if (hyp(p.x - COALBOX.x, p.z - COALBOX.z) < 1.7 && !p.coal && (w.mods.bunker || 0) < 3) return { k: 'upg', t: 'bk', c: BUNK_UP[w.mods.bunker || 0] };
-    let b = null, bd = 1.35; for (const q of w.cars.fu || []) if (q.l < 3) { const [x, z] = cellPos(q.c, q.i), d = hyp(p.x - x, p.z - z); if (d < bd) { bd = d; b = q; } } if (b) return { k: 'upg', t: 'fu', f: b };
+    let b = null, bd = 1.35; for (const q of w.cars.fu || []) { const [x, z] = cellPos(q.c, q.i), d = hyp(p.x - x, p.z - z); if (d < bd) { bd = d; b = q; } } if (b && !p.carry) return { k: 'upg', t: 'fu', f: b, max: b.l > 2 };
   }
   if (p.lv === 1) {
     const c0 = carAt(p.x, n), k0 = w.cars[c0], X0 = c0 > 0 ? carC(c0) : 0; if (k0 === 'kitch' && p.x - X0 > -3.6 && p.x - X0 < 1.4 && p.z < -.2 && w.phase !== 'station' && !p.fed) return { k: 'cup' }; if (k0 === 'casino' && hyp(p.x - X0 + 2.6, p.z + 1.35) < 1.85) return { k: 'spin' };
