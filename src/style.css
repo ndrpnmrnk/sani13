@@ -94,3 +94,5 @@ table{border-collapse:collapse;font-size:20px}td,th{padding:8px 20px;text-align:
 .slot:not(.f){width:40px;height:40px;opacity:.38;box-shadow:inset 0 0 0 1px #7d6a52;align-self:flex-end}.slot:not(.f)>div::after{width:8px;height:8px;border-width:1px}.slot:not(.f) .key{min-width:18px;height:18px;font-size:11px;padding:0 4px;left:-5px;top:-7px}.inv{align-items:flex-end}
 .slp{width:4.1vh;height:4.1vh}.slp img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;border-radius:50%}.rcd{background:#15101ae8;padding:3px 12px;font-size:16px;font-weight:600}.rcd b{letter-spacing:.14em;color:#ffd24a;margin-left:4px}.trl{display:grid;justify-items:center;background:#15101ae8;padding:4px 12px;font-size:16px}.trl small{font-size:14px;color:#b5a994}.lst .lvn{margin-left:2px}
 .npl{background:#120e16d0;padding:2px 9px 2px 3px;border-radius:12px;font-weight:600}
+.kit.k4 button{padding:6px 12px}.kit.k4{gap:5px}.kit.k4 button>svg{font-size:26px}@media(max-height:780px){.kit.k4 button{padding:4px 11px;font-size:13px;line-height:1.2}}
+.kit svg{flex:none;width:1em;height:1em}.kit.k4 button>svg{font-size:28px}

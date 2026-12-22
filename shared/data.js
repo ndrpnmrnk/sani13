@@ -1,5 +1,5 @@
 // Весь баланс игры в одном файле.
-export const MAXP = 4, HERO_IDS = ['klaus', 'sneg', 'nut', 'kramp', 'samo', 'matr', 'sharm', 'piro'], FREE = ['klaus', 'sneg', 'nut', 'kramp', 'sharm'];
+export const MAXP = 4, HERO_IDS = ['klaus', 'sneg', 'nut', 'kramp', 'samo', 'matr', 'sharm', 'piro', 'murka'], FREE = ['klaus', 'sneg', 'nut', 'kramp', 'sharm', 'murka'];
 export const HEROES = {
   klaus: { name: 'Клаус', role: 'Рубака', color: '#d8323f', hp: 5, speed: 5.4, dmg: 2, cd: .42, range: 2.7, arc: 1.15, kb: 1.1, bars: [4, 4, 4], aCd: 7,
     k: ['Топор', 'Рубит широкой дугой'], a: ['Мешок по кругу', 'Крутит мешок, бьёт всех вокруг и сам неуязвим'], u: ['Чёрный список', 'Кидает мешок со взрывчаткой'] },
@@ -17,6 +17,8 @@ export const HEROES = {
     k: ['Звуковая волна', 'Бьёт слабо, зато проходит сквозь стены'], a: ['Большой вальс', 'Шесть секунд друзья в кругу быстрее бегают, чаще бьют и лечатся по четверти сердца'], u: ['Тихая ночь', 'Враги засыпают, упавшие друзья встают, остальным плюс сердце'], p: 'Поднимает друзей вдвое быстрее' },
   piro: { name: 'Пиротехник', role: 'Подрывник', color: '#ff8a3a', hp: 4, speed: 5.3, dmg: 2.7, cd: .72, range: 11, arc: 0, kb: 1.6, bars: [3, 4, 5], aCd: 9, lob: 2.1,
     k: ['Мортирка', 'Ракета падает туда, куда вы целитесь, и взрывается'], a: ['Петарды', 'Рассыпает веером хлопающие петарды'], u: ['Праздничный салют', 'На толпу сыплются четырнадцать ракет'] },
+  murka: { name: 'Мурка', role: 'Тень', color: '#efe24a', hp: 4, speed: 5.9, dmg: 1.25, cd: .27, range: 2.55, arc: 1.05, kb: .55, bars: [3, 5, 4], aCd: 4.2, sCd: 9, reach: 7.6,
+    k: ['Стальной веер', 'Быстро режет вблизи, то слева, то справа'], a: ['Веер вразлёт', 'Летит вперёд и обратно, режет всех на пути. Пока его нет, бьёт когтями'], s: ['Кошкина тень', 'Прыжок к прицелу. Враги бросаются на оставленную тень, и она лопается льдом'], u: ['Полночь', 'Пять секунд неуязвима, вихрь ударов затягивает и режет всех рядом'] },
 };
 export const T = { elf: 0, snowman: 1, ginger: 2, mimic: 3, deer: 4, boss: 5, head: 6, wolf: 7, sled: 8, jack: 9, treem: 10, frost: 11, stag: 12, rival: 13, table: 14, clock: 15, gold: 16 };
 export const BOSS = new Set([5, 12, 13, 14, 15]), RIDEB = new Set(['stag', 'rival']);   // RIDEB нападают на ходу, остальные ждут на пути
@@ -39,7 +41,10 @@ export const E = [
   { k: 'clock', hp: 185, r: 1.75, sp: 0, dmg: 1, td: 3, reach: 9, wind: .9, cd: 1.8, coal: 0, cost: 60 },
   { k: 'elfg', hp: 7, r: .42, sp: 6.1, dmg: 0, td: 0, reach: 0, wind: 1, cd: 9, coal: 0, cost: 1 },
 ];
-export const hpMul = (t, leg, n) => BOSS.has(t) ? (.4 + .5 * n) * (leg < 4 ? .82 : 1) : t === T.elf || t === T.head ? (leg > 6 ? 1 + (leg - 6) * .2 : 1) : 1 + Math.max(0, leg - 2) * .1;
+// сложность под размер команды: врагов столько же, меняется урон по поезду и запас сил босса. leg — номер волны, hp — сколько осталось у поезда
+export const CREW = [null, { wall: .36, train: .2, last: .45, boss: .42, heat: .82 }, { wall: .74, train: .62, last: .7, boss: 1.05, heat: .92 }, { wall: .9, train: .84, last: .85, boss: 1.7, heat: 1 }, { wall: 1, train: 1, last: .9, boss: 2.3, heat: 1 }];
+export const crew = n => CREW[Math.max(1, Math.min(4, n | 0))], early = leg => Math.min(1, .76 + .06 * leg), wallK = (n, leg) => crew(n).wall * early(leg), trainK = (n, leg, hp) => crew(n).train * early(leg) * (hp < 35 ? crew(n).last : 1);
+export const hpMul = (t, leg, n) => BOSS.has(t) ? crew(n).boss * (leg < 4 ? .82 : 1) : t === T.elf || t === T.head ? (leg > 6 ? 1 + (leg - 6) * .2 : 1) : 1 + Math.max(0, leg - 2) * .1;
 // вагоны и навесное: цена в гайках
 export const CARS = { coach: { n: 'Пассажирский', cost: 0 }, gun: { n: 'Оружейный', cost: 90, d: 'Два пулемёта у окон' }, med: { n: 'Лазарет', cost: 80, d: 'Внутри лечит' }, work: { n: 'Мастерская', cost: 85, d: 'Сама латает дыры' }, coal: { n: 'Угольный', cost: 70, d: 'Топит сам, +20 мест для угля' },
   kitch: { n: 'Ресторан', cost: 75, d: 'Чашка шоколада каждому раз в перегон. Держите E у стойки' }, tesla: { n: 'Электровагон', cost: 110, d: 'Сам бьёт током тех, кто лезет рядом' }, casino: { n: 'Казино', cost: 65, d: 'E у рулетки: ставка 10 гаек' }, armor: { n: 'Броневагон', cost: 95, d: 'Он и соседние вагоны держат вдвое больше ударов' } };
@@ -68,7 +73,7 @@ export const MGH = { shot: .0165, cool: .24, lock: 1.6 };   // перегрев 
 export const lv = (p, k) => (p.up && p.up[k]) || 0;
 export function stats(p, F) {
   const h = HEROES[p.hero], s = p.shell || 0;
-  return { hp: h.hp + lv(p, 'hp'), speed: h.speed * (1 + .08 * lv(p, 'speed')) * (1 + s * .13) * (p.lv ? 1 + fuv(F, 'samov') / 100 : 1), dmg: h.dmg * (1 + .2 * lv(p, 'dmg')) * (1 + fuv(F, 'rack') / 100), aCd: h.aCd * Math.pow(.84, lv(p, 'cd')) * (1 - fuv(F, 'gram') / 100), range: h.range, arc: h.arc, cd: h.cd * (1 - s * .1), mag: h.mag || 0, spin: 1.4, scale: 1 - s * .19, dash: 1.05 * (lv(p, 'dash') ? .7 : 1) };
+  return { hp: h.hp + lv(p, 'hp'), speed: h.speed * (1 + .08 * lv(p, 'speed')) * (1 + s * .13) * (p.lv ? 1 + fuv(F, 'samov') / 100 : 1), dmg: h.dmg * (1 + .2 * lv(p, 'dmg')) * (1 + fuv(F, 'rack') / 100), aCd: h.aCd * Math.pow(.84, lv(p, 'cd')) * (1 - fuv(F, 'gram') / 100), sCd: (h.sCd || 0) * Math.pow(.84, lv(p, 'cd')) * (1 - fuv(F, 'gram') / 100), range: h.range, arc: h.arc, cd: h.cd * (1 - s * .1), mag: h.mag || 0, spin: 1.4, scale: 1 - s * .19, dash: 1.05 * (lv(p, 'dash') ? .7 : 1) };
 }
 export const price = (cost, n, bought = 0) => Math.round(cost * (.55 + .45 * n) * (1 + .3 * bought));
 // уровень аккаунта: силы не даёт, только открывает новое в забегах
@@ -78,7 +83,7 @@ export const levelOf = xp => { let l = 1, x = xp || 0; while (l < LVMAX && x >= 
 export const openAt = (t, k, l) => !Object.entries(UNLOCK).some(([q, [a, b]]) => a === t && b === k && l < +q);
 // лутбоксы
 export const BOX = { price: 100, dup: 35, pity: 10, odds: { hero: .08, outfit: .56, paint: .36 } };
-export const OUTFITS = { klaus: ['Полярник', 'Старый капитан'], sneg: ['Рубиновая прима', 'Лунная вдова'], nut: ['Гвардеец', 'Стальной рыцарь'], kramp: ['Пристав', 'Костяной лесник'], samo: ['Водолаз', 'Чайный мастер'], matr: ['Малахитовая', 'Полночная'], sharm: ['Капельмейстер', 'Лунный театр'], piro: ['Дракон', 'Сапёр'] };
+export const OUTFITS = { klaus: ['Полярник', 'Старый капитан'], sneg: ['Рубиновая прима', 'Лунная вдова'], nut: ['Гвардеец', 'Стальной рыцарь'], kramp: ['Пристав', 'Костяной лесник'], samo: ['Водолаз', 'Чайный мастер'], matr: ['Малахитовая', 'Полночная'], sharm: ['Капельмейстер', 'Лунный театр'], piro: ['Дракон', 'Сапёр'], murka: ['Кармин', 'Серебряный век'] };
 // трофеи боссов: до конца забега едут на поезде
 export const TROPHY = { 5: { n: 'Пулемёт Дона', d: 'Стоит на крыше паровоза и стреляет сам', k: 'boss' }, 15: { n: 'Колокол курантов', d: 'Звонит и оглушает врагов вокруг поезда', k: 'clock' }, 14: { n: 'Скатерть-самобранка', d: 'Подкармливает самого раненого: полсердца раз в 7 секунд', k: 'table' }, 12: { n: 'Рога хозяина леса', d: 'Стены держат удар на треть лучше', k: 'stag' }, 13: { n: 'Котёл экспресса', d: 'Поезд быстрее, топка гаснет медленнее', k: 'rival' } };
 export const FIRST = 80, AGAIN = [25, 12, 5];   // бубенцы за босса: первая победа и повторы за день

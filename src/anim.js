@@ -18,6 +18,33 @@ export function hero(h, v, q, p, me, dt, G) {
   if (h === 'klaus') { const to = (A < .24 ? sw : -sw) > 0 ? 0 : Math.PI; v.roll ??= to; v.roll += (to - v.roll) * Math.min(1, dt * (A < .24 ? 40 : 15)); q.roll = p.spin ? 0 : v.roll; }
   if (h === 'klaus' && !p.spin && A < .05) { P.tw = -sw * 1.3; P.ry = -sw * .55; P.ly = P.ry * .8; P.rz += .3; P.lz += .3; P.er = P.el = .1; P.tp = .05; P.hy = sw * .5; P.wz += .25; K = 1500; D = 46; }
   else if (h === 'klaus' && !p.spin && A < .6) { const e = A < .24 ? 1 : cl(1 - (A - .24) / .36, 0, 1); P.tw = sw * 1.3 * e; P.ry = sw * .5 * e; P.ly = P.ry * .8; P.rz += .12 * e; P.lz += .12 * e; P.er = -.12 * e; P.el = -.1 * e; P.wz -= .12 * e; P.tp -= .18 * e; P.hy = -sw * .55 * e; P.l0 += .3 * sw * e; P.l1 -= .3 * sw * e; P.kl -= .3 * e; P.kr -= .3 * e; P.up -= .07 * e; K = 620; D = 31; }
+  if (h === 'murka') {   // своя пластика: стойка с рукой на бедре, походка по одной линии, низкий бег, серия из трёх ударов
+    const fo = v.fo, R_ = cl((v.sp - 2.6) / 2.4, 0, 1), W_ = mv * (1 - R_), I_ = id; let open = 0;
+    // покой: вес на одной ноге, веер сложен у плеча, левая на бедре
+    P.rz += -.42 * I_; P.er += .95 * I_; P.ry += .12 * I_; P.wz += -.1 * I_; P.lz += -1.02 * I_; P.ly += .62 * I_; P.el += 1.15 * I_; P.tr += (.07 + .03 * wt) * I_; P.tw += -.16 * I_; P.hy += .2 * I_; P.l0 += .1 * I_; P.l1 -= .14 * I_; P.kr -= .12 * I_;
+    // шаг: бёдра качаются, плечи навстречу; бег: корпус низко, руки отведены назад
+    P.tr += w * .13 * W_; P.tw += w * .16 * W_; P.rz += (-.95 - w * .3) * W_; P.lz += (-1.0 + w * .34) * W_; P.er += .5 * W_; P.el += .25 * W_; P.hy -= w * .1 * W_;
+    P.l0 += w * .32 * R_ * dir; P.l1 -= w * .32 * R_ * dir; P.kl -= .3 * R_; P.kr -= .3 * R_; P.tp -= .3 * f * R_; P.hz += .3 * f * R_; P.up -= .07 * R_; P.rz += (-1.95 + w * .16) * R_; P.lz += (-1.95 - w * .16) * R_; P.ry += .34 * R_; P.ly -= .34 * R_; P.er += .22 * R_; P.el += .22 * R_; P.wz -= .5 * R_;
+    if (v.idle > 2.6 && !fo) {   // три сценки по очереди: обмахивается веером, умывается лапой, потягивается
+      const n_ = (v.idle - 2.6) / 3.6, u = n_ - Math.floor(n_), k = Math.floor(n_) % 3, e = Math.min(1, env(u) * 2.2), z = S(v.idle * 8.5);
+      if (k === 0) { open = e; P.rz += .42 * e; P.ry += -.3 * e; P.er += .35 * e; P.wz += (.2 + z * .2) * e; P.wx += .12 * e; P.hy -= .2 * e; P.hx += .12 * e; P.hz += .1 * e; }
+      if (k === 1) { P.lz += 1.75 * e; P.ly -= .95 * e; P.el += (.75 + z * .2) * e; P.hz -= .22 * e; P.hx += (.16 + z * .07) * e; P.hy += .16 * e; }
+      if (k === 2) { P.lz += 2.5 * e; P.rz += 2.1 * e; P.el -= 1.1 * e; P.er -= .8 * e; P.ly -= .3 * e; P.tp += .24 * e; P.hz += .36 * e; P.up += .07 * e; P.tr += .1 * S(v.idle * 1.6) * e; }
+    }
+    if (p.mid) { v.spin += dt * 24; q.a = p.a + v.spin; open = 1; for (const k of ['tw', 'hy', 'rx', 'lx', 'wx', 'wy']) P[k] = 0; P.lz = P.rz = .1; P.ly = -1.1; P.ry = .8; P.el = P.er = -.1; P.wz = 0; P.up = .12 + S(t * 13) * .05; P.l0 = .55; P.l1 = -.5; P.kl = -.9; P.kr = -.25; P.tp = -.1; P.tr = .12; K = 420; }
+    else if (v.lp > 0) { v.lp -= dt; const e = env(1 - v.lp / .3); P.tp = -.75; P.up = .8 * e; P.l0 = 1.1 - e * .5; P.l1 = -1.1; P.kl = -1.3; P.kr = -.7; P.rz = -2.1; P.lz = .55; P.el = .1; P.hz = .55; v.ld = .22; K = 640; D = 30; }
+    else if (v.tw8 > 0) { v.tw8 -= dt; const e = 1 - v.tw8 / .3, k = e < .3 ? e / .3 : 1 - (e - .3) / .7, s_ = e < .3; open = 1; P.tw = (s_ ? 1.3 : -1.15) * k; P.ry = (s_ ? 1 : -.8) * k; P.rz = .12 * k; P.er = s_ ? .5 * k : -.15; P.lz = (s_ ? .1 : -.9) * k; P.ly = -.6 * k; P.el = .2; P.hy = -P.tw * .7; P.l0 = .5 * k; P.l1 = -.5 * k; P.kl = -.5 * k; P.kr = -.2 * k; P.tp = -.2 * k; K = 900; D = 38; }
+    else if (v.pick > 0 && !p.use) { P.rz = .5; P.er = .2; P.ry = -.2; P.hz = .25; P.up = .05; open = 1; }
+    else if (A < .42) {   // удар, обратный удар, разворот вокруг себя
+      const c3 = v.cb === 2, H_ = c3 ? .2 : .12, e = A < H_ ? 1 : cl(1 - (A - H_) / .24, 0, 1), L_ = fo && sw < 0, z = sw; open = fo ? 0 : 1; for (const k of ['rz', 'lz', 'er', 'el', 'ry', 'ly', 'wz', 'tw', 'tr', 'hy']) P[k] *= 1 - e;
+      P.tw += z * (c3 ? .5 : 1.2) * e; P.hy -= z * .75 * e; P.tp -= .2 * e; P.up -= (c3 ? -.1 : .08) * e; P[L_ ? 'ly' : 'ry'] += z * .85 * e; P[L_ ? 'lz' : 'rz'] += (fo ? .3 : .02) * e; P[L_ ? 'el' : 'er'] -= .1 * e; P[L_ ? 'ry' : 'ly'] -= z * .5 * e; P[L_ ? 'rz' : 'lz'] -= 1.5 * e; P[L_ ? 'er' : 'el'] += .35 * e; if (!fo) { P.wx += z * .35 * e; P.wy += z * .25 * e; }
+      P.l0 += .55 * z * e; P.l1 -= .55 * z * e; P.kl -= (z > 0 ? .75 : .15) * e; P.kr -= (z > 0 ? .15 : .75) * e; if (c3) { const u = cl(A / .24, 0, 1); q.a = p.a + z * 6.2832 * (1 - (1 - u) ** 2.4); q.la = q.a; P.kl -= .5 * e; } K = 1150; D = 43;
+    }
+    if (v.ld > 0 && !(v.lp > 0)) { v.ld -= dt; const e = cl(v.ld / .22, 0, 1); P.up -= .3 * e; P.kl -= 1.1 * e; P.kr -= .8 * e; P.l0 += .6 * e; P.l1 -= .2 * e; P.tp -= .4 * e; P.lz -= .6 * e; }   // мягко приземлилась
+    v.fan = (v.fan || 0) + cl((open - (v.fan || 0)) * 1.6, -5.5 * dt, 20 * dt); q.fan = cl(v.fan, 0, 1);
+    // хвост: волна от основания к кончику, отстаёт на поворотах, на бегу вытянут
+    const da = Math.atan2(S(p.a - (v.pa8 ?? p.a)), C(p.a - (v.pa8 ?? p.a))); v.pa8 = p.a; v.tl = cl((v.tl || 0) + da * .9, -1.1, 1.1); v.tl *= Math.exp(-dt * 6); const hot = A < .5 || p.mid ? 1 : 0; q.tail = []; for (let i = 0; i < 4; i++) { const w_ = t * (hot ? 9 : 2.1) - i * .85; q.tail.push(S(t * 1.3 - i * .6) * .09 - .3 * R_ * (i < 2 ? 1 : .8), S(w_) * (.14 + i * .13) * (hot ? 1.3 : 1) + v.tl * (.35 + i * .2)); }
+  }
   if (h === 'nut' && A < .36 && !p.shield) { const e = A < .11 ? 1 : cl(1 - (A - .11) / .2, 0, 1); P.tw = -sw * .85 * e; P[sw > 0 ? 'er' : 'el'] = .62 - .78 * e; P[sw > 0 ? 'rz' : 'lz'] = .22 * e; P[sw > 0 ? 'ry' : 'ly'] = sw * .85 * e; P[sw > 0 ? 'el' : 'er'] = .62 + .35 * e; P.tp -= .13 * e; P.hy = sw * .5 * e; P.l0 -= sw * .3 * e; P.l1 += sw * .3 * e; q.x += C(p.a) * .16 * e; q.z += S(p.a) * .16 * e; K = 900; D = 38; }
   if (h === 'matr' && A < .4) { const e = A < .08 ? 1 : cl(1 - (A - .08) / .3, 0, 1); P.lz = P.rz = .55 * e; P.el = P.er = -.35 * e; P.ly = .3 * e; P.ry = -.3 * e; P.tp -= .3 * e; P.l0 += .5 * e; P.l1 -= .4 * e; P.kl -= .3 * e; P.hz = .2 * e; K = 780; D = 34; }   // толкает шар
   if (h === 'kramp' && A < .5) { const e = A < .18 ? 1 : cl(1 - (A - .18) / .3, 0, 1), y = A > .18 ? Math.sin((A - .18) * 26) * .12 * e : 0; P.tw = .85 * e - (A > .18 ? .55 * e : 0); P.rz = .14 * e + y; P.ry = .35 * e; P.er = -.15 * e + (A > .18 ? .5 * e : 0); P.lz += .5 * e; P.el += .4 * e; P.ly = -.4 * e; P.tp -= .15 * e; P.hy = -.6 * e; K = 520; D = 27; } else if (h === 'kramp' && !p.use && !p.mg) { P.tw -= .28; P.rz += .16; P.er += .3; P.el += .25; P.hy += .25; }

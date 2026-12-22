@@ -6,7 +6,7 @@ export const U = { uOK: { value: 1 },
   uL: { value: Array.from({ length: NL }, () => new THREE.Vector4(0, 0, 0, 1)) }, uLC: { value: Array.from({ length: NL }, () => new THREE.Vector3()) }, uNL: { value: 0 },
   uPlay: { value: 0 }, uMS: { value: 1 }, uC: { value: Array.from({ length: NC }, (_, i) => new THREE.Vector4(-76 + i * 2, 0, 0, 0)) }, uS: { value: 0 }, uCam: { value: new THREE.Vector3(0, 30, 20) }, uBio: { value: new THREE.Vector4(1, 0, 0, 0) }, uTint: { value: new THREE.Vector3(1, 1, 1) }, uCar: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, 0)) }, uT: { value: Array.from({ length: 16 }, (_, i) => new THREE.Vector4(i, i, 0, 0)) }, uTN: { value: 2 }, uMelt: { value: null },
 };
-const BEND = /* glsl */`uniform vec4 uC[${NC}]; vec3 bend(vec3 p){ float u=clamp((p.x+76.)*.5,0.,float(NC1)-.001); int i=int(u); float f=u-float(i); vec4 a=uC[i],b=uC[i+1]; vec4 c=mix(a,b,f); float s=sin(c.z),k=cos(c.z); float e=(p.x+76.)*.5-u; return vec3(c.x-s*p.z+k*e*2.,p.y+c.w,c.y+k*p.z+s*e*2.); }
+export const BEND = /* glsl */`uniform vec4 uC[${NC}]; vec3 bend(vec3 p){ float u=clamp((p.x+76.)*.5,0.,float(NC1)-.001); int i=int(u); float f=u-float(i); vec4 a=uC[i],b=uC[i+1]; vec4 c=mix(a,b,f); float s=sin(c.z),k=cos(c.z); float e=(p.x+76.)*.5-u; return vec3(c.x-s*p.z+k*e*2.,p.y+c.w,c.y+k*p.z+s*e*2.); }
 // вагоны жёсткие: внутри каждого прямая, гнутся только переходы; w — насколько точка принадлежит поезду
 uniform vec4 uT[16]; uniform int uTN;
 vec3 bendT(vec3 p){ int j=0; for(int i=0;i<15;i++){ j=i; if(i>=uTN-2||p.x<uT[i+1].x) break; } vec4 a=uT[j],b=uT[j+1]; float f=(p.x-a.x)/(b.x-a.x); vec2 d=normalize(b.yz-a.yz),c=mix(a.yz,b.yz,f); return vec3(c.x-d.y*p.z,p.y+mix(a.w,b.w,f),c.y+d.x*p.z); }
