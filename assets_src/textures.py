@@ -61,7 +61,7 @@ for k in range(8):   # splats: 0-3 radial, 4-7 directional (+x)
 nz=tn(12,3,80)[::4,::4]; rr=np.hypot(px,py); an=np.arctan2(py,px)
 cell(8,np.clip(1-((px/.8)**2+(py/.42)**2),0,1)**.5*.9+0*nz,'2b3358','3a4470',nz)                         # footprint
 cell(9,np.clip((.8-rr+(nz-.5)*.5)*3,0,1)*.92,'0b090d','2a2024',nz)                                       # scorch
-cell(10,np.clip(1-rr,0,1)**1.4,'000000','000000',nz)                                                     # soft blob
+cell(10,np.clip(1-rr,0,1)**1.4,'ffffff','ffffff',nz)                                                     # soft blob
 cell(11,np.clip(1-np.abs(rr-.84)*22,0,1),'ffffff','ffffff',nz)                                           # ring
 ray=np.clip(1-np.abs(((an/6.2832*24)%1)-.5)*7,0,1)*(rr>.62)*(rr<.8); star=np.clip(1-np.abs(rr-.55*np.cos(np.pi/5)/np.cos((an%(2*np.pi/5))-np.pi/5))*26,0,1)
 cell(12,np.clip(np.clip(1-np.abs(rr-.93)*40,0,1)+np.clip(1-np.abs(rr-.6)*45,0,1)+ray+star,0,1)*fade,'ffffff','ffffff',nz)   # occult sigil

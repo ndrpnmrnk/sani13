@@ -1,4 +1,5 @@
 // Геометрия поезда. x отсчитывается от паровоза, вперёд +x. Уровни: 0 земля, 1 внутри, 2 крыша.
+import { FU } from './data.js';
 export const W = 2.6, IN = 2.2, LOCO = { x0: -6, x1: 6.4 }, FURN = { x: -1.55, z: 0 }, LVY = [0, 1.17, 4.02];
 export const carX = i => i === 0 ? { x0: LOCO.x0, x1: LOCO.x1 } : { x0: -17 - 11 * (i - 1), x1: -7 - 11 * (i - 1) };
 export const carC = i => i === 0 ? -3.1 : -12 - 11 * (i - 1);
@@ -6,24 +7,26 @@ export const gapX = i => -6.5 - 11 * i;             // площадка посл
 export const rear = n => carX(n - 1).x0;
 export const COALBOX = { x: -8.3, z: 1.35 }, TREE = { x: -12, z: 0, r: 1.25 };
 // мебель: круги, через которые нельзя пройти (dx, z, r)
-const F = { loco: [], tree: [[0, 0, 1.2], [3.7, -1.35, .75], [-3.3, -1.7, .75], [-3.3, 1.7, .6], [2.6, -1.8, .4]], kitch: [[-3.6, -1.8, .7], [-2.4, -1.8, .7], [-1.2, -1.8, .7], [0, -1.8, .7], [.8, -1.8, .6], [-3.4, 1.75, .5], [-1.4, 1.75, .5], [.6, 1.75, .5], [2.8, -1.95, .6], [3.6, -1.95, .6]], tesla: [[-2.9, 0, .8], [2.9, 0, .8], [-.8, 1.95, .6], [.3, 1.95, .6], [.9, 1.95, .6], [-.8, -1.95, .6], [.3, -1.95, .6], [.9, -1.95, .6]], casino: [[-2.6, -1.35, 1.0], [.7, -1.65, .75], [2.0, -1.65, .75], [-3.3, 1.95, .6], [-1.9, 1.95, .6], [-.5, 1.95, .6], [.9, 1.95, .6]], armor: [[-1.6, 1.9, .65], [1.6, 1.9, .65], [-1.6, -1.9, .65], [1.6, -1.9, .65]], coach: [-3.3, -.9].flatMap(x => [[x - .85, 1.75, .55], [x + .85, 1.75, .55], [x - .85, -1.75, .55], [x + .85, -1.75, .55]]), gun: [[-3.6, 2.1, .55], [3.7, 2.1, .55], [-3.6, -2.1, .55], [3.7, -2.1, .55]], med: [[-3.2, 1.9, .7], [-2.4, 1.9, .6], [.2, 1.9, .7], [-3.2, -1.9, .7], [.2, -1.9, .7], [3.6, -1.6, .5], [3.7, 1.8, .5]], work: [[-3.2, -1.9, .65], [-1.6, -1.9, .65], [2.8, -1.6, .7], [-3.2, 2.05, .55], [-.6, 2.05, .55], [2.4, 2.05, .55]], coal: [[-3, 1.8, .7], [-1.2, 1.8, .7], [.8, 1.8, .7], [2.6, 1.8, .7], [-3, -1.8, .7], [-1.2, -1.8, .7], [.8, -1.8, .7], [2.6, -1.8, .7]] };
-// мебель с барахолки ставится в клетки вдоль стен; клетка свободна, если не задевает обстановку вагона
-const CX = [-4.45, -3.35, -2.25, -1.15, -.05, 1.05, 2.15, 3.25, 4.35], CS = {};
-export function cellsOf(k) { return CS[k] ||= k === 'loco' ? [] : CX.flatMap((x, i) => [1, -1].map((s, j) => ({ i: i * 2 + j, x, z: s * 1.9 }))).filter(q => k !== 'tree' && F[k].every(f => Math.hypot(f[0] - q.x, f[1] - q.z) > f[2] + .42)); }   // у ёлки тесно, там мебель не ставим
-export const cellPos = (c, i) => [carC(c) + CX[i >> 1], i % 2 ? -1.9 : 1.9];
-const fuAt = q => [CX[q.i >> 1], q.i % 2 ? -2.02 : 2.02, .36];
-export function freeCell(cars, x, z, R = 1.9) { let b = null, bd = R; const n = cars.length; for (let c = 1; c < n; c++) { if (Math.abs(carC(c) - x) > 6.5) continue; for (const q of cellsOf(cars[c])) { if ((cars.fu || []).some(f => f.c === c && f.i === q.i)) continue; const d = Math.hypot(carC(c) + q.x - x, q.z - z); if (d < bd) { bd = d; b = { c, i: q.i }; } } } return b; }
+const F = { loco: [], tree: [[0, 0, 1.2], [3.7, 1.75, .72], [-3.3, -1.7, .75], [-3.3, 1.7, .6], [2.6, -1.8, .4]], kitch: [[-3.6, -1.8, .7], [-2.4, -1.8, .7], [-1.2, -1.8, .7], [0, -1.8, .7], [.8, -1.8, .6], [-3.4, 1.75, .5], [-1.4, 1.75, .5], [.6, 1.75, .5], [2.8, -1.95, .6], [3.6, -1.95, .6]], tesla: [[-2.9, 0, .8], [2.9, 0, .8], [-.8, 1.95, .6], [.3, 1.95, .6], [.9, 1.95, .6], [-.8, -1.95, .6], [.3, -1.95, .6], [.9, -1.95, .6]], casino: [[-2.6, -1.35, 1.0], [.7, -1.65, .75], [2.0, -1.65, .75], [-3.3, 1.95, .6], [-1.9, 1.95, .6], [-.5, 1.95, .6], [.9, 1.95, .6]], armor: [[-1.6, 1.9, .65], [1.6, 1.9, .65], [-1.6, -1.9, .65], [1.6, -1.9, .65]], coach: [-3.3, -.6, 2.3].flatMap(x => [[x - .85, 1.75, .55], [x + .85, 1.75, .55], [x - .85, -1.75, .55], [x + .85, -1.75, .55]]), gun: [[-3.6, 2.1, .55], [3.7, 2.1, .55], [-3.6, -2.1, .55], [3.7, -2.1, .55]], med: [[-3.2, 1.9, .7], [-2.4, 1.9, .6], [.2, 1.9, .7], [-3.2, -1.9, .7], [.2, -1.9, .7], [3.6, -1.6, .5], [3.7, 1.8, .5]], work: [[-3.2, -1.9, .65], [-1.6, -1.9, .65], [2.8, -1.6, .7], [-3.2, 2.05, .55], [-.6, 2.05, .55], [2.4, 2.05, .55]], coal: [[-3, 1.8, .7], [-1.2, 1.8, .7], [.8, 1.8, .7], [2.6, 1.8, .7], [-3, -1.8, .7], [-1.2, -1.8, .7], [.8, -1.8, .7], [2.6, -1.8, .7]] };
+// мебель с барахолки стоит в кабине паровоза на сетке: 7 клеток вдоль, по две у каждой стены; середина всегда свободна
+export const GR = { x0: -5.72, c: .62, nx: 7, z: [-2.44, -1.82, 1.2, 1.82] };
+export const fuSize = (k, r) => r & 1 ? [FU[k].s[1], FU[k].s[0]] : FU[k].s;
+export const fuRect = q => { const [w, h] = fuSize(q.k, q.r), x = GR.x0 + q.x * GR.c, z = GR.z[q.y]; return [x, z, x + w * GR.c, z + h * GR.c]; };
+export const fuPos = q => { const r = fuRect(q); return [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2]; };
+export function fuFits(fu, k, x, y, r) { if (!FU[k]) return false; const [w, h] = fuSize(k, r); if (!(x >= 0 && y >= 0) || x + w > GR.nx || y + h > 4 || (y < 2 && y + h > 2)) return false; for (const q of fu || []) { const [a, b] = fuSize(q.k, q.r); if (x < q.x + a && q.x < x + w && y < q.y + b && q.y < y + h) return false; } return true; }
+export function fuSpot(fu, k) { for (const r of [0, 1]) for (const y of [0, 1, 2, 3]) for (let x = 0; x < GR.nx; x++) if (fuFits(fu, k, x, y, r)) return { x, y, r: r + (y > 1 ? 2 : 0) }; return null; }   // первое место, куда вещь влезет
+const pushFu = (o, fu, R) => { for (const q of fu) { const [x0, z0, x1, z1] = fuRect(q), a = o.x - x0 + R, b = x1 + R - o.x, c = o.z - z0 + R, d = z1 + R - o.z; if (a <= 0 || b <= 0 || c <= 0 || d <= 0) continue; const w = z0 < 0 ? d : c, m = Math.min(a, b, w); if (m === w) o.z = z0 < 0 ? z1 + R : z0 - R; else if (m === a) o.x = x0 - R; else o.x = x1 + R; } };
 export const closed = k => k !== 'loco' && k !== 'tree';
 export function carAt(x, n) { if (x > LOCO.x1) return -1; if (x >= LOCO.x0) return 0; const i = Math.floor((-7 - x) / 11) + 1; if (i < 1 || i >= n) return -1; return x >= carX(i).x0 && x <= carX(i).x1 ? i : -1; }
 export function nearGap(x, n) { let b = -1, d = 1e9; for (let i = 0; i < n; i++) { const q = Math.abs(gapX(i) - x); if (q < d) { d = q; b = i; } } return [b, d]; }
 export function inLim(x, n) {                       // полуширина прохода внутри поезда
   if (x > -1.15 || x < rear(n) - .9) return 0; const [, d] = nearGap(x, n); if (d < .62) return IN; if (d < 1.0) return .82; return IN;
 }
-export function moveIn(o, nx, nz, cars, moving) {   // шаг внутри вагонов; возвращает новый уровень
+export function moveIn(o, nx, nz, cars, moving, foe) {   // шаг внутри вагонов; возвращает новый уровень
   const n = cars.length; let L = inLim(nx, n); if (L > 0 && Math.abs(o.z) <= L + .05) o.x = nx; else if (L > 0 && L < 1 && Math.abs(nx - o.x) > 1e-4) nz = o.z - Math.sign(o.z) * Math.min(Math.abs(o.z) - L, Math.abs(nx - o.x));   // у двери плавно соскальзываем в проём
   L = inLim(o.x, n); const [, d] = nearGap(o.x, n);
   if (Math.abs(nz) > L && d < .62 && !moving) { o.z = nz; if (Math.abs(nz) > W + .25) return 0; } else o.z = Math.max(-L, Math.min(L, nz));
-  const c = carAt(o.x, n); if (c >= 0) { const X = carC(c), k = cars[c]; for (const f of cars.fu ? F[k].concat(cars.fu.filter(q => q.c === c).map(q => fuAt(q))) : F[k]) { const dx = o.x - X - f[0], dz = o.z - f[1], r = f[2] + .32, q = dx * dx + dz * dz; if (q < r * r && q > 1e-6) { const s = Math.sqrt(q), m = (r - s) / s; o.x += dx * m; o.z += dz * m; } } const l2 = inLim(o.x, n); o.z = Math.max(-l2, Math.min(l2, o.z)); }
+  const c = carAt(o.x, n); if (c >= 0) { const X = carC(c), k = cars[c]; for (const f of F[k]) { const dx = o.x - X - f[0], dz = o.z - f[1], r = f[2] + .32, q = dx * dx + dz * dz; if (q < r * r && q > 1e-6) { const s = Math.sqrt(q), m = (r - s) / s; o.x += dx * m; o.z += dz * m; } } if (!c && !foe && cars.fu?.length) pushFu(o, cars.fu, .3); const l2 = inLim(o.x, n); o.z = Math.max(-l2, Math.min(l2, o.z)); }
   return 1;
 }
 export const roofFrom = cars => cars.findIndex(closed);

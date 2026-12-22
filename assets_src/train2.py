@@ -6,7 +6,7 @@ FL=1.1; RF=3.6
 def pal(v):  # раскраски поезда
     return {0:('#7a1420','#c23a3a','#c08a34'),1:('#1f3f5c','#5f9cc4','#b9c3d4'),2:('#23402c','#6fa36a','#c98a3a'),3:('#1c1a24','#5d5870','#c8443a')}[v]
 def mats(v):
-    a,b,c=pal(v); return dict(red=mat(a,0,0,'rust',k=.4,light=b),rd=mat(a,0,0,'wood',k=.5,edge=.7),br=mat(c,1),brd=mat('#6d4a1c' if v==0 else '#4a4a52',1,0,'rust'),ir=mat('#3b3a44',1,0,'rust',k=.5),irl=mat('#6b6b78',1),wd=mat('#6b4022',0,0,'wood',k=.45,light='#b07a45'),wdd=mat('#40261a',0,0,'wood',k=.45),blk=mat('#19171e'),gl=mat('#ff7a1f',0,1,light='#ffd977'),wn=mat('#ffd27a',0,1),cu=mat('#9a4a24',1),lin=mat('#8a7a62',0,0,'wood',k=.4))
+    a,b,c=pal(v); return dict(red=mat(a,0,0,'rust',k=.4,light=b),rd=mat(a,0,0,'wood',k=.5,edge=.7),br=mat(c,1),brd=mat('#6d4a1c' if v==0 else '#4a4a52',1,0,'rust'),ir=mat('#3b3a44',1,0,'rust',k=.5),irl=mat('#6b6b78',1),wd=mat('#6b4022',0,0,'wood',k=.45,light='#b07a45'),wdd=mat('#40261a',0,0,'wood',k=.45),blk=mat('#19171e'),gl=mat('#ff7a1f',0,1,light='#ffd977'),wn=mat('#ffd27a',0,1),cu=mat('#9a4a24',1),fl=mat('#6a4128',0,0,'paint',edge=.3,k=.5,light='#8c5a3a'),fl2=mat('#583420',0,0,'paint',edge=.3,k=.5,light='#784a2e'),lin=mat('#8a7a62',0,0,'wood',k=.4))
 def panel(name,st,low,m,seed):
     # наружу смотрит +y, начало на полу вагона, ширина 3.2
     P=Part(name,(0,0,0)); R=random.Random(seed); top=2.0; n=8; w=3.2/n
@@ -53,7 +53,7 @@ def wagon(v=0,nm='wagon'):
     for st in (3,2,1,0): panel(f'p{st}',st,False,m,30+st); panel(f'l{st}',st,True,m,30+st)
     patch('patch',m)
     F=Part('frame',(0,0,0)); F.box((0,0,.92),(10,5.2,.3),m['ir'],bev=.05)
-    for i in range(20): F.box((-4.75+i*.5,0,1.08),(.47,5.0,.07),m['wd'] if i%3 else m['wdd'],bev=.014)
+    for i in range(20): F.box((-4.75+i*.5,0,1.08),(.47,5.0,.07),m['fl'] if i%3 else m['fl2'],bev=.014)
     for s in(1,-1):
         F.box((0,2.62*s,.93),(10.05,.12,.34),m['red'],bev=.03); F.tube([(-5,2.7*s,1.05),(5,2.7*s,1.05)],.045,m['br'],seg=7,sub=1)
         F.tube([(-5.0,1.9*s,.42),(-4.4,1.9*s,.16),(4.4,1.9*s,.16),(5.0,1.9*s,.42),(5.2,1.9*s,.8)],[.09,.12,.12,.11,.06],m['br'],seg=8,sub=5)
@@ -107,7 +107,7 @@ def loco(v=0,nm='loco'):
     for x,r in((2.9,.52),(1.35,.44)): B.lathe((x,0,3.4),[(0,r*1.6),(r*.45,r*1.52),(r*.85,r*1.15),(r,r*.6),(r*1.05,r*.05),(r*1.3,-.1),(0,-.14)],br,seg=24); B.ball((x,0,3.4+r*1.62),.09,cu,seg=8)
     B.tube([(2.1,-.38,3.4),(2.1,-.38,4.0),(2.1,.38,4.0),(2.1,.38,3.4)],.05,ir,seg=7); B.lathe((2.1,0,3.5),[(.28,0),(.21,.13),(.14,.38),(0,.42)],br,seg=18)
     # кабина: пол, топка, приборы
-    for i in range(11): B.box((-5.75+i*.5,0,1.08),(.47,5.0,.07),m['wd'] if i%3 else m['wdd'],bev=.014)
+    for i in range(11): B.box((-5.75+i*.5,0,1.08),(.47,5.0,.07),m['fl'] if i%3 else m['fl2'],bev=.014)
     B.box((-3.2,0,.92),(5.7,5.2,.28),ir,bev=.05); [B.box((-3.2,2.62*s,.93),(5.75,.12,.34),red,bev=.03) for s in(1,-1)]
     B.box((-.35,0,2.2),(.5,4.9,2.3),ir,bev=.08); B.cyl((-.66,0,1.95),.8,.3,ir,(0,90,0),seg=28); B.torus((-.82,0,1.95),.7,.11,br,(0,90,0),seg=28); B.cyl((-.8,0,1.95),.62,.06,m['gl'],(0,90,0),seg=26)
     for i in range(-2,3): B.box((-.86,.22*i,1.95),(.06,.06,1.15-.12*i*i),ir,bev=.015)

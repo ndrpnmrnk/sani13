@@ -1,0 +1,26 @@
+def face3(pts,m,th=.1):
+    bm=bmesh.new(); v=[bm.verts.new(p) for p in pts]; f=bm.faces.new(v); f.normal_update(); n_=f.normal.copy(); n_=n_ if n_.z>0 else -n_; q=bmesh.ops.extrude_face_region(bm,geom=[f]); bmesh.ops.translate(bm,vec=n_*th,verts=[x for x in q['geom'] if isinstance(x,bmesh.types.BMVert)]); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); P._add(bm,m,Matrix())
+A,B_,C,E=(-e0,yf,z0),(e0,yf,z0),(e0,yb,z0),(-e0,yb,z0); R1,R2=(-rx,D/2,zr),(rx,D/2,zr)
+for f in((A,B_,R2,R1),(C,E,R1,R2),(B_,C,R2),(E,A,R1)): face3(f,dk)
+lp=lambda a,b,t:tuple(a[i]+(b[i]-a[i])*t for i in range(3))
+for k in range(31):   # фальцы кровли
+    x=-e0+2*e0*k/30; t=1 if abs(x)<rx else (e0-abs(x))/(e0-rx)
+    for y in(yf,yb): q0=(x,y,z0+.1); q1=(x,y+(D/2-y)*t,z0+.12+(zr-z0)*t); P.tube([q0,q1],.035,teal,seg=5,sub=1) if t>.04 else None
+for s in(1,-1): [P.tube([lp((s*e0,yf,z0+.1),(s*e0,yb,z0+.1),k/8),lp((s*e0,yf,z0+.1),(s*e0,yb,z0+.1),k/8) if 0 else (s*(e0-(e0-rx)*(1-abs(k/8-.5)*2)),yf+(yb-yf)*k/8,z0+.12+(zr-z0)*(1-abs(k/8-.5)*2))],.035,teal,seg=5,sub=1) for k in range(1,8)]; [P.tube([(s*e0,y,z0+.1),(s*rx,D/2,zr+.1)],.07,br,seg=7,sub=1) for y in(yf,yb)]
+def snow(a,b,c,d,seed):   # мягкий снежный покров на скате: a,b низ, d,c верх
+    bm=bmesh.new(); N,K=70,7; g=[]; n_=(Vector(b)-Vector(a)).cross(Vector(d)-Vector(a)).normalized(); n_=n_ if n_.z>0 else -n_
+    for i in range(N+1):
+        u=i/N; v0=.3+.16*noise.noise(Vector((u*9,seed,0)))+.06*math.sin(u*43+seed); q=[]
+        for j in range(K+1):
+            w=j/K; v=v0+(1.0-v0)*w; lo=Vector(lp(a,b,u)); hi=Vector(lp(d,c,u)); th=.02+.15*min(1,math.sin(min(1,w*2.2)*1.57))+.03*noise.noise(Vector((u*26,v*7,seed))); q.append(bm.verts.new(lo.lerp(hi,v)+n_*(th if 0<i<N else 0)))
+        g.append(q)
+    for i in range(N):
+        for j in range(K): bm.faces.new((g[i][j],g[i+1][j],g[i+1][j+1],g[i][j+1]))
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
+    if sum(f.normal.z for f in bm.faces)<0: bmesh.ops.reverse_faces(bm,faces=bm.faces)
+    P._add(bm,SN(),Matrix())
+up=lambda p:(p[0],p[1],p[2]+.06); snow(up(A),up(B_),up(R2),up(R1),1); snow(up(C),up(E),up(R1),up(R2),2)
+P.box((0,D/2,zr+.16),(2*rx,.3,.16),br,bev=.05); [P.lathe((x,D/2,zr+.2),[(.12,0),(.05,.2),(.1,.3),(0,.55)],br,seg=12) for x in(-7.2,-3.4,3.4,7.2)]
+P.box((0,-.25,H+.32),(2*e0-.1,.24,.2),tr,bev=.05); bulbs(P,[(-11+.65*k,-.4,H+.2-.08*math.sin(k*1.2)) for k in range(35)],wn,.06)
+P.box((0,.45,5.6),(2.2,1.6,2.2),bk,bev=.06); P.box((0,.45,6.78),(2.6,2.0,.2),tr,bev=.05); P.lathe((0,.45,6.85),[(1.35,0),(1.2,.25),(.75,.55),(.65,.9),(.3,1.15),(.1,1.5),(0,1.9)],teal,(0,0,45),seg=4); P.ball((0,.45,8.75),.13,br,seg=12); star(P,(0,.45,9.05),.32,mat('#ffd24a',0,1),(90,0,0),5,.08)
+for x,y in((-8.2,6.4),(8.0,6.0)): P.box((x,y,H+1.5),(.8,.7,1.7),bk,bev=.04); P.box((x,y,H+2.4),(1.0,.9,.16),tr,bev=.04); [P.cyl((x+.2*s,y,H+2.6),.13,.35,cu,seg=12) for s in(1,-1)]; snowtop(P,x-.45,x+.45,y,H+2.5,.7,4)
