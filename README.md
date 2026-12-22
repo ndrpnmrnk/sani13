@@ -64,6 +64,7 @@ npm run dev
 | `server/` | Комнаты и вход через Discord |
 | `assets_src/` | Скрипты Blender, из которых собраны модели и текстуры |
 | `src/skinfx.js` | Выстрелы под каждый облик и атаки Экспресса № 12 |
+| `src/ball.js` | Шар Матрёшки, рикошет Снегурки, щит с шипами Щелкунчика |
 | `shared/miss.js`, `shared/mini.js` | Происшествия; мини-боссы, новые враги, конвейер, тир, почта |
 | `tests/` | `node tests/missions.mjs`, `node tests/new8.mjs`: правила версии 8. `python3 tests/online8.py`, `python3 tests/online9.py`: то же вдвоём через настоящий сервер. `node tests/bots.mjs`: боты для баланса. `node tests/route.mjs`: дорога у гостя и на сервере одинакова. `node tests/bots.mjs sweep`: сложность для команд от 1 до 4. `node tests/murka.mjs`: приёмы Мурки и подстройка сложности. `node tests/stops.mjs`: кучи угля, погоня, закрытый рынок. `node tests/cabin.mjs`: сетка мебели, касса, четверти сердца. `python3 tests/depot.py`: проход по вокзалу и станции. `python3 tests/online.py`: два браузера в одной комнате. `python3 tests/depot.py`: выбор героев, подарок и звук в депо |
 
