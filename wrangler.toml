@@ -6,7 +6,7 @@ compatibility_date = "2026-11-01"
 # Сайты, которым разрешено подключаться к серверу. 
 [vars]
 ALLOWED_ORIGINS = "https://ndrpnmrnk.github.io,http://localhost:5173,http://localhost:4173"
-DISCORD_CLIENT_ID = ""
+DISCORD_CLIENT_ID = "1584897421023117456"
 
 [[durable_objects.bindings]]
 name = "ROOMS"
