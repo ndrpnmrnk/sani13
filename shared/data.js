@@ -37,8 +37,8 @@ export const E = [
   { k: 'jack', hp: 3, r: .5, sp: 3.0, dmg: .5, td: 1, reach: 1.25, wind: .4, cd: 1.3, coal: .05, cost: 3 },
   { k: 'treem', hp: 8, r: .7, sp: 2.5, dmg: 1, td: 2, reach: 1.7, wind: .55, cd: 1.6, coal: .2, cost: 5 },
   { k: 'frost', hp: 9, r: .6, sp: 2.5, dmg: .75, td: 2, reach: 1.6, wind: .5, cd: 1.5, coal: .16, cost: 6 },
-  { k: 'stag', hp: 145, r: 1.7, sp: 6, dmg: 2, td: 3, reach: 3, wind: 1.0, cd: 2.6, coal: 0, cost: 60 },
-  { k: 'rival', hp: 180, r: 1.9, sp: 5, dmg: 1, td: 2, reach: 6, wind: 1.1, cd: 2.4, coal: 0, cost: 80 },
+  { k: 'stag', hp: 125, r: 1.7, sp: 6, dmg: 2, td: 3, reach: 3, wind: 1.0, cd: 2.6, coal: 0, cost: 60 },
+  { k: 'rival', hp: 205, r: 1.9, sp: 5, dmg: 1, td: 2, reach: 6, wind: 1.1, cd: 2.4, coal: 0, cost: 80 },
   { k: 'table', hp: 165, r: 1.7, sp: 2.7, dmg: 1, td: 3, reach: 4, wind: .8, cd: 1.7, coal: 0, cost: 60 },
   { k: 'clock', hp: 185, r: 1.75, sp: 0, dmg: 1, td: 3, reach: 9, wind: .9, cd: 1.8, coal: 0, cost: 60 },
   { k: 'elfg', hp: 7, r: .42, sp: 6.1, dmg: 0, td: 0, reach: 0, wind: 1, cd: 9, coal: 0, cost: 1 },
@@ -53,11 +53,13 @@ export const E = [
   { k: 'lampa', hp: 5, r: .42, sp: 0, dmg: 0, td: 0, reach: 0, wind: 1, cd: 9, coal: 0, cost: 0 },
 ];
 // сложность под размер команды: врагов столько же, меняется урон по поезду и запас сил босса. leg — номер волны, hp — сколько осталось у поезда
-export const CREW = [null, { wall: .36, train: .2, last: .45, boss: .42, heat: .82 }, { wall: .74, train: .62, last: .7, boss: 1.05, heat: .92 }, { wall: .9, train: .84, last: .85, boss: 1.7, heat: 1 }, { wall: 1, train: 1, last: .9, boss: 2.3, heat: 1 }];
+export const CREW = [null, { wall: .36, train: .2, last: .45, boss: .45, heat: .82 }, { wall: .74, train: .62, last: .7, boss: 1.15, heat: .92 }, { wall: .9, train: .84, last: .85, boss: 1.8, heat: 1 }, { wall: 1, train: 1, last: .9, boss: 2.5, heat: 1 }];
 export const crew = n => CREW[Math.max(1, Math.min(4, n | 0))], early = leg => .8 * Math.min(1, .76 + .06 * leg), wallK = (n, leg) => crew(n).wall * early(leg), trainK = (n, leg, hp) => crew(n).train * early(leg) * (hp < 35 ? crew(n).last : 1);
 // после девятой волны рост мягче: забег стал длиннее
 export const soft = leg => leg <= 9 ? leg : 9 + (leg - 9) * .55;
-export const hpMul = (t, leg, n) => MINI.has(t) ? [0, .62, 1, 1.45, 1.9][Math.min(4, n || 1)] * (.8 + soft(leg) * .07) : t === 25 ? .7 + .25 * n : BOSS.has(t) ? crew(n).boss * (leg < 4 ? .66 : 1 + Math.max(0, soft(leg) - 7) * .05) : t === T.elf || t === T.head ? (leg > 6 ? 1 + (soft(leg) - 6) * .2 : 1) : 1 + Math.max(0, soft(leg) - 2) * .1;
+// боссы крепнут с каждой волной: третья .7, шестая 1.3, девятая 2, пятнадцатая 3.3
+export const bossK = leg => .66 + Math.max(0, leg - 3) * .22;
+export const hpMul = (t, leg, n) => MINI.has(t) ? [0, .62, 1, 1.45, 1.9][Math.min(4, n || 1)] * (.8 + soft(leg) * .07) : t === 25 ? .7 + .25 * n : BOSS.has(t) ? crew(n).boss * bossK(leg) : t === T.elf || t === T.head ? (leg > 6 ? 1 + (soft(leg) - 6) * .2 : 1) : 1 + Math.max(0, soft(leg) - 2) * .1;
 // вагоны и навесное: цена в гайках
 export const CARS = { coach: { n: 'Пассажирский', cost: 0 }, gun: { n: 'Оружейный', cost: 90, d: 'Два пулемёта у окон' }, med: { n: 'Лазарет', cost: 80, d: 'Внутри лечит' }, work: { n: 'Мастерская', cost: 85, d: 'Сама латает дыры' }, coal: { n: 'Угольный', cost: 70, d: 'Топит сам, +20 мест для угля' },
   kitch: { n: 'Ресторан', cost: 75, d: 'Чашка шоколада каждому раз в перегон. Держите E у стойки' }, tesla: { n: 'Электровагон', cost: 110, d: 'Сам бьёт током тех, кто лезет рядом' }, casino: { n: 'Казино', cost: 65, d: 'E у рулетки: ставка 10 гаек' }, armor: { n: 'Броневагон', cost: 95, d: 'Он и соседние вагоны держат вдвое больше ударов' }, post: { n: 'Почта', cost: 80, d: 'Раз в перегон каждый берёт посылку: вещь, гайки или лечение. Бывает и сюрприз' } };
