@@ -57,9 +57,11 @@ export function wall(ax, az, al, bx, bz, bl, cars, pan) {
 export function sees(ax, az, al, e, r, cars, pan) { const l = e.st === 7 || e.st === 9 ? 0 : e.lv, a = Math.atan2(e.z - az, e.x - ax), sx = -Math.sin(a) * r * .75, sz = Math.cos(a) * r * .75; return !wall(ax, az, al, e.x, e.z, l, cars, pan) || !wall(ax, az, al, e.x + sx, e.z + sz, l, cars, pan) || !wall(ax, az, al, e.x - sx, e.z - sz, l, cars, pan); }
 export function canHit(pl, el, ranged) { return pl === el || pl === 1 && el === 0 || pl === 0 && el === 1 || pl === 2 && el === 0 || pl === 0 && el === 2 && !!ranged || pl === 1 && el === 2 || pl === 2 && el === 1; }
 // ---------- выставочный вагон в депо станции ----------
-export const DEP = { x: -5, z: 7.15, till: [2.1, 6.4] };   // центр вагона; касса у восточного входа
-export function pushDepot(o, r, k) {
+export const DEP = { x: -5, z: 7.15, till: [5.4, 5.2] };   // центр вагона; трап у восточного торца, касса внизу у трапа
+export const depY = (x, z) => { const d = x - DEP.x, k = Math.abs(z - DEP.z); if (k > 2.6 || d < -5.3 || d > 9.2) return 0; if (d < 6.3) return 1.17; return k < 1.3 ? Math.max(0, 1.17 * (1 - (d - 6.2) / 2.9)) : 0; };   // высота пола под ногами в депо
+export function pushDepot(o, r, k, gone) {
   const X = DEP.x, Z = DEP.z, seg = (x0, z0, x1, z1) => { const dx = x1 - x0, dz = z1 - z0, t = Math.max(0, Math.min(1, ((o.x - x0) * dx + (o.z - z0) * dz) / (dx * dx + dz * dz))), px = o.x - x0 - dx * t, pz = o.z - z0 - dz * t, d = Math.hypot(px, pz); if (d < r + .12 && d > 1e-6) { const m = (r + .12 - d) / d; o.x += px * m; o.z += pz * m; } };
-  if (Math.abs(o.x - X) > 7.5 || o.z < Z - 4) return; seg(X - 5, Z - 2.45, X + 5, Z - 2.45); seg(X - 5, Z + 2.45, X + 5, Z + 2.45); for (const s of [-5, 5]) { seg(X + s, Z - 2.45, X + s, Z - .95); seg(X + s, Z + .95, X + s, Z + 2.45); }
+  if (gone) return; if (o.x < X - 11.5 || o.x > X + 10.5 || o.z < Z - 4) return; const T = DEP.till, tx = o.x - T[0], tz = o.z - T[1], td = Math.hypot(tx, tz); if (td < r + .5 && td > 1e-6) { o.x += tx * (r + .5 - td) / td; o.z += tz * (r + .5 - td) / td; }
+  seg(X - 10.6, Z - 1.9, X - 5, Z - 1.9); seg(X - 10.6, Z + 1.9, X - 5, Z + 1.9); seg(X - 10.6, Z - 1.9, X - 10.6, Z + 1.9); seg(X - 5, Z - 1, X - 5, Z + 1); seg(X - 5, Z - 2.45, X + 5, Z - 2.45); seg(X - 5, Z + 2.45, X + 5, Z + 2.45); for (const s of [-5, 5]) { seg(X + s, Z - 2.45, X + s, Z - .95); seg(X + s, Z + .95, X + s, Z + 2.45); } for (const s of [-1, 1]) seg(X + 5, Z + 1.15 * s, X + 9, Z + 1.15 * s);
   for (const f of F[k] || []) { const dx = o.x - X - f[0], dz = o.z - Z - f[1], R = f[2] + r * .8, d = Math.hypot(dx, dz); if (d < R && d > 1e-6) { o.x += dx * (R - d) / d; o.z += dz * (R - d) / d; } }
 }

@@ -15,6 +15,6 @@ try:
                 r = pg.evaluate('async()=>{const a=H.a,g=H.g;' + js + '}')
                 if not n.startswith('_'): pg.evaluate('H.draw()'); time.sleep(.45); pg.screenshot(path=f'/tmp/s/{n}.jpg', type='jpeg', quality=84, timeout=120000)
                 print(n, round(time.time() - t, 1), r if r is not None else '')
-            except Exception as e: errs.append(f'{n}: {str(e)[:500]}')
+            except Exception as e: errs.append(f'{n}: {str(e)[:1400]}')
         print('ошибок', len(errs), *dict.fromkeys(errs), sep='\n'); b.close()
 finally: srv.terminate()

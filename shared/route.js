@@ -1,16 +1,20 @@
 // Маршрут забега и окружение: строится из seed, одинаков у всех.
 export function rng(s) { let a = (s >>> 0) || 1; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-export const RIDE = 400, HALF = 9.6, PLAT = -6.4;
+export const RIDE = 340, WAVE = 240, HALF = 9.6, PLAT = -6.4;
 const cache = new Map();
 export function route(seed) {
   let r = cache.get(seed); if (r) return r; const R = rng(seed * 31 + 7), b = R() < .5 ? ['city', 'forest', 'ice'] : ['city', 'ice', 'forest']; const Rb = rng(seed * 53 + 11), bs = { city: Rb() < .5 ? 'boss' : 'clock', forest: Rb() < .5 ? 'stag' : 'table' }, rest = ['boss', 'clock', 'table', 'stag'].filter(k => k !== bs.city && k !== bs.forest); bs.ice = Rb() < .5 ? 'rival' : rest[Rb() * 2 | 0]; const nodes = [], bio = []; let s = 60;
   const OB = ['coal', 'switch', 'nest', 'barr']; let ob = OB.slice().sort(() => R() - .5);
-  b.forEach((k, i) => { const s0 = s; if (!ob.length) ob = OB.slice(); s += RIDE; nodes.push({ t: 'stop', s, o: i === 0 ? 'coal' : ob.filter(q => i || q !== 'coal')[i] || 'nest' }); s += RIDE; nodes.push({ t: 'station', s }, { t: 'fork', s: s + 80 }); s += RIDE; nodes.push({ t: 'boss', s, k: bs[k] }); s += 120; if (i < 2) nodes.push({ t: 'station', s, big: 1 }, { t: 'fork', s: s + 80 }); else nodes.push({ t: 'win', s }); bio.push({ k, s0: i ? s0 - 30 : -400, s1: s + 30 }); });
+  // биом: вылазка, станция, волна, развилка, босс, большая станция, волна, развилка в новый край; L — перегон, который поднимает сложность
+  b.forEach((k, i) => { const s0 = s; if (!i) { s += RIDE; nodes.push({ t: 'stop', s, o: 'coal', L: 1 }); } s += RIDE; nodes.push({ t: 'station', s, L: 1 }); s += WAVE; nodes.push({ t: 'fork', s, m: 0 }); s += RIDE; nodes.push({ t: 'boss', s, k: bs[k], L: 1 }); s += 120; if (i < 2) { nodes.push({ t: 'station', s, big: 1 }); s += WAVE; nodes.push({ t: 'fork', s, m: 1 }); } else nodes.push({ t: 'win', s }); bio.push({ k, s0: i ? s0 + 30 : -400, s1: s + 30 }); });
   bio[2].s1 = 1e9; const arch = []; nodes.forEach((n, i) => { const a = i ? nodes[i - 1].s : 0; if (i && n.s - a > 200) { const k = 1 + (R() * 2 | 0) + (i > 5 ? 1 : 0); for (let j = 0; j < k; j++) arch.push(a + 110 + (j + .2 + R() * .5) * (n.s - a - 190) / k); } }); r = { nodes, bio, arch, len: s, ext: [] }; cache.set(seed, r); if (cache.size > 6) cache.delete(cache.keys().next().value); return r;
 }
 export function extend(seed, ni, S, d = 60) { const r = route(seed); for (let i = ni; i < r.nodes.length; i++) r.nodes[i].s += d; for (const b of r.bio) { if (b.s0 > S + 60) b.s0 += d; if (b.s1 > S && b.s1 < 1e8) b.s1 += d; } r.arch = r.arch.map(a => a > S + 60 ? a + d : a); r.len += d; bc.clear(); }
-// развилка: команда выбрала путь, следующая вылазка меняется
-export function choose(seed, i, v, o) { const r = route(seed), n = r.nodes[i], q = r.nodes[i + 1]; if (n) n.v = v; if (o && q && q.t === 'stop') q.o = o; hd.delete(seed); }
+// развилка: команда выбрала путь; его остановки встают в маршрут, всё дальнее отодвигается
+export function choose(seed, i, v, ns = []) {
+  const r = route(seed), n = r.nodes[i]; if (!n || n.v !== undefined) return; n.v = v; hd.delete(seed); if (!ns.length) return; const d = RIDE * ns.length, S = n.s; for (let k = i + 1; k < r.nodes.length; k++) r.nodes[k].s += d; for (const b of r.bio) { if (b.s0 > S + 31) b.s0 += d; if (b.s1 > S + 31 && b.s1 < 1e8) b.s1 += d; } r.arch = r.arch.map(a => a > S ? a + d : a); r.nodes.splice(i + 1, 0, ...ns.map((q, k) => ({ ...q, s: S + RIDE * (k + 1) }))); const R = rng(seed * 17 + i); ns.forEach((q, k) => r.arch.push(S + RIDE * k + 130 + R() * 120)); r.len += d; bc.clear();
+}
+export function replay(seed, log) { fresh(seed); for (const q of log || []) q[0] === 'x' ? extend(seed, q[1], q[2], 60) : choose(seed, q[1], q[2], q[3]); }
 export const fresh = seed => { cache.delete(seed); bc.clear(); hd.delete(seed); };
 export function biomeAt(seed, s) { if (s < 30 && s > -200) return 'depot'; const b = route(seed).bio; for (const q of b) if (s < q.s1) return q.k; return b[2].k; }
 export const stopNear = (seed, s, r = 34) => Math.abs(s) < 44 || route(seed).nodes.some(n => Math.abs(n.s - 10 - s) < r);
@@ -21,13 +25,13 @@ const DIST = { cabaret: [0, 5, 6, 11, 1, 6], docks: [3, 9, 1, 3, 6], old: [1, 4,
 const RAD = { lamp: .25, crate: .62, barrel: .42, hydrant: .28, mail: .42, bench: .7, kiosk: 1.35, fir: .55, fir1: .5, fir2: .45, fir3: .5, dead: .45, stump: .7, rock: 1.2, grave: .4, cross: .25, lantern: .2, shrine: 2.2, logs: 1.4, spike: .9, drift: 0, irock: .95, pole: .2, stack: 1.3, boat: 1.6 };
 export function block(seed, i) {
   const s0 = i * BLOCK, bk = biomeAt(seed, s0 + BLOCK / 2), R = rng(seed * 7919 + i * 104729 + 77), out = { bk, b: [], p: [], c: [], al: [] };
-  const put = (k, s, z, a = 0, sc = 1) => { if (z > 2 && z < 12 && isStation(seed, s)) return; out.p.push({ k, s, z, a, sc }); const r = RAD[k]; if (r && Math.abs(z) < 11) out.c.push([s, z, r * sc]); }, st = s => isStation(seed, s) || Math.abs(s) < 30, near = s => stopNear(seed, s, 26);
+  const sd = s => route(seed).nodes.some(n => n.t === 'station' && s > n.s - 100 && s < n.s + 18), put = (k, s, z, a = 0, sc = 1) => { if (z > 2 && z < 12 && sd(s)) return; out.p.push({ k, s, z, a, sc }); const r = RAD[k]; if (r && Math.abs(z) < 11) out.c.push([s, z, r * sc]); }, st = s => isStation(seed, s) || Math.abs(s) < 30, near = s => stopNear(seed, s, 26);
   if (bk === 'depot') { return out; }
   if (bk === 'city') {
     const ds = Object.keys(DIST)[R() * 4 | 0], L = DIST[ds]; out.ds = ds; let x = s0 + 1.4, q = R() * 6 | 0; while (x < s0 + BLOCK - 9) { const k = L[q++ % L.length], w = B[k][1]; if (x + w > s0 + BLOCK + .5) { const f = L.find(z => B[z][1] <= s0 + BLOCK - x); if (f === undefined) break; out.b.push({ k: B[f][0], s: x + B[f][1] / 2 }); x += B[f][1]; break; } out.b.push({ k: B[k][0], s: x + w / 2 }); x += w; const g = 1.6 + R() * 2.2; out.al.push(x + g / 2); x += g; }
     for (let k = 0; k < 4; k++) { put('lamp', s0 + 7 + k * 15, -7.6, -Math.PI / 2); put('lamp', s0 + 14 + k * 15, 9.6, Math.PI / 2); }
     for (let k = 0; k < 8; k++) { const s = s0 + 3 + k * 7.4 + R() * 3; if (!st(s)) { const t = R(); if (t < .2) { put('crate', s, -9.4, R() * 3); put('crate', s + 1.1, -9.3, R() * 3); } else if (t < .34) { put('barrel', s, -9.3); put('barrel', s + .9, -9.5); } else if (t < .44) put('hydrant', s, -7.9); else if (t < .54) put('mail', s, -8.0, -Math.PI / 2); else if (t < .68) put('bench', s, -9.4, -Math.PI / 2); else if (t < .76) put('kiosk', s, -9.0, -Math.PI / 2); else if (t < .9) put('fir', s, -9.3, R() * 6); }
-      const s2 = s + 2, u = R(); if (st(s2)) { } else if (u < .28) { const a = (R() < .5 ? 0 : Math.PI) + (R() - .5) * .1; out.p.push({ k: 'car', s: s2, z: 8.0, a, sc: 1 }); out.c.push([s2 - 1.2, 8, .8], [s2, 8, .85], [s2 + 1.2, 8, .8]); } else if (u < .4) put('fir', s2, 10.2, R() * 6); else if (u < .5) put('barrel', s2, 9.9); }
+      const s2 = s + 2, u = R(); if (st(s2) || sd(s2)) { } else if (u < .28) { const a = (R() < .5 ? 0 : Math.PI) + (R() - .5) * .1; out.p.push({ k: 'car', s: s2, z: 8.0, a, sc: 1 }); out.c.push([s2 - 1.2, 8, .8], [s2, 8, .85], [s2 + 1.2, 8, .8]); } else if (u < .4) put('fir', s2, 10.2, R() * 6); else if (u < .5) put('barrel', s2, 9.9); }
     for (let s = s0 + 3; s < s0 + BLOCK; s += 6) { const u = R(); out.p.push({ k: ds === 'docks' ? (u < .55 ? 'rail' : u < .75 ? 'boat' : 'stack') : u < .45 ? 'rail' : u < .7 ? 'wall' : u < .85 ? 'garage' : 'wall', s, z: 13.2 + (u > .7 && u < .85 ? 1.4 : 0), a: 0, sc: 1 }); }
     if (R() < .7 && !near(s0 + 30)) out.p.push({ k: 'manhole', s: s0 + 8 + R() * 44, z: 4.5, a: R() * 6, sc: 1 });
   } else if (bk === 'forest') {

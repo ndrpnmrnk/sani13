@@ -56,7 +56,7 @@ async function bin(n) {   // компактная сетка из assets_src/lod
 function joint(o) { const P = o.geometry.attributes.position.array; if (/^leg/.test(o.name)) return [0, o.lo[1] * .5, 0, 0]; if (/^arm/.test(o.name)) { const x = o.hi[0] * .45; let y = 0, n = 0; for (let i = 0; i < P.length; i += 3) if (Math.abs(P[i] - x) < .07) { y += P[i + 1]; n++; } return [x, n ? y / n : -.15, 0, 1]; } return [0, 0, 0, 0]; }
 export class Batch {
   constructor(name, parts, map, mask, scene) {
-    this.name = name; this.p = {}; this.tip = null; const cap = CAP[name] || 14, mat = this.mat = new THREE.ShaderMaterial({ vertexShader: objV, fragmentShader: objF, uniforms: { ...U, uMap: { value: map }, uMask: { value: mask }, uK: { value: KEY(name) }, uRG: { value: /^(wagon|loco|inside)$/.test(name) ? 1 : 0 } } }); mat.alphaToCoverage = true;   // полупрозрачность без точечного узора
+    this.name = name; this.p = {}; this.tip = null; const cap = CAP[name] || 14, mat = this.mat = new THREE.ShaderMaterial({ vertexShader: objV, fragmentShader: objF, uniforms: { ...U, uMap: { value: map }, uMask: { value: mask }, uK: { value: KEY(name) }, uRG: { value: /^(wagon|loco|inside2?|wtop|trophy)$/.test(name) ? 1 : 0 } } }); mat.alphaToCoverage = true;   // полупрозрачность без точечного узора
     const oc = OC[name] || [.004, .003, .012];
     const om = OUT[name] ? new THREE.ShaderMaterial({ vertexShader: outV, fragmentShader: outF, uniforms: { ...U, uW: { value: OUT[name] }, uOC: { value: new THREE.Vector3(...oc) } }, side: THREE.BackSide }) : null;
     const sm = NOSH.test(name) ? null : new THREE.ShaderMaterial({ vertexShader: shV, fragmentShader: shF, uniforms: U, transparent: true, depthWrite: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
@@ -157,10 +157,13 @@ export class Gfx {
         vec3 dirt=mix(vec3(.10,.075,.06),vec3(.17,.13,.10),b.b)*(.7+.6*hole); vec3 icc=mix(vec3(.12,.30,.46),vec3(.34,.62,.80),smoothstep(.35,.7,b.b+hole*.15)); al=al*ct+dirt*fo+icc*ic; nn=mix(nn,vec3(.5,.5,nn.b),ic*.75+fo*.4);
         float s=.5*ct+.62*fo+.46*ic; s+=smoothstep(5.,7.,az)*(1.-side)*.3+smoothstep(8.6,11.,az)*.4; s-=smoothstep(1.2,.2,abs(az-1.75))*.36; s+=smoothstep(1.2,.3,az)*.12;
         float w=smoothstep(.5,.62,n*.9+s*.62-.23+hole*.1-uPlay*.035); float edge=smoothstep(.02,.4,w)*(1.-smoothstep(.45,.95,w));
-        al=mix(al,wc*1.06,w); vec3 N=normalize(mix(un(nn),un(wn),w)+vec3(0.,0.,edge*.25)); al*=1.-edge*.28;
+        // снег в три масштаба: сугробы, наст, крупинки
+        vec3 w2=texture2D(wN,p/3.1+.17).rgb, w3=texture2D(wN,p/1.25+.61).rgb; float e1=texture2D(wN,p*.021+.3+vec2(.012,0.)).b, e2=texture2D(wN,p*.021+.3+vec2(0.,.012)).b; vec3 wN3=un(wn); wN3.xz+=(w2.xy-.5)*.85+(w3.xy-.5)*.5+vec2(a.b-e1,a.b-e2)*2.6; float gr_=(w3.b-.5)*.2+(w2.b-.5)*.24;
+        al=mix(al,wc*1.06*(1.+gr_),w); vec3 N=normalize(mix(un(nn),normalize(wN3),w)+vec3(0.,0.,edge*.25)); al*=1.-edge*.28;
         float curb=smoothstep(.14,.05,abs(az-7.06))*ct; al=mix(al,vec3(.16,.165,.22)*(.8+n*.5),curb*(1.-w*.7));
         float wet=(1.-w)*(.55+ic*.9); al*=smoothstep(3.2,2.2,az)*-.3+1.;
-        al=mix(al,mix(vec3(dot(al,vec3(.33))),al,.66)*.56,uPlay); vec3 c=lighting(al,N,vP,normalize(uCam-vP),0.,0.,wet*.5+.05); c*=1.-.85*smoothstep(17.,30.,az); gl_FragColor=vec4(c,1.); }` });
+        al=mix(al,mix(vec3(dot(al,vec3(.33))),al,.66)*.56,uPlay); vec3 c=lighting(al,N,vP,normalize(uCam-vP),0.,0.,wet*.5+.05); { vec2 q=p*10.; vec2 ce=floor(q); float h=fract(sin(dot(mod(ce,517.),vec2(12.9898,78.233)))*43758.5453); float d=length(fract(q)-.5-(vec2(fract(h*37.),fract(h*91.))-.5)*.5), f=max(fwidth(q.x),fwidth(q.y)); float tw=pow(.5+.5*sin(h*621.+uCam.x*1.9+uCam.z*2.3+uTime*.9),6.); c+=step(.93,h)*smoothstep(.2+f*.5,.02,d)*tw*w*smoothstep(1.1,.45,f)*(dot(c,vec3(.33))*2.2+.05)*vec3(.9,1.,1.25); }
+        c*=1.-.85*smoothstep(17.,30.,az); gl_FragColor=vec4(c,1.); }` });
     const g = new THREE.PlaneGeometry(150, 74, 75, 6); g.rotateX(-Math.PI / 2); this.gr = new THREE.Mesh(g, m); this.gr.renderOrder = 0; this.gr.frustumCulled = false; this.scene.add(this.gr);
   }
   snow() {

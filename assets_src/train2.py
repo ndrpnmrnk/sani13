@@ -1,6 +1,7 @@
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 from world import SN,snowcap
+import train6 as t6
 FL=1.1; RF=3.6
 def pal(v):  # раскраски поезда
     return {0:('#7a1420','#c23a3a','#c08a34'),1:('#1f3f5c','#5f9cc4','#b9c3d4'),2:('#23402c','#6fa36a','#c98a3a'),3:('#1c1a24','#5d5870','#c8443a')}[v]
@@ -27,7 +28,9 @@ def panel(name,st,low,m,seed):
         P.box(((xs[0]+xs[1])/2,.02,top+.02),(xs[1]-xs[0],.24,.09),m['br'],(0,0 if st>1 else 3,0),bev=.03); P.box((0 if st>1 else -.3,.09,FL+.1),(3.2 if st>1 else 2.6,.05,.1),m['br'],bev=.02)
     else:
         for s in(1,-1): P.box((1.35*s,.02,top+.02),(.5,.22,.09),m['br'],(0,-14*s,0),bev=.03)
+    t6.panel_low(P,st,m,R)
     if low: return
+    t6.panel_top(P,st,m)
     for s in (1,-1): P.box((1.43*s,0,2.8),(.34,.18,1.6),m['rd'],bev=.03); P.box((1.43*s,.1,2.8),(.1,.05,1.5),m['br'],bev=.015)
     P.box((0,0,3.4),(3.2,.18,.42),m['rd'],(0,0 if st>1 else 1.5,0),bev=.03); P.box((0,.1,3.22),(2.6,.06,.07),m['br'],bev=.02)
     if st>=2:
@@ -80,7 +83,7 @@ def wagon(v=0,nm='wagon'):
         for k in range(3): G.box((0,(1.86+k*.26)*s,.86-k*.27),(.95,.28,.07),m['irl'],bev=.015)
         G.tube([(-.5,2.4*s,.3),(-.5,1.8*s,1.1),(-.5,1.75*s,1.95)],.035,m['br'],seg=6); G.tube([(.5,2.4*s,.3),(.5,1.8*s,1.1),(.5,1.75*s,1.95)],.035,m['br'],seg=6)
     L=Part('ladder',(0,0,0)); [L.tube([(-.42,1.25+s*.25,1.1),(-.42,1.25+s*.25,4.2)],.035,m['br'],seg=6,sub=1) for s in(1,-1)]; [L.tube([(-.42,1.0,1.35+k*.34),(-.42,1.5,1.35+k*.34)],.026,m['irl'],seg=5,sub=1) for k in range(8)]
-    build(nm,2048 if v==0 else 1024,preview=v==0)
+    t6.wagon_more(F,W,T,m); build(nm,2048 if v==0 else 1536,preview=v==0,ang=44)
 def loco(v=0,nm='loco'):
     reset(); CALM[0]=.5; m=mats(v); B=Part('body',(0,0,0)); br,ir,red,cu=m['br'],m['ir'],m['red'],m['cu']
     B.box((.2,0,.75),(12.2,3.0,.34),ir,bev=.06)
@@ -126,7 +129,7 @@ def loco(v=0,nm='loco'):
     for x in(-6.1,-3,.1): T.tube([(x,-2.8,3.64),(x,-1.5,3.9),(x,0,3.97),(x,1.5,3.9),(x,2.8,3.64)],.055,br,seg=7)
     T.ball((-3,0,4.0),(.42,.42,.2),br,seg=16)
     W=Part('gear',(0,1.62,.62)); W.torus((0,1.62,.62),.56,.075,br,(90,0,0),seg=26); W.cyl((0,1.62,.62),.13,.18,ir,(90,0,0),seg=12); [W.box((0,1.62,.62),(1.06,.06,.09),br,(0,i*45,0),bev=.012) for i in range(4)]
-    build(nm,2048 if v==0 else 1024,preview=v==0)
+    t6.loco_more(B,T,P,Q_,QL,m); build(nm,2048 if v==0 else 1536,preview=v==0,ang=44)
 def inside():
     reset(); CALM[0]=.6; m=mats(0); br,ir,wd,wdd=m['br'],m['ir'],m['wd'],m['wdd']; vel=mat('#6b1a2a',0,0,'cloth'); grn=mat('#1f4a44',0,0,'cloth'); wh=mat('#d9d2c4',0,0,'cloth'); stl=mat('#7a8290',1); coal=mat('#26232c',0,0,'rust'); 
     def lamp(P,x,y=0): P.tube([(x,y,3.7),(x,y,3.35)],.02,br,seg=5,sub=1); P.lathe((x,y,3.1),[(.05,.25),(.2,.05),(.22,0),(0,.02)],br,seg=12); P.ball((x,y,3.08),.1,m['wn'],seg=8)
@@ -183,7 +186,7 @@ def inside():
         for s in(1,-1): t=i/4; A.lathe((8.2-1.4*t,1.8*t*s,.9),[(.12,0),(.05,.3),(0,.55)],br,(0,90,s*48*(.3+t*.4)),seg=8)
     A=Part('vent',(0,0,0)); A.cyl((0,0,.95),.12,.3,br,(90,0,0),seg=10); A.lathe((0,.25,.95),[(.1,0),(.22,.18),(.2,.2),(0,.05)],br,(-90,0,0),seg=12); A.torus((0,-.02,1.02),.15,.03,mat('#a3172b'),(90,0,0),seg=12)
     A=Part('spike',(0,0,0)); [A.lathe((-1.3+i*.65,.08,1.25+.35*(i%2)),[(.1,0),(.04,.3),(0,.5)],st,(-90,0,0),seg=7) for i in range(5)]
-    build('inside',2048)
+    t6.rooms(PARTS,m); build('inside',2048,preview=False,ang=44)
 F=dict(wagon=wagon,loco=loco,inside=inside)
 if __name__=='__main__':
     a=sys.argv[1:] or ['wagon','loco','inside']

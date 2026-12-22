@@ -20,6 +20,7 @@ PORT=[None]
 THUMB=[None]
 Q=[88]
 CALM=[1.0]
+HD=[1]   # чистая краска, волокна дерева, плетение ткани, царапины металла
 def mat(col,metal=0,emit=0,style='paint',edge=.55,dark=None,light=None,k=1.0):
     if col in RC: col,light=(RC[col],None) if isinstance(RC[col],str) else RC[col]; dark=None
     key=(col,metal,emit,style,edge,dark,light,k)
@@ -53,10 +54,20 @@ def mat(col,metal=0,emit=0,style='paint',edge=.55,dark=None,light=None,k=1.0):
         return o.outputs[0]
     # shade: upward normals lighter, stepped brush noise
     up=math_('MULTIPLY_ADD',sep.outputs[2],.27,.36)
-    amp={'fur':1.5,'rust':1.9,'cookie':1.0,'snow':.55,'flesh':1.8,'wood':1.35}.get(style,.95)
-    b1=math_('MULTIPLY',math_('SUBTRACT',ns.outputs[0],.5),amp)
-    b2=math_('MULTIPLY',math_('SUBTRACT',nf.outputs[0],.5),amp*.55*CALM[0])
-    sh=math_('ADD',math_('ADD',up,b1),b2,clamp=True)
+    amp={'fur':1.1,'rust':1.35 if HD[0] else 1.9,'cookie':1.0,'snow':.55,'flesh':1.8,'wood':1.35}.get(style,.95)
+    b1=math_('MULTIPLY',math_('SUBTRACT',ns.outputs[0],.5),amp*(.42 if HD[0] else 1))
+    b2=math_('MULTIPLY',math_('SUBTRACT',nf.outputs[0],.5),amp*(.34 if HD[0] else .55)*CALM[0])
+    sh=math_('ADD',math_('ADD',up,b1),b2)
+    if HD[0]:
+        def tex(sc,k_,dist=0,det=2.):
+            q=n('ShaderNodeMapping'); q.inputs['Scale'].default_value=sc; L.new(geo.outputs['Position'],q.inputs['Vector']); t=n('ShaderNodeTexNoise',inp={'Scale':k_,'Detail':det,'Distortion':dist}); L.new(q.outputs[0],t.inputs['Vector']); return t.outputs[0]
+        if style=='wood':   # волокна вдоль доски и редкие сучки
+            wv=n('ShaderNodeTexWave',wave_type='BANDS',bands_direction='Z',inp={'Scale':2.6/ max(k,.4),'Distortion':5.5,'Detail':3.,'Detail Scale':1.6}); q=n('ShaderNodeMapping'); q.inputs['Scale'].default_value=(.35,1.6,1.6); L.new(geo.outputs['Position'],q.inputs['Vector']); L.new(q.outputs[0],wv.inputs['Vector']); sh=math_('ADD',sh,math_('MULTIPLY',math_('SUBTRACT',wv.outputs[1],.5),.24)); sh=math_('ADD',sh,math_('MULTIPLY',math_('SUBTRACT',tex((.6,14,14),9.),.5),.42))
+        elif style=='cloth': sh=math_('ADD',sh,math_('MULTIPLY',math_('SUBTRACT',tex((1,1,1),110.,0,1.),.5),.34))
+        elif style in('fur','snow'): sh=math_('ADD',sh,math_('MULTIPLY',math_('SUBTRACT',tex((1,1,1),70. if style=='fur' else 46.,.3),.5),.5 if style=='fur' else .3))
+        elif metal: sh=math_('ADD',sh,math_('MULTIPLY',math_('SUBTRACT',tex((1.2,1.2,16),11.),.5),.38))
+        else: sh=math_('ADD',sh,math_('MULTIPLY',math_('SUBTRACT',tex((1,1,1),60.),.5),.16))
+    sh=math_('MULTIPLY_ADD',sh,1.,0.,clamp=True)
     ramp=n('ShaderNodeValToRGB'); r=ramp.color_ramp; r.interpolation='EASE'
     r.elements[0].position=.16; r.elements[0].color=(*dk,1)
     r.elements[1].position=.86; r.elements[1].color=(*lt,1)
@@ -90,7 +101,7 @@ def mat(col,metal=0,emit=0,style='paint',edge=.55,dark=None,light=None,k=1.0):
     ao=n('ShaderNodeAmbientOcclusion',samples=6,only_local=True,inp={'Distance':.42})
     a=math_('POWER',ao.outputs['AO'],1.5)
     colr=mix(lerp(dk,(.012,.01,.03),.65),colr,math_('MULTIPLY_ADD',a,.9,.1,clamp=True))
-    bv=n('ShaderNodeBevel',samples=4,inp={'Radius':.028}); dp=n('ShaderNodeVectorMath',operation='DOT_PRODUCT')
+    bv=n('ShaderNodeBevel',samples=4,inp={'Radius':.02 if HD[0] else .028}); dp=n('ShaderNodeVectorMath',operation='DOT_PRODUCT')
     L.new(bv.outputs[0],dp.inputs[0]); L.new(geo.outputs['Normal'],dp.inputs[1])
     ed=math_('MULTIPLY',math_('SUBTRACT',1.,dp.outputs['Value']),9.,clamp=True)
     ed=math_('MULTIPLY',math_('MULTIPLY',ed,math_('MULTIPLY_ADD',nf.outputs[0],1.3,.1)),edge*(1.3 if metal else 1),clamp=True)
@@ -192,16 +203,27 @@ class Part:
         if bev: bmesh.ops.bevel(bm,geom=[e for e in bm.edges],offset=bev,segments=2,affect='EDGES')
         bmesh.ops.triangulate(bm,faces=[f for f in bm.faces if len(f.verts)>4])
         return s._add(bm,m,s.M(loc,rot))
-    def tufts(s,loc,R,m,n=14,r=.09,sc=(1,1,1),jit=.03,z=.6,rows=1,js=9):
+    def tufts(s,loc,R,m,n=14,r=.09,sc=(1,1,1),jit=.03,z=.6,rows=1,js=9):   # сплошной пушистый валик с завитками
         for w in range(rows):
-            for i in range(n):
-                a=2*math.pi*(i+w*.5)/n; q=r*random.uniform(.8,1.2)
-                s.ball((loc[0]+R*math.cos(a)*sc[0],loc[1]+R*math.sin(a)*sc[1],loc[2]-w*r*.8+random.uniform(-.4,.4)*r*.5),(q,q,q*z),m,rot=(0,0,math.degrees(a)),seg=8,jit=jit,js=js)
+            N=max(20,n*4); K=9; bm=bmesh.new(); g=[]; ph=w*1.7
+            for i in range(N):
+                a=2*math.pi*i/N; q=[]
+                for j in range(K):
+                    t=2*math.pi*j/K; f=1+.3*math.sin(n*a+1.6*math.sin(t)+ph)+.16*math.sin(n*.5*a-2*t+ph*2); rr=r*.86*f
+                    q.append(bm.verts.new(((R+rr*math.cos(t))*math.cos(a),(R+rr*math.cos(t))*math.sin(a),rr*math.sin(t)*max(z,.85)+.12*r*math.sin(n*.5*a+ph))))
+                g.append(q)
+            for i in range(N):
+                for j in range(K): bm.faces.new((g[i][j],g[(i+1)%N][j],g[(i+1)%N][(j+1)%K],g[i][(j+1)%K]))
+            bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
+            s._add(bm,m,s.M((loc[0],loc[1],loc[2]-w*r*.9),(0,0,0),sc),r*.12,14)
         return s
     def stump(s,loc,r,rot=(0,0,0)):
         s.cyl(loc,r,.05,mat('#b3121d',0,0,'flesh'),rot,bev=.015,seg=14,jit=.012,js=12)
         M=s.M(loc,rot); 
         s.ball(M@Vector((0,0,.035)),r*.38,mat('#efe0bd'),seg=9); return s
+def text(P,s,loc,size,m,rot=(90,0,0),h=.04):   # буквы из шрифта, лицом в -y
+    c=bpy.data.curves.new('t','FONT'); c.body=s; c.size=size; c.extrude=h/2; c.resolution_u=2; c.align_x='CENTER'; c.align_y='CENTER'; c.font=bpy.data.fonts.load('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf',check_existing=True)
+    o=bpy.data.objects.new('t',c); bpy.context.scene.collection.objects.link(o); me=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bm=bmesh.new(); bm.from_mesh(me); P._add(bm,m,P.M(loc,rot)); bpy.data.objects.remove(o)
 def build(name,res=512,scale=1.0,preview=True,ang=38,dec=0):
     if name.split('__')[0] in EXTRA: EXTRA[name.split('__')[0]]({p.name:p for p in PARTS})
     t0=time.time(); objs=[]; sc=bpy.context.scene
@@ -257,7 +279,7 @@ def render(name,objs,img):
     bg=w.node_tree.nodes.get('Background') or w.node_tree.nodes.new('ShaderNodeBackground'); bg.inputs[0].default_value=(.10,.12,.2,1)
     lt=bpy.data.lights.new('l','SUN'); lt.energy=4; lt.angle=.1; lo_=bpy.data.objects.new('l',lt); lo_.rotation_euler=(.7,.5,.3); sc.collection.objects.link(lo_)
     cam=bpy.data.cameras.new('c'); cam.type='ORTHO'; cam.ortho_scale=R*2.1; co=bpy.data.objects.new('c',cam); sc.collection.objects.link(co); sc.camera=co
-    sc.render.resolution_x=sc.render.resolution_y=420; sc.cycles.samples=8; sc.render.image_settings.file_format='PNG'
+    sc.render.resolution_x=sc.render.resolution_y=640; sc.cycles.samples=12; sc.render.image_settings.file_format='PNG'
     for i,dr in enumerate((Vector((0,0,1)),Vector((1,-.9,.75)).normalized())):
         co.location=c+dr*R*4; co.rotation_euler=dr.to_track_quat('Z','Y').to_euler() if i else (0,0,0); cam.clip_end=R*20
         sc.render.filepath=os.path.join(PREV,f'{name}_{i}.png'); bpy.ops.render.render(write_still=True)
