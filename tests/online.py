@@ -18,7 +18,7 @@ try:
         except Exception: time.sleep(.5)
     ok = token(b'test'); print('без входа', http('GET')); print('чужая подпись', http('GET', token(b'bad'))); print('пусто', http('GET', ok)); print('запись', http('PUT', ok, '{"v":1,"bells":77}')); print('чтение', http('GET', ok)); print('другой игрок', http('GET', token(b'test', id='43'))); print('большой', http('PUT', ok, '"' + 'x' * 5000 + '"'))
     with sync_playwright() as p:
-        b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); P = []; code = ''
+        b = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); P = []; code = ''
         def open_(q=''):
             c = b.new_context(viewport={'width': 960, 'height': 540}); pg = c.new_page(); pg.errs = []; pg.on('console', lambda m: pg.errs.append(m.text[:300]) if m.type == 'error' else None); pg.on('pageerror', lambda e: pg.errs.append('PAGE ' + str(e)[:300]))
             pg.route('**/config.js', lambda r: r.fulfill(body="window.SANI_CONFIG={server:'http://localhost:8787'}", content_type='text/javascript')); pg.goto('http://localhost:4173/' + q + '#dev'); pg.wait_for_function('window.app && !document.querySelector(".load")', timeout=120000); pg.evaluate("app.quality('.6');app.game.g.draw=()=>{};app.meta.d.tut=1;app.begin()"); time.sleep(1); return pg

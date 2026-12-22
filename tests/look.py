@@ -5,7 +5,7 @@ jobs = json.loads(open(sys.argv[1]).read() if os.path.exists(sys.argv[1]) else s
 srv = subprocess.Popen(['node', 'node_modules/vite/bin/vite.js', 'preview', '--port', '4199', '--strictPort'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1.5)
 try:
     with sync_playwright() as p:
-        b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+        b = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
         pg = b.new_page(viewport={'width': 1280, 'height': 720}); errs = []
         pg.on('console', lambda m: errs.append(m.text[:600]) if m.type in ('error', 'warning') and 'GPU stall' not in m.text else None); pg.on('pageerror', lambda e: errs.append('PAGE ' + str(e)[:300] + (e.stack or '')[:600]))
         pg.goto('http://localhost:4199/#dev'); pg.wait_for_function('window.app && !document.querySelector(".load")', timeout=180000); pg.evaluate("app.quality('1');app.stop=true"); time.sleep(1); pg.add_script_tag(path='tests/harness.js')

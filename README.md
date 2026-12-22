@@ -48,7 +48,7 @@ npm run dev
 | `src/anim.js` | Позы и анимации героев и врагов |
 | `server/` | Комнаты и вход через Discord |
 | `assets_src/` | Скрипты Blender, из которых собраны модели и текстуры |
-| `tests/` | `node tests/bots.mjs`: боты для баланса. `python3 tests/online.py`: два браузера в одной комнате |
+| `tests/` | `node tests/bots.mjs`: боты для баланса. `python3 tests/online.py`: два браузера в одной комнате. `python3 tests/depot.py`: выбор героев, подарок и звук в депо |
 
 Пересобрать модели: `pip install bpy==5.1.2 opencv-python scipy`, затем нужный скрипт из `assets_src`, например `python assets_src/heroes.py`, и в конце `python assets_src/pack.py`.
 

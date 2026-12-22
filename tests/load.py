@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 srv = subprocess.Popen(['node', 'node_modules/vite/bin/vite.js', 'preview', '--port', '4197', '--strictPort'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1.5)
 try:
     with sync_playwright() as p:
-        b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+        b = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
         for name in ('обычная', 'срывы', 'зависание', 'файла нет'):
             pg = b.new_context().new_page(); seen = {}; held = []
             pg.route('**/config.js*', lambda r: r.fulfill(body="window.SANI_CONFIG={server:''}", content_type='text/javascript'))

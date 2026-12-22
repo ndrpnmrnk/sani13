@@ -14,7 +14,7 @@ try:
             try: urllib.request.urlopen(u, timeout=2); break
             except Exception: time.sleep(.7)
     with sync_playwright() as p:
-        b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+        b = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
         def open_(port):
             c = b.new_context(viewport={'width': 640, 'height': 360}); pg = c.new_page(); pg.errs = []; pg.on('pageerror', lambda e: pg.errs.append(str(e)[:300]))
             pg.route('**/config.js', lambda r: r.fulfill(body=f"window.SANI_CONFIG={{server:'http://localhost:{port}'}}", content_type='text/javascript')); pg.goto('http://localhost:4173/#dev'); pg.wait_for_function('window.app && !document.querySelector(".load")', timeout=120000); pg.evaluate("app.quality('.6');app.game.g.draw=()=>{};app.meta.d.tut=1;app.begin()"); time.sleep(.6); return pg
