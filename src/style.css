@@ -96,3 +96,4 @@ table{border-collapse:collapse;font-size:20px}td,th{padding:8px 20px;text-align:
 .npl{background:#120e16d0;padding:2px 9px 2px 3px;border-radius:12px;font-weight:600}
 .kit.k4 button{padding:6px 12px}.kit.k4{gap:5px}.kit.k4 button>svg{font-size:26px}@media(max-height:780px){.kit.k4 button{padding:4px 11px;font-size:13px;line-height:1.2}}
 .kit svg{flex:none;width:1em;height:1em}.kit.k4 button>svg{font-size:28px}
+.obj{display:grid;justify-items:center;gap:3px}.obj[hidden]{display:none}.obj b{font:700 20px/1 var(--f);color:var(--bone);text-shadow:0 2px 5px #000}

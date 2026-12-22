@@ -1,6 +1,6 @@
 // Двоичный снимок мира.
 import { HERO_IDS, CARS, MODS, ITEMS, FK } from './data.js'; import { panelsOf } from './train.js';
-export const PH = ['lobby', 'ride', 'stop', 'station', 'boss', 'over', 'win', 'tut'], CK = ['loco', 'tree', ...Object.keys(CARS)], MK = Object.keys(MODS), IK = ['', ...Object.keys(ITEMS)], OK = ['', 'coal', 'switch', 'nest', 'barr', 'fork'], DO = ['', 'hero', 'phone', 'box', 'paint', 'cards']; let buf = new ArrayBuffer(40000);
+export const PH = ['lobby', 'ride', 'stop', 'station', 'boss', 'over', 'win', 'tut'], CK = ['loco', 'tree', ...Object.keys(CARS)], MK = Object.keys(MODS), IK = ['', ...Object.keys(ITEMS)], OK = ['', 'coal', 'switch', 'nest', 'barr', 'fork', 'clean'], DO = ['', 'hero', 'phone', 'box', 'paint', 'cards']; let buf = new ArrayBuffer(40000);
 export function encode(s) {
   const v = new DataView(buf); let o = 0; const u8 = x => { v.setUint8(o, Math.max(0, Math.min(255, x | 0))); o++; }, u16 = x => { v.setUint16(o, Math.max(0, Math.min(65535, Math.round(x)))); o += 2; }, i16 = x => { v.setInt16(o, Math.max(-32768, Math.min(32767, Math.round(x)))); o += 2; }, f = x => { v.setFloat32(o, x); o += 4; };
   const ang = x => i16((((x + Math.PI) % 6.283185 + 6.283185) % 6.283185 - Math.PI) * 5000);

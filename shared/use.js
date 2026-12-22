@@ -1,6 +1,8 @@
 // Что сделает клавиша E. Одна функция для сервера и подсказок на экране.
 import { W, FURN, COALBOX, DEP, nearGap, panelsOf, carC, carAt, closed, gapX, fuRect } from './train.js'; import { capOf, FURN_UP, BUNK_UP, FU, lv } from './data.js';
-export const pileAt = o => o && (o.k === 'coal' ? [1, -8.2] : [-9.2, -7.9]);   // куча угля есть на каждой вылазке
+// кучи угля: на угольной вылазке три, каждая кончается; на остальных одна запасная. [x, z, сколько осталось, номер]
+export const piles = o => !o || o.k === 'clean' ? [] : o.k === 'coal' ? (o.nests || []).map((q, i) => [q.x, q.z, q.hp, i]).filter(q => q[2] > .001) : [[-9.2, -7.9, 1, -1]];
+export const pileAt = (o, p) => piles(o).sort((a, b) => hyp(a[0] - p.x, a[1] - p.z) - hyp(b[0] - p.x, b[1] - p.z))[0] || null;
 export const CARRY = 4, hyp = Math.hypot, carryOf = p => CARRY + 2 * lv(p, 'back');
 export const SIG = [[14.5, -5.6], [14.5, 5.6]];   // семафоры развилки: верхний и нижний путь
 export const maxPan = mods => 3 + (mods.armor || 0);
@@ -16,7 +18,7 @@ export function pickUse(w, p) {   // w: phase, cars, pan[], mods, stock, players
   let b = -1, bd = 9; const mx = maxPan(w.mods); P.forEach((q, i) => { if (w.pan[i] === undefined || w.pan[i] > mx - .5) return; const dx = Math.abs(q.x - p.x); let ok = false; if (q.s === 0) ok = p.lv > 0 && dx < 1.5 && Math.abs(p.z) < 1.3; else if (dx < q.w + .15) ok = p.lv === 1 ? Math.sign(p.z) === q.s && Math.abs(p.z) > (q.c ? .9 : .25) : p.lv === 0 && Math.sign(p.z) === q.s && Math.abs(p.z) < W + 1.7; if (ok && dx < bd) { bd = dx; b = i; } }); if (b >= 0) return { k: 'fix', i: b };
   if (p.lv > 0) { const [g, d] = nearGap(p.x, n); if (d < (p.lv === 2 ? 1.2 : .75) && (closed(w.cars[g]) || (g + 1 < n && closed(w.cars[g + 1])))) { if (p.lv === 1 && w.phase !== 'tut') return { k: 'up', g }; if (p.lv === 2) return { k: 'dn', g }; } }
   if (p.lv === 0 || p.lv === 1) {
-    const o = w.obj, pl = w.phase === 'stop' && pileAt(o); if (pl && p.lv === 0 && p.coal < CR && hyp(p.x - pl[0], p.z - pl[1]) < 2.3) return { k: 'pile' }; if (o && o.k === 'fork' && p.lv === 0) for (const i of [0, 1]) if (hyp(p.x - SIG[i][0], p.z - SIG[i][1]) < 2.2) return { k: 'vote', i }; if (o && !o.done && p.lv === 0) { if (o.k === 'switch' && hyp(p.x - o.x, p.z - o.z) < 1.9) return { k: 'lever' }; }
+    const o = w.obj, pl = w.phase === 'stop' && pileAt(o, p); if (pl && p.lv === 0 && p.coal < CR && hyp(p.x - pl[0], p.z - pl[1]) < 2.3) return { k: 'pile', i: pl[3] }; if (o && o.k === 'fork' && p.lv === 0) for (const i of [0, 1]) if (hyp(p.x - SIG[i][0], p.z - SIG[i][1]) < 2.2) return { k: 'vote', i }; if (o && !o.done && p.lv === 0) { if (o.k === 'switch' && hyp(p.x - o.x, p.z - o.z) < 1.9) return { k: 'lever' }; }
     if (p.lv === 0 && w.stalls) for (let i = 0; i < w.stalls.length; i++) { const q = w.stalls[i]; if (q.k === 'cars') { if (hyp(p.x - DEP.till[0], p.z - DEP.till[1]) < 1.9 && !q.done) return { k: 'stall', i }; continue; } if (q.k === 'flea') { if (!p.carry && Math.abs(p.x - q.x) < 2.7 && p.z < -6.2) { const j = Math.max(0, Math.min(2, Math.round((p.x - q.x) / 1.75) + 1)); if (q.o[j] && !q.o[j].gone) return { k: 'stall', i, j }; } continue; } if (Math.abs(p.x - q.x) < 1.9 && p.z < -6.2) return { k: 'stall', i }; }
   }
   return null;
