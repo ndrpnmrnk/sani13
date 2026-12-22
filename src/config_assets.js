@@ -1,0 +1,7 @@
+export const LIST = ['klaus', 'sneg', 'nut', 'kramp', 'samo', 'matr', 'elf', 'snowman', 'ginger', 'mimic', 'deer', 'boss', 'wolf', 'sled', 'jack', 'treem', 'frost', 'stag', 'rival', 'rpod', 'gore', 'gore2', 'loco', 'wagon', 'inside', 'station', 'props', 'south', 'forest', 'icep', ...Array.from({ length: 12 }, (_, i) => 'b' + (i + 1))];
+export const CAP = { elf: 260, snowman: 160, ginger: 60, mimic: 40, deer: 50, boss: 6, wolf: 90, sled: 40, jack: 50, treem: 40, frost: 40, stag: 4, rival: 3, rpod: 6, gore: 360, gore2: 260, props: 80, south: 40, forest: 90, icep: 50, wagon: 70, inside: 40, loco: 8, station: 40 };
+export const OUT = { klaus: .026, sneg: .026, nut: .026, kramp: .026, samo: .026, matr: .026, elf: .024, snowman: .024, ginger: .026, mimic: .024, deer: .026, boss: .036, wolf: .024, sled: .026, jack: .024, treem: .026, frost: .026, stag: .04, gore: .014 };
+export const HEROB = /^(klaus|sneg|nut|kramp|samo|matr)$/;
+export const OC = { klaus: [.35, .015, .02], sneg: [.05, .2, .32], nut: [.32, .17, .02], kramp: [.2, .04, .32], samo: [.03, .28, .16], matr: [.36, .06, .18] };
+export const KEY = n => /^b\d/.test(n) ? -.42 : /props|south|forest|icep/.test(n) ? -.18 : /wagon|loco|inside/.test(n) ? .16 : n === 'station' ? .2 : /gore/.test(n) ? .6 : HEROB.test(n) ? .58 : /boss|stag|rival|rpod/.test(n) ? .62 : .54;
+export const NOSH = /^(b\d+|loco|wagon|inside|rival|rpod|gore2)$/, FLAT = new Set(['platform', 'rail', 'manhole', 'floor', 'hall', 'drift', 'cliff1', 'cliff2', 'cliff3', 'bridge', 'branch', 'tunnel']);

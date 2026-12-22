@@ -1,0 +1,21 @@
+name = "sani13"
+main = "server/index.js"
+workers_dev = true
+compatibility_date = "2026-11-01"
+
+# Сайты, которым разрешено подключаться к серверу. 
+[vars]
+ALLOWED_ORIGINS = "https://ndrpnmrnk.github.io,http://localhost:5173,http://localhost:4173"
+DISCORD_CLIENT_ID = ""
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[durable_objects.bindings]]
+name = "SAVES"
+class_name = "Save"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room", "Save"]

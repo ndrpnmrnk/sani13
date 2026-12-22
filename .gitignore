@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+assets_src/preview/
+__pycache__/
+*.log
