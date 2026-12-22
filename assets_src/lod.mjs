@@ -1,7 +1,7 @@
 // .bin -> .glb: тот же компактный формат внутри стандартного контейнера, плюс упрощённые индексы.
 // Враги проще вблизи (камера далеко), тени у всех из грубой сетки.
 import fs from 'fs'; import path from 'path'; import { MeshoptSimplifier as S } from 'meshoptimizer'; await S.ready;
-const D = path.join(import.meta.dirname, '../public/assets'), FOE = /^(elf|snowman|ginger|mimic|deer|wolf|sled|jack|treem|frost)$/, WORLD = /^(props|south|forest|icep|station|inside|gore|gore2|b\d+)$/; let a = 0, z = 0, sh = 0;
+const D = path.join(import.meta.dirname, '../public/assets'), FOE = /^(elf|snowman|ginger|mimic|deer|wolf|sled|jack|treem|frost)$/, WORLD = /^(props|south|forest|icep|vill|yard|zavod|park|station|inside|gore|gore2|b\d+)$/; let a = 0, z = 0, sh = 0;
 for (const f of fs.readdirSync(D).filter(f => f.endsWith('.bin'))) {
   const n = f.slice(0, -4), b = fs.readFileSync(path.join(D, f)), l = b.readUInt32LE(0), H = JSON.parse(b.subarray(4, 4 + l)), o = 4 + l, buf = b.buffer.slice(b.byteOffset, b.byteOffset + b.length), out = [], put = t => { const at = out.reduce((s, q) => s + q.length, 0), u = Buffer.from(t.buffer, t.byteOffset, t.byteLength); out.push(u); const p = -u.length & 3; if (p) out.push(Buffer.alloc(p)); return at; };
   for (const h of H) {

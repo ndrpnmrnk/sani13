@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { LIST, LATER, CAP, OUT, OC, KEY, NOSH, FLAT, HEROB } from './config_assets.js';
 const A = import.meta.env.BASE_URL + 'assets/', NL = 18, NC = 64;
-export const U = { uOK: { value: 1 },
+export const U = { uOK: { value: 1 }, uZn: { value: 0 },
   uFire: { value: new THREE.Vector3(0, 4.6, 0) }, uFireR: { value: 12 }, uFireI: { value: 1 }, uTime: { value: 0 }, uAmb: { value: 1 },
   uL: { value: Array.from({ length: NL }, () => new THREE.Vector4(0, 0, 0, 1)) }, uLC: { value: Array.from({ length: NL }, () => new THREE.Vector3()) }, uNL: { value: 0 },
   uPlay: { value: 0 }, uMS: { value: 1 }, uC: { value: Array.from({ length: NC }, (_, i) => new THREE.Vector4(-76 + i * 2, 0, 0, 0)) }, uS: { value: 0 }, uCam: { value: new THREE.Vector3(0, 30, 20) }, uBio: { value: new THREE.Vector4(1, 0, 0, 0) }, uTint: { value: new THREE.Vector3(1, 1, 1) }, uCar: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, 0)) }, uT: { value: Array.from({ length: 16 }, (_, i) => new THREE.Vector4(i, i, 0, 0)) }, uTN: { value: 2 }, uMelt: { value: null },
@@ -56,7 +56,7 @@ async function bin(n) {   // компактная сетка из assets_src/lod
 function joint(o) { const P = o.geometry.attributes.position.array; if (/^leg/.test(o.name)) return [0, o.lo[1] * .5, 0, 0]; if (/^arm/.test(o.name)) { const x = o.hi[0] * .45; let y = 0, n = 0; for (let i = 0; i < P.length; i += 3) if (Math.abs(P[i] - x) < .07) { y += P[i + 1]; n++; } return [x, n ? y / n : -.15, 0, 1]; } return [0, 0, 0, 0]; }
 export class Batch {
   constructor(name, parts, map, mask, scene) {
-    this.name = name; this.p = {}; this.tip = null; const cap = CAP[name] || 14, mat = this.mat = new THREE.ShaderMaterial({ vertexShader: objV, fragmentShader: objF, uniforms: { ...U, uMap: { value: map }, uMask: { value: mask }, uK: { value: KEY(name) }, uRG: { value: /^(wagon|loco|inside2?|wtop|trophy)$/.test(name) ? 1 : 0 } } }); mat.alphaToCoverage = true;   // полупрозрачность без точечного узора
+    this.name = name; this.p = {}; this.tip = null; const cap = CAP[name] || 14, mat = this.mat = new THREE.ShaderMaterial({ vertexShader: objV, fragmentShader: objF, uniforms: { ...U, uMap: { value: map }, uMask: { value: mask }, uK: { value: KEY(name) }, uRG: { value: /^(wagon|loco|inside2?|wtop|trophy|add8)$/.test(name) ? 1 : 0 } } }); mat.alphaToCoverage = true;   // полупрозрачность без точечного узора
     const oc = OC[name] || [.004, .003, .012];
     const om = OUT[name] ? new THREE.ShaderMaterial({ vertexShader: outV, fragmentShader: outF, uniforms: { ...U, uW: { value: OUT[name] }, uOC: { value: new THREE.Vector3(...oc) } }, side: THREE.BackSide }) : null;
     const sm = NOSH.test(name) ? null : new THREE.ShaderMaterial({ vertexShader: shV, fragmentShader: shF, uniforms: U, transparent: true, depthWrite: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
@@ -141,8 +141,10 @@ export class Gfx {
     const [dc, ...gt] = await Promise.all([tex('decals.png', true), ...['cobble', 'slab', 'snow'].flatMap(n => [tex(n + '_c.webp', true, 1), tex(n + '_n.webp', false, 1)])]); t();
     this.decals = new Decals(3200, dc, this.scene); this.tdec = new Decals(170, dc, this.scene); this.parts = new Parts(3000, dc, this.scene); this.fire = new Fire(220, this.scene); this.ground(gt); t(); this.snow(); this.slashes(); this.melting(); this.cabin(); t(); this.size(); t(); this.rest();
   }
+  // новые вещи лежат одним файлом, а рисуются там же, где старые: мебель, вагон, крыша
+  link8() { const a = this.B.add8?.p, B = this.B; if (!a?.post || B.deco.stub || B.inside2.stub || B.wtop.stub) return; for (const k of ['salut', 'salut2', 'salut3', 'ptica', 'ptica2', 'ptica3']) B.deco.p[k] = a[k]; B.inside2.p.post = a.post; B.wtop.p.r_post = a.r_post; }
   async rest() {   // остальные модели: сорвалось — пробуем снова, пока не выйдет
-    let L = LATER.slice(); while (L.length) { const bad = []; await Promise.all(L.map(async n => { try { const [p, c, m] = await Promise.all([bin(n), tex(n + '_c.webp', true), tex(n + '_m.webp', false)]); this.r.initTexture(c); this.r.initTexture(m); this.all[n] = this.B[n] = new Batch(n, p, c, m, this.scene); assets[n] = this.B[n]; } catch { bad.push(n); } })); L = bad; if (L.length) await wait(5000); } this.full = true;
+    let L = LATER.slice(); while (L.length) { const bad = []; await Promise.all(L.map(async n => { try { const [p, c, m] = await Promise.all([bin(n), tex(n + '_c.webp', true), tex(n + '_m.webp', false)]); this.r.initTexture(c); this.r.initTexture(m); this.all[n] = this.B[n] = new Batch(n, p, c, m, this.scene); assets[n] = this.B[n]; this.link8(); } catch { bad.push(n); } })); L = bad; if (L.length) await wait(5000); } this.full = true;
   }
   // облик героя — отдельная модель: грузится при первой надобности и подменяет обычную
   skin(n, i) {
@@ -151,7 +153,7 @@ export class Gfx {
   }
   ground(t) {
     const m = new THREE.ShaderMaterial({ uniforms: { ...U, cC: { value: t[0] }, cN: { value: t[1] }, sC: { value: t[2] }, sN: { value: t[3] }, wC: { value: t[4] }, wN: { value: t[5] } }, vertexShader: BEND + `varying vec3 vP; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*vec4(bend(w.xyz),1.); }`,
-      fragmentShader: LIT + /* glsl */`uniform sampler2D cC,cN,sC,sN,wC,wN,uMelt; uniform float uPlay,uS; uniform vec3 uCam; uniform vec4 uBio; varying vec3 vP;
+      fragmentShader: LIT + /* glsl */`uniform sampler2D cC,cN,sC,sN,wC,wN,uMelt; uniform float uPlay,uS,uZn; uniform vec3 uCam; uniform vec4 uBio; varying vec3 vP;
       vec3 un(vec3 t){ vec2 n=t.xy*2.-1.; return normalize(vec3(n.x*1.3,1.,n.y*1.3)); }
       void main(){ vec2 p=vec2(vP.x+uS,vP.z); float az=abs(p.y); vec4 a=texture2D(wN,p*.021+.3),b=texture2D(wN,p*.077); float n=a.b*.65+b.b*.35; float ct=uBio.x, fo=uBio.y, ic=uBio.z;
         vec3 cc=texture2D(cC,p/6.2).rgb, cn=texture2D(cN,p/6.2).rgb; vec3 sc=texture2D(sC,p/6.6+vec2(0.,.055)).rgb, sn=texture2D(sN,p/6.6+vec2(0.,.055)).rgb; vec3 wc=texture2D(wC,p/9.).rgb, wn=texture2D(wN,p/9.).rgb;
@@ -165,7 +167,7 @@ export class Gfx {
         float curb=smoothstep(.14,.05,abs(az-7.06))*ct; al=mix(al,vec3(.16,.165,.22)*(.8+n*.5),curb*(1.-w*.7));
         al*=1.-ml*(1.-w)*.3; float wet=(1.-w)*(.55+ic*.9+ml*1.5); al*=smoothstep(3.2,2.2,az)*-.3+1.;
         al=mix(al,mix(vec3(dot(al,vec3(.33))),al,.66)*.56,uPlay); vec3 c=lighting(al,N,vP,normalize(uCam-vP),0.,0.,wet*.5+.05); { vec2 q=p*10.; vec2 ce=floor(q); float h=fract(sin(dot(mod(ce,517.),vec2(12.9898,78.233)))*43758.5453); float d=length(fract(q)-.5-(vec2(fract(h*37.),fract(h*91.))-.5)*.5), f=max(fwidth(q.x),fwidth(q.y)); float tw=pow(.5+.5*sin(h*621.+uCam.x*1.9+uCam.z*2.3+uTime*.9),6.); c+=step(.93,h)*smoothstep(.2+f*.5,.02,d)*tw*w*smoothstep(1.1,.45,f)*(dot(c,vec3(.33))*2.2+.05)*vec3(.9,1.,1.25); }
-        c*=1.-.85*smoothstep(17.,30.,az); gl_FragColor=vec4(c,1.); }` });
+        float zn_=uZn*step(p.y,0.); c*=1.-.85*smoothstep(17.+zn_*12.,30.+zn_*7.,az); gl_FragColor=vec4(c,1.); }` });
     const g = new THREE.PlaneGeometry(150, 74, 75, 6); g.rotateX(-Math.PI / 2); this.gr = new THREE.Mesh(g, m); this.gr.renderOrder = 0; this.gr.frustumCulled = false; this.scene.add(this.gr);
   }
   snow() {
