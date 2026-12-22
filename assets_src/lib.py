@@ -17,6 +17,7 @@ RC={}
 EXTRA={}
 TEXONLY=[0]
 PORT=[None]
+THUMB=[None]
 Q=[88]
 CALM=[1.0]
 def mat(col,metal=0,emit=0,style='paint',edge=.55,dark=None,light=None,k=1.0):
@@ -234,6 +235,7 @@ def build(name,res=512,scale=1.0,preview=True,ang=38,dec=0):
         if kind=='c': cimg=img
     tris=sum(len(p.vertices)-2 for o in objs for p in o.data.polygons)
     if not TEXONLY[0]: bpy.ops.export_scene.gltf(filepath=os.path.join(OUT,name+'.glb'),export_format='GLB',use_selection=True,export_materials='NONE',export_yup=True,export_apply=True,export_animations=False)
+    if THUMB[0]: thumbs(objs,cimg)
     if PORT[0]: portrait(name,objs,cimg)
     if preview and not TEXONLY[0]: render(name,objs,cimg)
     print(f'[{name}] parts={len(objs)} tris={tris} {time.time()-t0:.1f}s',flush=True)
@@ -280,3 +282,33 @@ def portrait(name,objs,img):
     sc.render.filepath=os.path.join(OUT,'p_'+name+'.webp'); bpy.ops.render.render(write_still=True)
     for q in ex: bpy.data.objects.remove(q)
     sc.render.film_transparent=False; sc.cycles.max_bounces=0; sc.render.image_settings.color_mode='RGB'
+
+def thumbs(objs,img):   # картинки вещей для меню: сама модель на прозрачном фоне
+    sc=bpy.context.scene; m=bpy.data.materials.new('th')
+    if m.node_tree is None: m.use_nodes=True
+    N=m.node_tree.nodes; N.clear(); L=m.node_tree.links; t=N.new('ShaderNodeTexImage'); t.image=img; b=N.new('ShaderNodeBsdfPrincipled'); o=N.new('ShaderNodeOutputMaterial'); b.inputs['Roughness'].default_value=.5; L.new(t.outputs[0],b.inputs['Base Color']); L.new(t.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=.42; L.new(b.outputs[0],o.inputs[0])
+    keep=[ob.data.materials[:] for ob in objs]; mi=[[p.material_index for p in ob.data.polygons] for ob in objs]
+    for ob in objs:
+        ob.data.materials.clear(); ob.data.materials.append(m)
+        for p in ob.data.polygons: p.material_index=0
+    w=bpy.data.worlds.new('tw'); sc.world=w
+    if w.node_tree is None: w.use_nodes=True
+    bg=w.node_tree.nodes.get('Background') or w.node_tree.nodes.new('ShaderNodeBackground'); bg.inputs[0].default_value=(.35,.38,.55,1); bg.inputs[1].default_value=.8
+    ex=[]
+    for rot,e,c in(((.8,.1,.6),4.5,(1,.85,.65)),((1.1,0,-2.2),2.2,(.5,.7,1))): l=bpy.data.lights.new('tl','SUN'); l.energy=e; l.color=c; q=bpy.data.objects.new('tl',l); q.rotation_euler=rot; sc.collection.objects.link(q); ex.append(q)
+    cam=bpy.data.cameras.new('tc'); cam.type='ORTHO'; co=bpy.data.objects.new('tc',cam); sc.collection.objects.link(co); sc.camera=co; ex.append(co)
+    sc.render.resolution_x=sc.render.resolution_y=200; sc.cycles.samples=24; sc.render.film_transparent=True; sc.render.image_settings.file_format='WEBP'; sc.render.image_settings.color_mode='RGBA'; sc.render.image_settings.quality=88
+    by={ob.name:ob for ob in objs}
+    for n,parts in THUMB[0].items():
+        P=[by[x] for x in parts if x in by]
+        if not P: continue
+        for ob in objs: ob.hide_render=ob not in P
+        V=[v.co+ob.location for ob in P for v in ob.data.vertices]; dr=Vector((.55,-1,.62)).normalized() if len(n)<9 else Vector((.4,-1,.9)).normalized(); R=dr.to_track_quat('Z','Y').to_matrix(); X=[v.dot(R.col[0]) for v in V]; Y=[v.dot(R.col[1]) for v in V]; cam.ortho_scale=max(max(X)-min(X),max(Y)-min(Y))*1.06
+        co.rotation_euler=dr.to_track_quat('Z','Y').to_euler(); c=R.col[0]*(max(X)+min(X))/2+R.col[1]*(max(Y)+min(Y))/2; co.location=c+dr*40; cam.clip_end=100
+        sc.render.filepath=os.path.join(OUT,f'i_{n}.webp'); bpy.ops.render.render(write_still=True)
+    for ob in objs: ob.hide_render=False
+    for q in ex: bpy.data.objects.remove(q)
+    sc.render.film_transparent=False; sc.render.image_settings.color_mode='RGB'
+    for ob,ms,ix in zip(objs,keep,mi):
+        ob.data.materials.clear(); [ob.data.materials.append(x) for x in ms]
+        for p,i in zip(ob.data.polygons,ix): p.material_index=i

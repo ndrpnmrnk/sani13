@@ -6,7 +6,13 @@ export const gapX = i => -6.5 - 11 * i;             // площадка посл
 export const rear = n => carX(n - 1).x0;
 export const COALBOX = { x: -8.3, z: 1.35 }, TREE = { x: -12, z: 0, r: 1.25 };
 // мебель: круги, через которые нельзя пройти (dx, z, r)
-const F = { loco: [], tree: [[0, 0, 1.2], [3.7, -1.35, .75], [-3.3, -1.7, .75], [-3.3, 1.7, .6], [2.6, -1.8, .4]], coach: [-3.3, -.6, 2.3].flatMap(x => [[x - .85, 1.75, .55], [x + .85, 1.75, .55], [x - .85, -1.75, .55], [x + .85, -1.75, .55]]), gun: [[-3.6, 2.1, .55], [3.7, 2.1, .55], [-3.6, -2.1, .55], [3.7, -2.1, .55]], med: [[-3.2, 1.9, .7], [-2.4, 1.9, .6], [.2, 1.9, .7], [-3.2, -1.9, .7], [.2, -1.9, .7], [3.6, -1.6, .5], [3.7, 1.8, .5]], work: [[-3.2, -1.9, .65], [-1.6, -1.9, .65], [2.8, -1.6, .7], [-3.2, 2.05, .55], [-.6, 2.05, .55], [2.4, 2.05, .55]], coal: [[-3, 1.8, .7], [-1.2, 1.8, .7], [.8, 1.8, .7], [2.6, 1.8, .7], [-3, -1.8, .7], [-1.2, -1.8, .7], [.8, -1.8, .7], [2.6, -1.8, .7]] };
+const F = { loco: [], tree: [[0, 0, 1.2], [3.7, -1.35, .75], [-3.3, -1.7, .75], [-3.3, 1.7, .6], [2.6, -1.8, .4]], kitch: [[-3.6, -1.8, .7], [-2.4, -1.8, .7], [-1.2, -1.8, .7], [0, -1.8, .7], [.8, -1.8, .6], [-3.4, 1.75, .5], [-1.4, 1.75, .5], [.6, 1.75, .5], [2.8, -1.95, .6], [3.6, -1.95, .6]], tesla: [[-2.9, 0, .8], [2.9, 0, .8], [-.8, 1.95, .6], [.3, 1.95, .6], [.9, 1.95, .6], [-.8, -1.95, .6], [.3, -1.95, .6], [.9, -1.95, .6]], casino: [[-2.6, -1.35, 1.0], [.7, -1.65, .75], [2.0, -1.65, .75], [-3.3, 1.95, .6], [-1.9, 1.95, .6], [-.5, 1.95, .6], [.9, 1.95, .6]], armor: [[-1.6, 1.9, .65], [1.6, 1.9, .65], [-1.6, -1.9, .65], [1.6, -1.9, .65]], coach: [-3.3, -.9].flatMap(x => [[x - .85, 1.75, .55], [x + .85, 1.75, .55], [x - .85, -1.75, .55], [x + .85, -1.75, .55]]), gun: [[-3.6, 2.1, .55], [3.7, 2.1, .55], [-3.6, -2.1, .55], [3.7, -2.1, .55]], med: [[-3.2, 1.9, .7], [-2.4, 1.9, .6], [.2, 1.9, .7], [-3.2, -1.9, .7], [.2, -1.9, .7], [3.6, -1.6, .5], [3.7, 1.8, .5]], work: [[-3.2, -1.9, .65], [-1.6, -1.9, .65], [2.8, -1.6, .7], [-3.2, 2.05, .55], [-.6, 2.05, .55], [2.4, 2.05, .55]], coal: [[-3, 1.8, .7], [-1.2, 1.8, .7], [.8, 1.8, .7], [2.6, 1.8, .7], [-3, -1.8, .7], [-1.2, -1.8, .7], [.8, -1.8, .7], [2.6, -1.8, .7]] };
+// мебель с барахолки ставится в клетки вдоль стен; клетка свободна, если не задевает обстановку вагона
+const CX = [-4.45, -3.35, -2.25, -1.15, -.05, 1.05, 2.15, 3.25, 4.35], CS = {};
+export function cellsOf(k) { return CS[k] ||= k === 'loco' ? [] : CX.flatMap((x, i) => [1, -1].map((s, j) => ({ i: i * 2 + j, x, z: s * 1.78 }))).filter(q => !(k === 'tree' && q.z > 0 && q.x > 2.4) && F[k].every(f => Math.hypot(f[0] - q.x, f[1] - q.z) > f[2] + .42)); }
+export const cellPos = (c, i) => [carC(c) + CX[i >> 1], i % 2 ? -1.78 : 1.78];
+const fuAt = q => [CX[q.i >> 1], q.i % 2 ? -1.86 : 1.86, .42];
+export function freeCell(cars, x, z, R = 1.9) { let b = null, bd = R; const n = cars.length; for (let c = 1; c < n; c++) { if (Math.abs(carC(c) - x) > 6.5) continue; for (const q of cellsOf(cars[c])) { if ((cars.fu || []).some(f => f.c === c && f.i === q.i)) continue; const d = Math.hypot(carC(c) + q.x - x, q.z - z); if (d < bd) { bd = d; b = { c, i: q.i }; } } } return b; }
 export const closed = k => k !== 'loco' && k !== 'tree';
 export function carAt(x, n) { if (x > LOCO.x1) return -1; if (x >= LOCO.x0) return 0; const i = Math.floor((-7 - x) / 11) + 1; if (i < 1 || i >= n) return -1; return x >= carX(i).x0 && x <= carX(i).x1 ? i : -1; }
 export function nearGap(x, n) { let b = -1, d = 1e9; for (let i = 0; i < n; i++) { const q = Math.abs(gapX(i) - x); if (q < d) { d = q; b = i; } } return [b, d]; }
@@ -17,7 +23,7 @@ export function moveIn(o, nx, nz, cars, moving) {   // шаг внутри ва�
   const n = cars.length; let L = inLim(nx, n); if (L > 0 && Math.abs(o.z) <= L + .05) o.x = nx; else if (L > 0 && L < 1 && Math.abs(nx - o.x) > 1e-4) nz = o.z - Math.sign(o.z) * Math.min(Math.abs(o.z) - L, Math.abs(nx - o.x));   // у двери плавно соскальзываем в проём
   L = inLim(o.x, n); const [, d] = nearGap(o.x, n);
   if (Math.abs(nz) > L && d < .62 && !moving) { o.z = nz; if (Math.abs(nz) > W + .25) return 0; } else o.z = Math.max(-L, Math.min(L, nz));
-  const c = carAt(o.x, n); if (c >= 0) { const X = carC(c), k = cars[c]; for (const f of F[k]) { const dx = o.x - X - f[0], dz = o.z - f[1], r = f[2] + .32, q = dx * dx + dz * dz; if (q < r * r && q > 1e-6) { const s = Math.sqrt(q), m = (r - s) / s; o.x += dx * m; o.z += dz * m; } } const l2 = inLim(o.x, n); o.z = Math.max(-l2, Math.min(l2, o.z)); }
+  const c = carAt(o.x, n); if (c >= 0) { const X = carC(c), k = cars[c]; for (const f of cars.fu ? F[k].concat(cars.fu.filter(q => q.c === c).map(q => fuAt(q))) : F[k]) { const dx = o.x - X - f[0], dz = o.z - f[1], r = f[2] + .32, q = dx * dx + dz * dz; if (q < r * r && q > 1e-6) { const s = Math.sqrt(q), m = (r - s) / s; o.x += dx * m; o.z += dz * m; } } const l2 = inLim(o.x, n); o.z = Math.max(-l2, Math.min(l2, o.z)); }
   return 1;
 }
 export const roofFrom = cars => cars.findIndex(closed);
@@ -32,4 +38,28 @@ export function panels(cars) {
   const P = []; cars.forEach((k, c) => { const X = carC(c); for (const s of [-1, 1]) if (c === 0) { for (const d of [-1.45, 1.45]) P.push({ c, s, x: X + d, z: s * W, w: 1.45 }); } else for (const d of [-3.2, 0, 3.2]) P.push({ c, s, x: X + d, z: s * W, w: 1.6 }); if (closed(k)) P.push({ c, s: 0, x: X, z: 0, w: .8 }); }); return P;
 }
 const cache = new Map(); export function panelsOf(cars) { const k = cars.join(); let p = cache.get(k); if (!p) cache.set(k, p = panels(cars)); return p; }
-export function canHit(pl, pz, el, ez, ranged, climb) { if (climb) return pl !== 1 || Math.abs(pz) > .7 && Math.sign(pz) === Math.sign(ez) || ranged; if (pl === el) return true; if (pl === 1 && el === 0) return Math.abs(pz) > .85 && Math.sign(pz) === Math.sign(ez); if (pl === 2 && el === 0) return true; if (pl === 0 && el === 2) return !!ranged; return false; }
+// ---------- видимость: окна, проломы и проёмы пропускают удар и пулю, сплошная стена нет ----------
+const WIN = 1.24, DOOR = 1.0;
+function open(x, s, cars, pan, low) {   // можно ли пройти сквозь борт в точке x; low — выстрел с земли на землю, ниже окон
+  const n = cars.length; if (x > LOCO.x1 + .6 || x < rear(n) - .1) return true; if (nearGap(x, n)[1] < .64) return true; const c = carAt(x, n); if (c < 0) return true; if (c === 0 && x > -1.15) return false; if (low) return false; if (cars[c] === 'tree') return true;
+  let b = -1, bd = 9; panelsOf(cars).forEach((q, i) => { if (q.c !== c || q.s !== s) return; const d = Math.abs(q.x - x); if (d < bd) { bd = d; b = i; } }); if (b < 0) return true; if (pan && pan[b] !== undefined && pan[b] <= .02) return bd < 1.62; return bd < (c === 0 ? 1.1 : WIN);
+}
+// первая преграда на отрезке: null, если путь чист, иначе {x, z}
+export function wall(ax, az, al, bx, bz, bl, cars, pan) {
+  if (al === 2 && bl === 2 || al + bl === 2 && al !== bl) return null; const n = cars.length;
+  if (al === 2 || bl === 2) { const hx = panelsOf(cars).findIndex(q => q.s === 0 && Math.abs(q.x - ax) < 2.2 && Math.abs(q.x - bx) < 2.2); return hx >= 0 && pan && pan[hx] <= .02 ? null : { x: ax, z: az, r: 1 }; }
+  let best = null, bt = 2; const dx = bx - ax, dz = bz - az, put = t => { if (t > .0001 && t < 1 && t < bt) { bt = t; best = { x: ax + dx * t, z: az + dz * t }; } }, low = al === 0 && bl === 0;
+  if (Math.abs(dz) > 1e-5) for (const s of [-1, 1]) { const t = (s * W - az) / dz; if (t > 0 && t < 1 && !open(ax + dx * t, s, cars, pan, low)) put(t); }
+  if (al === 1 && bl === 1 || al === 1 || bl === 1) for (let i = 1; i < n; i++) if (closed(cars[i])) { const q = carX(i); for (const X of [q.x0, q.x1]) if (Math.abs(dx) > 1e-5) { const t = (X - ax) / dx, z = az + dz * t; if (t > 0 && t < 1 && Math.abs(z) < W && Math.abs(z) > DOOR) put(t); } }
+  return best;
+}
+// видна ли цель хотя бы краем: проверяем середину и оба бока
+export function sees(ax, az, al, e, r, cars, pan) { const l = e.st === 7 || e.st === 9 ? 0 : e.lv, a = Math.atan2(e.z - az, e.x - ax), sx = -Math.sin(a) * r * .75, sz = Math.cos(a) * r * .75; return !wall(ax, az, al, e.x, e.z, l, cars, pan) || !wall(ax, az, al, e.x + sx, e.z + sz, l, cars, pan) || !wall(ax, az, al, e.x - sx, e.z - sz, l, cars, pan); }
+export function canHit(pl, el, ranged) { return pl === el || pl === 1 && el === 0 || pl === 0 && el === 1 || pl === 2 && el === 0 || pl === 0 && el === 2 && !!ranged || pl === 1 && el === 2 || pl === 2 && el === 1; }
+// ---------- выставочный вагон в депо станции ----------
+export const DEP = { x: -5, z: 7.15, till: [2.1, 6.4] };   // центр вагона; касса у восточного входа
+export function pushDepot(o, r, k) {
+  const X = DEP.x, Z = DEP.z, seg = (x0, z0, x1, z1) => { const dx = x1 - x0, dz = z1 - z0, t = Math.max(0, Math.min(1, ((o.x - x0) * dx + (o.z - z0) * dz) / (dx * dx + dz * dz))), px = o.x - x0 - dx * t, pz = o.z - z0 - dz * t, d = Math.hypot(px, pz); if (d < r + .12 && d > 1e-6) { const m = (r + .12 - d) / d; o.x += px * m; o.z += pz * m; } };
+  if (Math.abs(o.x - X) > 7.5 || o.z < Z - 4) return; seg(X - 5, Z - 2.45, X + 5, Z - 2.45); seg(X - 5, Z + 2.45, X + 5, Z + 2.45); for (const s of [-5, 5]) { seg(X + s, Z - 2.45, X + s, Z - .95); seg(X + s, Z + .95, X + s, Z + 2.45); }
+  for (const f of F[k] || []) { const dx = o.x - X - f[0], dz = o.z - Z - f[1], R = f[2] + r * .8, d = Math.hypot(dx, dz); if (d < R && d > 1e-6) { o.x += dx * (R - d) / d; o.z += dz * (R - d) / d; } }
+}

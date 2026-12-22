@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { LIST, CAP, OUT, OC, KEY, NOSH, FLAT, HEROB } from './config_assets.js';
 const A = import.meta.env.BASE_URL + 'assets/', NL = 18, NC = 64;
-export const U = {
+export const U = { uOK: { value: 1 },
   uFire: { value: new THREE.Vector3(0, 4.6, 0) }, uFireR: { value: 12 }, uFireI: { value: 1 }, uTime: { value: 0 }, uAmb: { value: 1 },
   uL: { value: Array.from({ length: NL }, () => new THREE.Vector4(0, 0, 0, 1)) }, uLC: { value: Array.from({ length: NL }, () => new THREE.Vector3()) }, uNL: { value: 0 },
   uPlay: { value: 0 }, uMS: { value: 1 }, uC: { value: Array.from({ length: NC }, (_, i) => new THREE.Vector4(-76 + i * 2, 0, 0, 0)) }, uS: { value: 0 }, uCam: { value: new THREE.Vector3(0, 30, 20) }, uBio: { value: new THREE.Vector4(1, 0, 0, 0) }, uTint: { value: new THREE.Vector3(1, 1, 1) }, uCar: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, 0)) },
@@ -30,7 +30,7 @@ uniform float uMS; void main(){ if(vFx.x<0.&&uMS<.5){ vec2 q=floor(gl_FragCoord.
   float em=mk.y*2.1*(1.-fr*.7); float bk=min(uK,0.); vec3 c=lighting(al*(1.+bk*uPlay),N,vP,V,mk.x,em,mk.z*.18+fr*.8); c+=al*max(uK,0.)*uPlay*(.25+.75*max(N.y,0.))*vec3(1.05,1.,1.02);
   c*=mix(.42,1.,smoothstep(.02,.36,nv));
   c+=fr*pow(1.-nv,2.)*vec3(.25,.6,.9)*.8; c=mix(c,vec3(1.45,.62,.5),max(0.,vFx.x)); c*=1.-clamp(vFx.z-floor(vFx.z+.01),0.,1.); gl_FragColor=vec4(c,1.+min(0.,vFx.x)); }`;
-const outV = BEND + LIMB + `attribute vec4 fx; uniform float uW; uniform vec3 uCam; varying vec4 vFx; void main(){ mat4 M=modelMatrix*instanceMatrix; vec4 w=M*vec4(lb(position),1.); vec3 n=normalize(mat3(M)*ln(position,normal)); w.xyz+=n*uW; w.xyz-=normalize(uCam-w.xyz)*.05; vFx=fx; gl_Position=projectionMatrix*viewMatrix*vec4(bend(w.xyz),1.); }`;
+const outV = BEND + LIMB + `attribute vec4 fx; uniform float uW,uOK; uniform vec3 uCam; varying vec4 vFx; void main(){ mat4 M=modelMatrix*instanceMatrix; vec4 w=M*vec4(lb(position),1.); vec3 n=normalize(mat3(M)*ln(position,normal)); w.xyz+=n*uW*uOK; w.xyz-=normalize(uCam-w.xyz)*.05; vFx=fx; gl_Position=projectionMatrix*viewMatrix*vec4(bend(w.xyz),1.); }`;
 const outF = `uniform vec3 uOC; varying vec4 vFx; void main(){ if(vFx.x<-.05) discard; gl_FragColor=vec4(uOC+vFx.w*vec3(1.6,.12,.05),1.); }`;
 const shV = BEND + LIMB + `attribute vec4 fx; uniform vec3 uFire; uniform float uFireR,uFireI; varying float vA; void main(){ vec3 P=(modelMatrix*instanceMatrix*vec4(lb(position),1.)).xyz; float fl=floor(fx.z+.001); float gy=fl<.5?0.:fl<1.5?1.15:4.; float y=clamp(P.y-gy,0.,(uFire.y-gy)*.6); vec3 L=uFire; float ly=max(L.y-gy,1.5); vec2 q=L.xz+(P.xz-L.xz)*(ly/(ly-y)); float d=length(P.xz-L.xz); if(fl>.5) q.y=clamp(q.y,-2.5,2.5); vA=clamp(1.-length(q-L.xz)/(uFireR*1.1),0.,1.)*.75*uFireI*smoothstep(.2,1.6,d); gl_Position=projectionMatrix*viewMatrix*vec4(bend(vec3(q.x,gy+.03,q.y)),1.); }`;
 const shF = `varying float vA; void main(){ if(vA<.01) discard; gl_FragColor=vec4(.012,.008,.04,vA); }`;
@@ -116,16 +116,20 @@ export class Fire {
 export class Gfx {
   constructor(canvas) {
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false }); r.autoClear = false; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping;
-    this.scene = new THREE.Scene(); this.top = new THREE.PerspectiveCamera(30, 1, 1, 90);  this.cine = new THREE.PerspectiveCamera(34, 1, 1, 90); this.cam = this.top; this.B = {}; this.scale = 1; this.lights = []; this.hurt = 0; this.cold = 0; this.gray = 0;
+    this.scene = new THREE.Scene(); this.top = new THREE.PerspectiveCamera(30, 1, 1, 90);  this.cine = new THREE.PerspectiveCamera(34, 1, 1, 90); this.cam = this.top; this.B = {}; this.all = {}; this.want = {}; this.scale = 1; this.lights = []; this.hurt = 0; this.cold = 0; this.gray = 0;
     this.post(); window.addEventListener('resize', () => this.size());
   }
   async load(prog) {
     let done = 0; const tot = LIST.length + 4; const t = () => prog(++done / tot);
-    await Promise.all(LIST.map(async n => { const [parts, c, m] = await Promise.all([bin(n), tex(n + '_c.webp', true), tex(n + '_m.webp', false)]); this.B[n] = new Batch(n, parts, c, m, this.scene); assets[n] = this.B[n]; t(); }));
+    await Promise.all(LIST.map(async n => { const [parts, c, m] = await Promise.all([bin(n), tex(n + '_c.webp', true), tex(n + '_m.webp', false)]); this.all[n] = this.B[n] = new Batch(n, parts, c, m, this.scene); assets[n] = this.B[n]; t(); }));
     const [dc, ...gt] = await Promise.all([tex('decals.png', true), ...['cobble', 'slab', 'snow'].flatMap(n => [tex(n + '_c.webp', true, 1), tex(n + '_n.webp', false, 1)])]); t();
     this.decals = new Decals(3200, dc, this.scene); this.tdec = new Decals(170, dc, this.scene); this.parts = new Parts(3000, dc, this.scene); this.fire = new Fire(220, this.scene); this.ground(gt); t(); this.snow(); this.slashes(); t(); this.size(); t();
   }
-  skin(n, i) { const b = this.B[n]; if (!b || b.sk === i) return; b.sk = i; b.sx ||= { 0: b.mat.uniforms.uMap.value }; if (b.sx[i]) { b.mat.uniforms.uMap.value = b.sx[i]; return; } tex((n === 'wagon' || n === 'loco') ? `${n}_${i}_c.webp` : `${n}__${i}_c.webp`, true).then(t => { b.sx[i] = t; if (b.sk === i) b.mat.uniforms.uMap.value = t; }).catch(() => { }); }
+  // облик героя — отдельная модель: грузится при первой надобности и подменяет обычную
+  skin(n, i) {
+    if (HEROB.test(n)) { this.want[n] = i; const k = i ? `${n}_o${i}` : n; if (this.all[k]) { this.B[n] = this.all[k]; return; } if (this.ld_?.[k]) return; (this.ld_ ||= {})[k] = 1; Promise.all([bin(k), tex(k + '_c.webp', true), tex(k + '_m.webp', false)]).then(([p, c, m]) => { this.all[k] = new Batch(n, p, c, m, this.scene); if (this.want[n] === i) this.B[n] = this.all[k]; }).catch(() => { delete this.ld_[k]; }); return; }
+    const b = this.B[n]; if (!b || b.sk === i) return; b.sk = i; b.sx ||= { 0: b.mat.uniforms.uMap.value }; if (b.sx[i]) { b.mat.uniforms.uMap.value = b.sx[i]; return; } tex(`${n}_${i}_c.webp`, true).then(t => { b.sx[i] = t; if (b.sk === i) b.mat.uniforms.uMap.value = t; }).catch(() => { });
+  }
   ground(t) {
     const m = new THREE.ShaderMaterial({ uniforms: { ...U, cC: { value: t[0] }, cN: { value: t[1] }, sC: { value: t[2] }, sN: { value: t[3] }, wC: { value: t[4] }, wN: { value: t[5] } }, vertexShader: BEND + `varying vec3 vP; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*vec4(bend(w.xyz),1.); }`,
       fragmentShader: LIT + /* glsl */`uniform sampler2D cC,cN,sC,sN,wC,wN; uniform float uPlay,uS; uniform vec3 uCam; uniform vec4 uBio; varying vec3 vP;
@@ -153,10 +157,10 @@ export class Gfx {
   }
   slash(x, z, a, R, arc, col, dir = 1, dur = .24, k = 0, y = 1.25) { const s = this.sl.find(q => q.t >= q.d) || this.sl[0]; s.t = 0; s.d = dur; const m = s.m; m.visible = true; m.position.set(x, y, z); m.rotation.y = -a; m.scale.set(R, 1, R); const u = m.material.uniforms; u.uArc.value = arc; u.uSC.value.set(...col); u.uDir.value = dir; u.uK.value = k; return s; }
   light(x, y, z, r, c, life = 0) { if (life) { this.lights.push({ x, y, z, r, c, t: 0, life }); return; } if (this.ln < NL) { U.uL.value[this.ln].set(x, y, z, r); U.uLC.value[this.ln].set(...c); this.ln++; } }
-  begin() { for (const k in this.B) this.B[k].begin(); this.ln = 0; }
+  begin() { for (const k in this.all) this.all[k].begin(); this.ln = 0; }
   frame(dt) {
     U.uTime.value += dt; for (let i = this.lights.length; i--;) { const l = this.lights[i]; l.t += dt; if (l.t > l.life) { this.lights.splice(i, 1); continue; } const k = 1 - l.t / l.life; this.light(l.x, l.y, l.z, l.r, [l.c[0] * k, l.c[1] * k, l.c[2] * k]); } U.uNL.value = this.ln;
-    for (const k in this.B) this.B[k].end(); this.decals.flush(); this.tdec.flush(); this.fire.end(dt, this.parts.wind); this.parts.update(dt); for (const s of this.sl) if (s.t < s.d) { s.t += dt; s.m.material.uniforms.uT.value = Math.min(1, s.t / s.d); if (s.t >= s.d) s.m.visible = false; }
+    for (const k in this.all) this.all[k].end(); this.decals.flush(); this.tdec.flush(); this.fire.end(dt, this.parts.wind); this.parts.update(dt); for (const s of this.sl) if (s.t < s.d) { s.t += dt; s.m.material.uniforms.uT.value = Math.min(1, s.t / s.d); if (s.t >= s.d) s.m.visible = false; }
     this.gr.position.x = Math.round(this.fx || 0); this.sn.material.uniforms.uO.value.set(this.fx || 0, 0, this.cam === this.top ? 1 : 0); this.draw();
   }
   size() {
