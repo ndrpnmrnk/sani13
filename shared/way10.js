@@ -14,7 +14,7 @@ export const W10 = {
   wait9(e, mv, dt, L0) { if (!mv) { e.wt = 0; return false; } e.x -= this.train.v * dt; if (e.x < L0 - 30) this.en.splice(this.en.indexOf(e), 1); return true; },
   // ---------- комета: камень в крыше ----------
   stone(o, dt) {
-    const c = this.act().length, C = o.cells, q = o.qi; o.nests.forEach(n => { if (n.hp < n.max && (n.t = (n.t || 0) + dt) > 7) { n.t = 0; n.hp++; } }); if (o.st === 1) { if ((o.hT = (o.hT || 0) + dt) > Math.max(1.6, 3.4 - .45 * c)) { o.hT = 0; const L = [q, q + 1, q - 1, q + 2, q - 2].filter(i => i >= 4 && i < C.length && closed(this.train.cars[i >> 2]) && C[i] < .2); if (L.length) { C[L[0]] = Math.max(C[L[0]], .35); this.ev({ t: 'spit', x: r1(o.sx), i: L[0] }); } } if (o.wet > 0) o.wet -= dt; else o.p = Math.min(1, o.p + dt * .02); if (o.p <= 0) { o.p = 0; this.step8(2); } }
+    const c = this.act().length, C = o.cells, q = o.qi; o.nests.forEach(n => { if (n.hp < n.max && (n.t = (n.t || 0) + dt) > 7) { n.t = 0; n.hp++; } }); if (o.st === 1) { if ((o.hT = (o.hT || 0) + dt) > Math.max(4.5, 8 - .8 * c)) { o.hT = 0; const L = [q, q + 1, q - 1].filter(i => i >= 4 && i < C.length && closed(this.train.cars[i >> 2]) && C[i] < .2); if (L.length) { C[L[0]] = Math.max(C[L[0]], .35); this.ev({ t: 'spit', x: r1(o.sx), i: L[0] }); } } if (o.wet > 0) o.wet -= dt; if (o.p <= 0) { o.p = 0; this.step8(2); } }
     if (o.st === 2 && !(o.shv > 0)) o.v2 = Math.max(0, (o.v2 || 0) - dt * .5); if (o.shv > 0) o.shv -= dt;
   },
   cool(x) { const o = this.obj; if (o.st !== 1 || Math.abs(x - o.sx) > 1.9) return; o.p -= [0, .26, .17, .13, .105][this.act().length] || .1; o.wet = 2.5; this.ev({ t: 'cool', x: r1(o.sx), p: r2(Math.max(0, o.p)) }); },
