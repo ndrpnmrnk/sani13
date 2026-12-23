@@ -18,11 +18,12 @@ export const M8 = {
   plan() {
     this.inc = null; const S = this.train.S, L = this.node.s - S; if (this.leg < 2 || L < 230 || this.incN === this.ni || this.node.t === 'boss' && (this.node.k === 'stag' || this.node.k === 'rival') || this.tut || this.node.t === 'win') return; this.incN = this.ni;
     // каждое происшествие случается не больше одного раза за забег и никогда два перегона подряд
-    if (!this.bag.length && !this.evU) { this.evU = 1; this.bag = ['boil', 'fire', 'tail', 'lav', 'drez'].sort(() => R() - .5); } if (!this.force) { if (this.incL && this.leg - this.incL < 2) return; if (R() > .5 + .25 * (this.dry || 0)) { this.dry = (this.dry || 0) + 1; return; } } this.dry = 0; const can = k => k !== 'tail' && k !== 'fire' || this.train.cars.length > 2 && closed(this.train.cars.at(-1));
-    const k = this.force || this.bag.find(can); this.force = null; if (!k) return; this.incL = this.leg; this.bag = this.bag.filter(q => q !== k);
+    if (!this.bag.length && !this.evU) { this.evU = 1; this.bag = ['boil', 'fire', 'tail', 'lav', 'drez'].sort(() => R() - .5); } if (!this.force && !this.wantEv) { if (this.incL && this.leg - this.incL < 2) return; if (R() > .5 + .25 * (this.dry || 0)) { this.dry = (this.dry || 0) + 1; return; } } this.dry = 0; const can = k => k !== 'tail' && k !== 'fire' || this.train.cars.length > 2 && closed(this.train.cars.at(-1));
+    const k = this.force || this.wantEv && this.bag.find(q => can(q) && REL[q]) || this.bag.find(can); this.force = null; if (!k) return; this.wantEv = 0; this.incL = this.leg; this.bag = this.bag.filter(q => q !== k);
     if (k === 'boil') { let s = 0; for (let i = 0; i < 40; i++) { s = Math.round(S + 105 + R() * Math.max(5, L - 235)); if (!route(this.seed).arch.some(a => a > s - 44 && a < s + 34)) break; } this.inc = { k, at: s - 34, s }; this.later(.05, () => { setZone(this.seed, k, s); this.log.push(['z', k, s]); this.ev({ t: 'zone', k, s }); }); }
     else this.inc = { k, at: S + 70 + R() * Math.min(60, L - 190) };
   },
+  canEv() { return !this.evU || this.bag.some(k => REL[k]); },
   begin(k) {
     const t = this.train, n = t.cars.length, c = this.act().length; this.misN = (this.misN || 0) + 1;
     if (k === 'boil') { this.obj = { k, st: 0, s: this.inc.s, v: 0, need: 3, x: MOUNT[1][0], z: MOUNT[1][1], p: 0, parts: this.yard9() }; this.ev({ t: 'blast', x: 1.4, z: 0 }); t.hp = Math.max(4, t.hp - 3); for (const p of this.up()) if (p.lv === 1 && p.x > LOCO.x0 && p.x < 0) this.hitP(p, .5, Math.PI); for (const e of this.en.slice()) if (hyp(e.x - 1.5, e.z) < 7 && !BOSS.has(e.t)) this.hurt(e, 5, null, Math.atan2(e.z, e.x - 1.5), 3, 3); }
@@ -88,7 +89,7 @@ export const M8 = {
   },
   tree8(o, dt) {
     const U = this.up(); if (o.done) return; if (o.st === 0) { o.w = (o.w || 0) + dt; if (U.some(p => p.lv === 0)) o.got = 1; if (o.got && U.length && U.every(p => p.lv > 0)) { if ((o.lv = (o.lv || 0) + dt) > 6) this.answer(null, 0); } else o.lv = 0; }
-    if (o.st === 3) { this.gramps(o, dt); const near = U.filter(p => hyp(p.x - ELKA[0], p.z - ELKA[1]) < 10).length; if (near) o.p = Math.min(1, o.p + dt / (24 + 3 * this.act().length)); for (const p of U) if (p.hp < p.maxhp && !p.lv && WARM.some(q => hyp(p.x - q[0], p.z - q[1]) < 2.6) && (p.wm = (p.wm || 0) + dt) > 1.6) { p.wm = 0; p.hp = Math.min(p.maxhp, p.hp + .25); this.ev({ t: 'heal', n: p.n }); } o.v = o.p; o.hot = near ? 1 : 0; const l = Math.floor(o.p * 6); if (l !== o.l) { o.l = l; this.ev({ t: 'garl', l }); } if (o.p >= 1) { for (const e of this.en.slice()) if (!BOSS.has(e.t) && hyp(e.x - ELKA[0], e.z - ELKA[1]) < 16) this.hurt(e, 30, null, Math.atan2(e.z - ELKA[1], e.x - ELKA[0]), 3, 3); this.prize('tree'); } }
+    this.grampGo(o, dt); if (o.st === 3) { const near = U.filter(p => hyp(p.x - ELKA[0], p.z - ELKA[1]) < 10).length; if (near) o.p = Math.min(1, o.p + dt / (24 + 3 * this.act().length)); for (const p of U) if (p.hp < p.maxhp && !p.lv && WARM.some(q => hyp(p.x - q[0], p.z - q[1]) < 2.6) && (p.wm = (p.wm || 0) + dt) > 1.6) { p.wm = 0; p.hp = Math.min(p.maxhp, p.hp + .25); this.ev({ t: 'heal', n: p.n }); } o.v = o.p; o.hot = near ? 1 : 0; const l = Math.floor(o.p * 6); if (l !== o.l) { o.l = l; this.ev({ t: 'garl', l }); } if (o.p >= 1) { for (const e of this.en.slice()) if (!BOSS.has(e.t) && hyp(e.x - ELKA[0], e.z - ELKA[1]) < 16) this.hurt(e, 30, null, Math.atan2(e.z - ELKA[1], e.x - ELKA[0]), 3, 3); this.prize('tree'); } }
   },
   answer(p, a) { const o = this.obj; if (o?.k !== 'tree' || o.st || o.done) return; if (a) { this.burst = 4; this.ev({ t: 'deal', n: p ? p.n : -1 }); this.step8(1); } else { o.done = true; o.st = 8; this.timer = 14; this.burst = 99; this.ev({ t: 'missno' }); } },
   // ---------- летуны ----------
