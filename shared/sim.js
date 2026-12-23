@@ -250,7 +250,7 @@ export class Sim {
   // ---------- тик ----------
   tick(dt) {
     setTail(this.tl?.i ?? 99, this.tl?.o || 0); this.time += dt; this.pn = null; this.coast(dt); if (this.lt?.length) for (const q of this.lt.slice()) if (q[0] <= this.time) { this.lt.splice(this.lt.indexOf(q), 1); q[1](); } for (const k in this.gh) { const g = this.gh[k]; if (g.l > 0) { g.l -= dt; g.v = Math.max(0, g.v - dt * .5); } else if (g.q > 0) g.q -= dt; else g.v = Math.max(0, g.v - dt * MGH.cool); } const t = this.train, ph = this.phase; if (ph === 'over' || ph === 'win') return; if (ph === 'lobby') { this.pl(dt); return; }
-    if (ph === 'station') { this.timer -= dt; this.pl(dt); this.sld12(dt); if (this.timer <= 0) this.depart(); return; }
+    if (ph === 'station') { this.timer -= dt; this.pl(dt); this.sld12(dt); this.sld12(dt); if (this.timer <= 0) this.depart(); return; }
     if (ph === 'tut') this.tutor(dt); if (this.boss) this.boss.age = (this.boss.age || 0) + (this.cut > 0 ? 0 : dt);
     // движение
     if (ph === 'ride' || ph === 'tut') {
