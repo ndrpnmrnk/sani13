@@ -52,7 +52,15 @@ def icep():
         a=math.pi*(i+.5)/15; 
         for d in(0,1): T.box((-1.4+d*2.8+R.uniform(-.2,.2),5.9*math.cos(a),5.2*math.sin(a)+.3),(3.0,1.55,1.4),rk if (i+d)%2 else rk2,(math.degrees(a)-90,R.uniform(-5,5),R.uniform(-5,5)),bev=.18,jit=.1,js=1.2)
     [T.box((-3.0,5.15*math.cos(math.pi*(i+.5)/11),4.5*math.sin(math.pi*(i+.5)/11)+.25),(.35,1.4,.4),wd,(math.degrees(math.pi*(i+.5)/11)-90,0,0),bev=.05) for i in range(11)]; [T.box((3.0,5.15*math.cos(math.pi*(i+.5)/11),4.5*math.sin(math.pi*(i+.5)/11)+.25),(.35,1.4,.4),wd,(math.degrees(math.pi*(i+.5)/11)-90,0,0),bev=.05) for i in range(11)]
-    T.ball((0,0,3.0),(3.05,5.5,3.75),mat('#8493b3',0,0,'snow',light='#b7c5e0',dark='#4a5a86'),seg=40,jit=.03,js=1.2); [T.ball((3.25*s,y,4.3),.17,mat('#ff5a3a',0,1),seg=8) for s in(1,-1) for y in(-1.8,1.8)]; [T.lathe((3.1*s,y,4.4),[(.14,0),(.05,-.6),(0,-1.1)],ice,seg=7) for s in(1,-1) for y in(-3,-2.4,2.6,3.2)]
+    # проём пустой: снег лежит только сверху на камнях и сугробами снаружи у подножия
+    sn=SN(); V=[]; L_=22; W_=12   # сплошной покров: лист вдоль дуги, края утоплены в камень
+    for i in range(L_+1):
+        a=math.pi*(.13+.74*i/L_); e=min(i,L_-i)/3.
+        for k in range(W_+1):
+            u=k/W_*2-1; h=.62*(1-abs(u)**5)*min(1,e+.0)+.1*R.uniform(-1,1)*(abs(u)<.9 and 0<i<L_)-.22*(abs(u)>.99 or i in(0,L_)); V.append((u*(2.62+.12*math.sin(i*1.9)),(6.3+h)*math.cos(a),(5.62+h)*math.sin(a)+.3))
+    bm=bmesh.new(); q=[bm.verts.new(v) for v in V]; [bm.faces.new((q[i*(W_+1)+k],q[(i+1)*(W_+1)+k],q[(i+1)*(W_+1)+k+1],q[i*(W_+1)+k+1])) for i in range(L_) for k in range(W_)]; T._add(bm,sn,T.M((0,0,0)))
+    [T.ball((R.uniform(-.3,.3)+1.9*q,7.35*s,.05),(1.8,1.15,.85),SN(),seg=16,jit=.14,js=1.1) for s in(1,-1) for q in(-1,1)]
+    [T.ball((3.25*s,y,4.3),.17,mat('#ff5a3a',0,1),seg=8) for s in(1,-1) for y in(-1.8,1.8)]; [T.lathe((3.1*s,y,4.4),[(.14,0),(.05,-.6),(0,-1.1)],ice,seg=7) for s in(1,-1) for y in(-3,-2.4,2.6,3.2)]
     build('icep',2048)
 def station():
     reset(); CALM[0]=.5; wd=mat('#6b4426',0,0,'wood',k=.5,light='#a5764a'); wdd=mat('#40291c',0,0,'wood',k=.5); br=mat('#c08a34',1); ir=mat('#33323c',1,0,'rust'); red=mat('#8f1f2a',0,0,'cloth'); cr=mat('#e6d9b8',0,0,'cloth'); teal=mat('#23595c',0,0,'cloth'); vio=mat('#4a2468',0,0,'cloth'); st=mat('#5c6072'); gl=mat('#ffcf7a',0,1); stl=mat('#8b93a3',1); blk=mat('#19171e'); 
