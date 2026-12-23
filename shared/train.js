@@ -2,7 +2,8 @@
 import { FU } from './data.js';
 export const W = 2.6, IN = 2.2, LOCO = { x0: -6, x1: 6.4 }, FURN = { x: -1.55, z: 0 }, LVY = [0, 1.17, 4.02, 5.7];
 // угон: вагоны с номера TL.i отцеплены и отстали на TL.o метров. Ставится перед каждым расчётом комнаты
-export const TL = { i: 99, o: 0 }; export const setTail = (i, o) => { TL.i = o > 0 ? i : 99; TL.o = o > 0 ? o : 0; };
+export const TL = { i: 99, o: 0 }; export const FAR = 30;   // на столько метров отстаёт угнанный хвост
+export const setTail = (i, o) => { TL.i = o > 0 ? i : 99; TL.o = o > 0 ? o : 0; };
 const of_ = i => i >= TL.i ? TL.o : 0;
 export const carX = i => i === 0 ? { x0: LOCO.x0, x1: LOCO.x1 } : { x0: -17 - 11 * (i - 1) - of_(i), x1: -7 - 11 * (i - 1) - of_(i) };
 export const carC = i => i === 0 ? -3.1 : -12 - 11 * (i - 1) - of_(i);

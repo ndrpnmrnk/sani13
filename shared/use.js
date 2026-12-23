@@ -6,8 +6,14 @@ export const pileAt = (o, p) => piles(o).sort((a, b) => hyp(a[0] - p.x, a[1] - p
 export const CARRY = 4, hyp = Math.hypot, carryOf = p => CARRY + 2 * lv(p, 'back');
 export const SIG = [[14.5, -5.6], [14.5, 5.6]];   // семафоры развилки: верхний и нижний путь
 export const maxPan = mods => 3 + (mods.armor || 0);
+function fixAt(w, p, P) { let b = -1, bd = 9; const mx = maxPan(w.mods); P.forEach((q, i) => { if (w.pan[i] === undefined || w.pan[i] > mx - .5) return; const dx = Math.abs(q.x - p.x); let ok = false; if (q.s === 0) ok = p.lv > 0 && dx < 1.5 && Math.abs(p.z) < 1.3; else if (dx < q.w + .15) ok = p.lv === 1 ? Math.sign(p.z) === q.s && Math.abs(p.z) > (q.c ? .9 : .25) : p.lv === 0 && Math.sign(p.z) === q.s && Math.abs(p.z) < W + 1.7; if (ok && dx < bd) { bd = dx; b = i; } }); if (b >= 0) return { k: 'fix', i: b }; return null; }
+// пулемёт — своя клавиша F, чтобы не спорил с починкой стены
+export function pickGun(w, p) {
+  if (p.mg) return { off: 1 }; if (p.lv !== 1 || p.carry) return null; const n = w.cars.length, c = carAt(p.x, n);
+  return c > 0 && w.cars[c] === 'gun' && Math.abs(p.x - carC(c)) < 1.7 && Math.abs(p.z) > .35 && !w.players.some(q => q.mg && q !== p && q.n !== p.n && Math.abs(q.x - p.x) < 2 && Math.sign(q.z) === Math.sign(p.z)) ? { c, s: Math.sign(p.z) } : null;
+}
 export function pickUse(w, p) {   // w: phase, cars, pan[], mods, stock, players, obj, stalls
-  const n = w.cars.length, P = panelsOf(w.cars), CR = carryOf(p); if (p.mg) return { k: 'mg', off: 1 };
+  const n = w.cars.length, P = panelsOf(w.cars), CR = carryOf(p); if (p.mg) return fixAt(w, p, P);   // за пулемётом E чинит стену рядом, встать — F
   for (const q of w.players) if (q.down && q !== p && q.n !== p.n && q.lv === p.lv && hyp(q.x - p.x, q.z - p.z) < 1.9) return { k: 'revive', q };
   if (p.lv === 0 && w.obj?.k === 'belt' && !w.obj.done) { let b = -1, bd = 1.75; w.obj.nests.forEach((q, i) => { const d = hyp(q.x - p.x, q.z - p.z); if (q.hp > 0 && (q.max ?? (q.hp > .9 ? 1 : 2.5)) === 1 && d < bd) { bd = d; b = i; } }); if (b >= 0) return { k: 'grab', i: b }; }
   const m = w.obj && !w.obj.done ? w.obj : null, tl = TL.o > .8;
@@ -26,9 +32,8 @@ export function pickUse(w, p) {   // w: phase, cars, pan[], mods, stock, players
     const c0 = carAt(p.x, n), k0 = w.cars[c0], X0 = c0 > 0 ? carC(c0) : 0; if (k0 === 'kitch' && p.x - X0 > -3.6 && p.x - X0 < 1.4 && p.z < -.2 && w.phase !== 'station' && !p.fed) return { k: 'cup' }; if (k0 === 'post' && p.x - X0 > -3.6 && p.x - X0 < 1.8 && p.z < .9 && w.phase !== 'station' && !p.mail) return { k: 'mail' }; if (k0 === 'casino' && hyp(p.x - X0 + 2.6, p.z + 1.35) < 1.85) return { k: 'spin' };
     if (p.coal > 0 && hyp(p.x - FURN.x, p.z - FURN.z) < 1.55) return { k: 'feed' };
     if (hyp(p.x - COALBOX.x, p.z - COALBOX.z) < 1.7) { const go = w.phase === 'ride' || w.phase === 'tut'; if (p.coal > 0 && (!go || !w.stock) && w.stock < capOf(w.mods, w.cars)) return { k: 'load' }; if (go && p.coal < CR && w.stock > 0) return { k: 'take' }; }
-    const c = carAt(p.x, n); if (c > 0 && w.cars[c] === 'gun' && Math.abs(p.x - carC(c)) < 1.5 && Math.abs(p.z) > .5 && !w.players.some(q => q.mg && q !== p && q.n !== p.n && Math.abs(q.x - p.x) < 2 && Math.sign(q.z) === Math.sign(p.z))) return { k: 'mg', c, s: Math.sign(p.z) };
   }
-  let b = -1, bd = 9; const mx = maxPan(w.mods); P.forEach((q, i) => { if (w.pan[i] === undefined || w.pan[i] > mx - .5) return; const dx = Math.abs(q.x - p.x); let ok = false; if (q.s === 0) ok = p.lv > 0 && dx < 1.5 && Math.abs(p.z) < 1.3; else if (dx < q.w + .15) ok = p.lv === 1 ? Math.sign(p.z) === q.s && Math.abs(p.z) > (q.c ? .9 : .25) : p.lv === 0 && Math.sign(p.z) === q.s && Math.abs(p.z) < W + 1.7; if (ok && dx < bd) { bd = dx; b = i; } }); if (b >= 0) return { k: 'fix', i: b };
+  const fx = fixAt(w, p, P); if (fx) return fx;
   if (p.lv > 0) { const [g, d] = nearGap(p.x, n); if (d < (p.lv === 2 ? 1.2 : .75) && (closed(w.cars[g]) || (g + 1 < n && closed(w.cars[g + 1])))) { if (p.lv === 1 && w.phase !== 'tut') return { k: 'up', g }; if (p.lv === 2) return { k: 'dn', g }; } }
   if (p.lv === 0 || p.lv === 1) {
     const o = w.obj, pl = w.phase === 'stop' && pileAt(o, p); if (pl && p.lv === 0 && p.coal < CR && hyp(p.x - pl[0], p.z - pl[1]) < 2.3) return { k: 'pile', i: pl[3] }; if (o && o.k === 'fork' && p.lv === 0) for (const i of [0, 1]) if (hyp(p.x - SIG[i][0], p.z - SIG[i][1]) < 2.2) return { k: 'vote', i }; if (o && !o.done && p.lv === 0) { if (o.k === 'switch' && hyp(p.x - o.x, p.z - o.z) < 1.9) return { k: 'lever' }; }

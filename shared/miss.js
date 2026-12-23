@@ -1,5 +1,5 @@
 // Происшествия в пути, миссия с ёлкой, летуны и Фитиль: подмешивается в Sim.
-import { T, E, BOSS, FLY, RELIC, RK, nutK, trainK, lv, HEROES, FUEL_K } from './data.js'; import { W, LOCO, carC, carX, gapX, rear, carAt, panelsOf, closed, setTail, TL, tailX } from './train.js';
+import { T, E, BOSS, FLY, RELIC, RK, nutK, trainK, lv, HEROES, FUEL_K } from './data.js'; import { W, LOCO, carC, carX, gapX, rear, carAt, panelsOf, closed, setTail, TL, tailX, FAR } from './train.js';
 import { route, setZone, extend, HALF, SITE, EL, ELKA, MOUNT, ZX0, ZX1 } from './route.js';
 const R = Math.random, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), angd = (a, b) => { let d = (a - b) % 6.283185; if (d > Math.PI) d -= 6.283185; if (d < -Math.PI) d += 6.283185; return d; }, r1 = x => +x.toFixed(1), r2 = x => +x.toFixed(2), pick = a => a[R() * a.length | 0];
 const REL = { boil: 'heart', tree: 'star', fire: 'bell', tail: 'hook' };
@@ -9,7 +9,7 @@ export const LEAP = 1.25, winX = () => tailX() - 2.7;
 export const M8 = {
   // только для проверок на своём компьютере: сервер принимает это, если запущен с DEV=1
   // только для проверок: сервер принимает это лишь с переменной DEV
-  dev(q) {
+  dev(q) { if (q.k === 'god') { for (const p of this.act()) p.inv = 99; return; }
     if (q.k === 'stop') { const N = route(this.seed).nodes, i = N.findIndex(n => q.b ? n.k === q.b : n.o === q.o); if (i < 0) return; this.director = () => { }; this.en = []; this.pr = []; this.obj = null; this.inc = null; this.mnAt = null; this.mnW = 0; this.ni = i; this.leg = 5; this.train.S = N[i].s - (q.b ? 272 : 4); this.train.v = q.b ? 8 : 2; if (q.b) N[i].used = 0; this.phase = 'ride'; this.train.heat = 90; return; }
     if (q.k === 'mini') { this.mnW = 0; this.miniIn(q.i | 0); return; } if (q.k === 'foe') { const p = [...this.players.values()].find(p => p.n === q.n); this.en = []; const e = this.spawn(q.i | 0, p.x + 3, p.z, p.lv); e.st = 0; e.cd = 0; p.inv = 0; return; }
     this.leg = Math.max(2, this.leg); this.incN = -1; this.force = q.k; this.director = () => { }; this.en = []; this.obj = null; this.train.heat = 90; while (this.node.s - this.train.S < 270) { extend(this.seed, this.ni, this.train.S, 60); this.log.push(['x', this.ni, this.train.S]); this.ev({ t: 'ext', i: this.ni, S: this.train.S }); } this.plan(); if (this.inc && q.k !== 'boil') this.inc.at = this.train.S + 6; },
@@ -25,9 +25,11 @@ export const M8 = {
     const t = this.train, n = t.cars.length, c = this.act().length; this.misN = (this.misN || 0) + 1;
     if (k === 'boil') { this.obj = { k, st: 0, s: this.inc.s, v: 0, need: 3, x: MOUNT[1][0], z: MOUNT[1][1], p: 0, parts: SITE.boil.box.map(([x, z]) => ({ x, z, s: 0 })) }; this.ev({ t: 'blast', x: 1.4, z: 0 }); t.hp = Math.max(4, t.hp - 3); for (const p of this.up()) if (p.lv === 1 && p.x > LOCO.x0 && p.x < 0) this.hitP(p, .5, Math.PI); for (const e of this.en.slice()) if (hyp(e.x - 1.5, e.z) < 7 && !BOSS.has(e.t)) this.hurt(e, 5, null, Math.atan2(e.z, e.x - 1.5), 3, 3); }
     if (k === 'fire') { const C = []; for (let i = 1; i < n; i++) if (closed(t.cars[i])) C.push(i); const i = C[C.length > 2 ? 1 : 0], q = i * 4 + 1; this.obj = { k, st: 0, v: 0, need: 1, x: cellX(q), z: 0, T: 100, cells: Array(n * 4).fill(0), dT: 0 }; this.ev({ t: 'comet', x: r2(cellX(q)), z: 0 }); this.later(1.25, () => { const o = this.obj; if (!o || o.k !== 'fire') return; o.st = 1; o.cells[q] = 1; if (q + 1 < n * 4) o.cells[q + 1] = .7; if (closed(t.cars[(q - 1) >> 2])) o.cells[q - 1] = .5; this.ev({ t: 'boom', x: r1(cellX(q)), z: 0, r: 3.2, y: 2 }); this.pn = null; this.area(cellX(q), 0, 3.4, 6, null, 2, 3, 2); for (const p of this.up()) if (p.lv === 2 && hyp(p.x - cellX(q), p.z) < 2.6) this.hitP(p, 1, 0); }); }
-    if (k === 'tail') { this.tl = { i: n - 1, o: .01 }; this.obj = { k, st: 0, v: 0, need: 1, x: 0, z: 0, T: 95, f: 0 }; this.ev({ t: 'cut', x: r2(gapX(n - 2)) }); setTail(this.tl.i, this.tl.o); const X = carC(n - 1), N = 4 + c + (this.leg > 5 ? 2 : 0); for (let i = 0; i < N; i++) { const e = this.spawn(i === 1 && this.leg > 2 ? T.fuse : T.elf, X + (i / N - .5) * 8, i % 2 ? 1 : -1, 2); e.st = 8; e.tm = .9 + i * .12; e.tail = 1; if (e.t === T.fuse) e.cd = 30; } for (const e of this.en.slice()) if (e.lv && e.x < tailX() - .5) e.tail = 1; this.obj.kid = N; }
+    if (k === 'tail') { this.tl = { i: n - 1, o: .01 }; this.obj = { k, st: 0, v: 0, need: 1, x: 0, z: 0, T: 135, f: 0, wv: 5 }; this.ev({ t: 'cut', x: r2(gapX(n - 2)) }); setTail(this.tl.i, this.tl.o); const X = carC(n - 1), N = 6 + 2 * c + (this.leg > 5 ? 3 : 0); for (let i = 0; i < N; i++) { const e = this.spawn(i === 1 && this.leg > 2 ? T.fuse : i === 2 && this.leg > 4 ? T.ginger : i % 4 === 3 ? T.jack : T.elf, X + (i / N - .5) * 8, i % 2 ? 1 : -1, 2); e.st = 8; e.tm = .9 + i * .12; e.tail = 1; if (e.t === T.fuse) e.cd = 30; } for (const e of this.en.slice()) if (e.lv && e.x < tailX() - .5) e.tail = 1; this.obj.kid = N; }
     this.inc = null; this.ev({ t: 'miss', k, st: 0 });
   },
+  // подмога эльфов лезет на угнанный хвост
+  climb8(k) { const n = this.train.cars.length, L = [T.elf, T.elf, T.jack, ...(this.leg > 3 ? [T.fuse] : []), ...(this.leg > 5 ? [T.ginger] : [])]; for (let i = 0; i < k; i++) { const e = this.spawn(pick(L), carC(n - 1) + (R() - .5) * 8, (R() - .5) * 3, 2); e.st = 8; e.tm = .7 + i * .15; e.tail = 1; if (e.t === T.fuse) e.cd = 12; } this.ev({ t: 'howl' }); return k; },
   step8(st) { const o = this.obj; o.st = st; this.ev({ t: 'miss', k: o.k, st }); },
   // награда: вещь на поезд, а если она уже есть, то гайки
   prize(k) {
@@ -46,7 +48,7 @@ export const M8 = {
     if (u.k === 'rub') P(1.3, () => { o.p = 0; this.burst = 1.5; this.step8(3); });
     if (u.k === 'scoop') P(.4, () => { p.sno = 3; this.ev({ t: 'scoop', n: p.n }); });
     if (u.k === 'douse' && step(.28)) { p.sno--; const x = cellX(u.i); this.ev({ t: 'snowt', n: p.n, x: r1(x), z: r1(cl(p.z, -1, 1)), y: p.lv }); this.later(.25, () => { this.wet(x, .75, .4); }); p.st.f++; }
-    if (u.k === 'winch') { p.use = true; o.pull = (o.pull || 0) + 1; p.prog = 1 - (this.tl?.o || 0) / 9.5; }
+    if (u.k === 'winch') { p.use = true; o.pull = (o.pull || 0) + 1; p.prog = 1 - (this.tl?.o || 0) / FAR; }
   },
   wet(x, a, b) { const o = this.obj; if (o?.k !== 'fire' || o.done) return; let n = 0; o.cells.forEach((v, i) => { const d = Math.abs(cellX(i) - x); if (v > 0 && d < 3.2) { o.cells[i] = Math.max(0, v - (d < 1 ? a : b)); n = 1; if (o.cells[i] < .12) o.cells[i] = 0; } }); if (n) this.ev({ t: 'hiss', x: r1(x) }); },
   // ---------- ход происшествий ----------
@@ -61,10 +63,12 @@ export const M8 = {
       if (hot <= 0) return this.prize('fire'); if ((o.T -= dt) <= 0) { C.fill(0); this.fail8(); }
     }
     if (o.k === 'tail' && mv) {
-      if (o.done) { if ((o.T -= dt) <= 0) this.obj = null; return; } const q = this.tl; if (!q) return; let d = 0; o.f += dt; if (o.st === 0) { d = Math.min(9.5 - q.o, dt * (1 + o.f * 1.1)); if (q.o >= 9.49) this.step8(1); }
-      if (o.st === 1) { const c = this.en.filter(e => e.tail && e.hp > 0 && e.lv && e.lv < 3 && e.x < tailX() + .4); o.v = 1 - c.length / Math.max(1, o.kid); if (!c.length) { o.v = 0; this.step8(2); } }
-      if (o.st === 2) { if (o.pull || q.o < 1) d = -Math.min(q.o, dt * (1 + .75 * (o.pull || 1))); o.v = 1 - q.o / 9.5; o.pull = 0; } if ((o.T -= dt) <= 0 && o.st < 3) { o.st = 3; this.ev({ t: 'missfail', k: 'tail' }); } if (o.st === 3) d = -Math.min(q.o, dt * 6);
-      if (d) this.shift8(d); o.x = o.st === 2 ? winX() : tailX(); if (q.o <= .02 && o.st > 1) { const bad = o.st === 3; this.tl = null; setTail(99, 0); this.ev({ t: 'dock', x: r2(gapX(n - 2)), bad: bad ? 1 : 0 }); if (bad) { t.hp = Math.max(5, t.hp - 6); o.done = true; o.T = 2; o.st = 8; } else this.prize('tail'); }
+      if (o.done) { if ((o.T -= dt) <= 0) this.obj = null; return; } const q = this.tl; if (!q) return; let d = 0; o.f += dt; if (o.st < 2) { d = Math.min(FAR - q.o, dt * (1 + o.f * 1.5)); if (o.st === 0 && q.o >= 9) this.step8(1); }
+      if (o.st === 1) { const c = this.en.filter(e => e.tail && e.hp > 0 && e.lv && e.lv < 3 && e.x < tailX() + .4); if (!o.r2 && c.length < 2) { o.r2 = 1; o.kid += this.climb8(3 + this.act().length); c.push(0); } o.v = 1 - c.length / Math.max(1, o.kid); if (!c.length) { o.v = 0; this.step8(2); } }
+      if (o.st === 2) {   // лебёдка наматывает цепь; отпустили — цепь ползёт назад. Эльфы лезут на хвост снова и снова
+        const c = this.act().length; if (o.jk > 0) { o.jk -= dt; d = Math.min(FAR - q.o, dt * 9); } else if (o.pull || q.o < 1) d = -Math.min(q.o, dt * (.95 + .45 * (o.pull || 1))); else d = Math.min(FAR - q.o, dt * .35); if (!o.jd && q.o < FAR * .5) { o.jd = 1; o.jk = .45; this.ev({ t: 'jerk8', x: r2(tailX()) }); }
+        if (q.o > 4 && (o.wv -= dt) <= 0) { o.wv = 8 - .6 * c; this.climb8(3 + c + (this.leg > 6 ? 1 : 0)); } o.pl = o.pull ? 1 : 0; o.hot = o.pl; o.v = 1 - q.o / FAR; o.pull = 0; } if ((o.T -= dt) <= 0 && o.st < 3) { o.st = 3; this.ev({ t: 'missfail', k: 'tail' }); } if (o.st === 3) d = -Math.min(q.o, dt * 11);
+      if (d) this.shift8(d); o.x = o.st === 2 ? winX() : tailX(); if (q.o <= .02 && o.st > 1) { const bad = o.st === 3; this.tl = null; setTail(99, 0); this.ev({ t: 'dock', x: r2(gapX(n - 2)), bad: bad ? 1 : 0 }); if (bad) { t.hp = Math.max(5, t.hp - 10); o.done = true; o.T = 2; o.st = 8; } else this.prize('tail'); }
     }
   },
   // хвост сдвинулся: всё, что на нём стоит, едет вместе с ним
