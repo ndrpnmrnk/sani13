@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { WAVE, styOf, flair } from './waves.js'; import { LIST, LATER, CAP, OUT, OC, KEY, NOSH, FLAT, HEROB } from './config_assets.js';
 const A = import.meta.env.BASE_URL + 'assets/', NL = 18, NC = 84;
-export const U = { uFg: { value: 0 }, uOK: { value: 1 }, uZn: { value: 0 },
+export const U = { uFg: { value: 0 }, uOK: { value: 1 }, uZn: { value: 0 }, uCh: { value: new THREE.Vector2(1e6, 1e6) },
   uFire: { value: new THREE.Vector3(0, 4.6, 0) }, uFireR: { value: 12 }, uFireI: { value: 1 }, uTime: { value: 0 }, uAmb: { value: 1 },
   uL: { value: Array.from({ length: NL }, () => new THREE.Vector4(0, 0, 0, 1)) }, uLC: { value: Array.from({ length: NL }, () => new THREE.Vector3()) }, uNL: { value: 0 },
   uPlay: { value: 0 }, uMS: { value: 1 }, uC: { value: Array.from({ length: NC }, (_, i) => new THREE.Vector4(-116 + i * 2, 0, 0, 0)) }, uS: { value: 0 }, uCam: { value: new THREE.Vector3(0, 30, 20) }, uBio: { value: new THREE.Vector4(1, 0, 0, 0) }, uTint: { value: new THREE.Vector3(1, 1, 1) }, uCar: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, 0)) }, uT: { value: Array.from({ length: 16 }, (_, i) => new THREE.Vector4(i, i, 0, 0)) }, uTN: { value: 2 }, uMelt: { value: null },
@@ -158,9 +158,9 @@ export class Gfx {
   deco(part, M, kk = 0) { if (this.pt) this.B['tr' + this.pt]?.add(part, M, kk); }
   ground(t) {
     const m = new THREE.ShaderMaterial({ uniforms: { ...U, cC: { value: t[0] }, cN: { value: t[1] }, sC: { value: t[2] }, sN: { value: t[3] }, wC: { value: t[4] }, wN: { value: t[5] } }, vertexShader: BEND + `varying vec3 vP; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*vec4(bend(w.xyz),1.); }`,
-      fragmentShader: LIT + /* glsl */`uniform sampler2D cC,cN,sC,sN,wC,wN,uMelt; uniform float uPlay,uS,uZn,uFg; uniform vec3 uCam; uniform vec4 uBio; varying vec3 vP;
+      fragmentShader: LIT + /* glsl */`uniform sampler2D cC,cN,sC,sN,wC,wN,uMelt; uniform float uPlay,uS,uZn,uFg; uniform vec2 uCh; uniform vec3 uCam; uniform vec4 uBio; varying vec3 vP;
       vec3 un(vec3 t){ vec2 n=t.xy*2.-1.; return normalize(vec3(n.x*1.3,1.,n.y*1.3)); }
-      void main(){ vec2 p=vec2(vP.x+uS,vP.z); float az=abs(p.y); vec4 a=texture2D(wN,p*.021+.3),b=texture2D(wN,p*.077); float n=a.b*.65+b.b*.35; float ct=uBio.x, fo=uBio.y, ic=uBio.z;
+      void main(){ if(vP.x>uCh.x&&vP.x<uCh.y) discard; vec2 p=vec2(vP.x+uS,vP.z); float az=abs(p.y); vec4 a=texture2D(wN,p*.021+.3),b=texture2D(wN,p*.077); float n=a.b*.65+b.b*.35; float ct=uBio.x, fo=uBio.y, ic=uBio.z;
         vec3 cc=texture2D(cC,p/6.2).rgb, cn=texture2D(cN,p/6.2).rgb; vec3 sc=texture2D(sC,p/6.6+vec2(0.,.055)).rgb, sn=texture2D(sN,p/6.6+vec2(0.,.055)).rgb; vec3 wc=texture2D(wC,p/9.).rgb, wn=texture2D(wN,p/9.).rgb;
         float side=smoothstep(7.02,7.1,az)*ct; vec3 al=mix(cc,sc,side)*1.5; vec3 nn=mix(cn,sn,side); float hole=nn.b;
         vec3 dirt=mix(vec3(.10,.075,.06),vec3(.17,.13,.10),b.b)*(.7+.6*hole); vec3 icc=mix(vec3(.12,.30,.46),vec3(.34,.62,.80),smoothstep(.35,.7,b.b+hole*.15)); al=al*ct+dirt*fo+icc*ic; nn=mix(nn,vec3(.5,.5,nn.b),ic*.75+fo*.4);

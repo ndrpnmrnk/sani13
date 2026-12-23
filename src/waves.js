@@ -1,5 +1,5 @@
 // Волны и дуги ударов. У каждого героя свой рисунок фронта, следа и мелких знаков внутри.
-export const STY = { klaus: 1, sneg: 2, nut: 3, kramp: 4, samo: 5, matr: 6, sharm: 7, piro: 8, murka: 9, mihal: 10, princ: 11 };
+export const STY = { klaus: 1, sneg: 2, nut: 3, kramp: 4, samo: 5, matr: 6, sharm: 7, piro: 8, murka: 9, mihal: 10, princ: 11, topt: 4 };
 // без героя рисунок подбирается по цвету: синее ледяное, рыжее огненное, лиловое теневое, зелёное кислотное, золотое с орнаментом
 export function styOf(c) { const [r, g, b] = c, m = Math.max(r, g, b); if (m < .7) return 0; if (b === m && b > r * 1.7) return 2; if (b === m && b > g * 1.5) return 4; if (g === m && g > r * 1.3) return 10; if (r === m && r > b * 2.6) return g > r * .62 ? 11 : 12; return 0; }
 export const WAVE = /* glsl */`varying vec2 v; uniform float uAge,uArc,uDir,uK,uTime,uSt,uR,uSd; uniform vec3 uSC;

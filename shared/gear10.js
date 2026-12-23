@@ -1,5 +1,5 @@
 // Версия 8.4: один карман, предметы лежат на земле, узлы поезда с выбором пути. Подмешивается в Sim.
-import { T, E, BOSS, MINI, FLY, ITEMS, MODS, SLOTS, CARMODS, nutK, openAt } from './data.js'; import { W, LOCO, carC, carX, rear, closed } from './train.js'; import { fitZ, HALF } from './route.js'; import { ex } from './use.js';
+import { has13 } from './eq13.js'; import { T, E, BOSS, MINI, FLY, ITEMS, MODS, SLOTS, CARMODS, nutK, openAt } from './data.js'; import { W, LOCO, carC, carX, rear, closed } from './train.js'; import { fitZ, HALF } from './route.js'; import { ex } from './use.js';
 const R = Math.random, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), r1 = x => +x.toFixed(1), pick = a => a[R() * a.length | 0];
 export const IL = Object.keys(ITEMS), itA = k => (IL.indexOf(k) - 6) * .5, itK = a => IL[Math.round(a / .5) + 6];   // номер предмета едет в угле снаряда
 export const I10 = {
@@ -11,15 +11,15 @@ export const I10 = {
   },
   // награда: по вещи на каждого, рядом с игроками, а не сразу в карман
   gift10(n, x, z, l) { const U = this.up(), p = U[0]; for (let i = 0; i < n; i++) { const q = U[i % Math.max(1, U.length)] || p, on = q && (this.moving || x === undefined || Math.abs(x - q.x) > 9), X = on ? q.x + (i % 2 ? 1 : -1) * 1.1 : x + (i - (n - 1) / 2) * 1.1, Z = on ? q.z : z; if (X === undefined) return; this.drop10(this.luck(), X, Z ?? 0, on ? q.lv : l || 0, x ?? X, z ?? Z); } },
-  put10(p, k) { if (!p.item) { p.item = k; this.ev({ t: 'loot8', n: p.n, o: k, x: r1(p.x), z: r1(p.z), y: p.lv }); } else this.drop10(k, p.x + Math.cos(p.a) * 1.1, p.z + Math.sin(p.a) * 1.1, p.lv, p.x, p.z); },
+  put10(p, k) { if (p.item && !p.item2 && has13(p, 'bag')) { p.item2 = k; this.ev({ t: 'loot8', n: p.n, o: k, x: r1(p.x), z: r1(p.z), y: p.lv }); } else if (!p.item) { p.item = k; this.ev({ t: 'loot8', n: p.n, o: k, x: r1(p.x), z: r1(p.z), y: p.lv }); } else this.drop10(k, p.x + Math.cos(p.a) * 1.1, p.z + Math.sin(p.a) * 1.1, p.lv, p.x, p.z); },
   near10(p, r) { let b = null, bd = r; for (const q of this.pr) if (q.k === 21 && q.lv === p.lv && !(q.nw > 0)) { const d = hyp(q.x - p.x, q.z - p.z); if (d < bd) { bd = d; b = q; } } return b; },
-  swap10(p) { const q = this.near10(p, 1.7); if (!q) return; this.pr.splice(this.pr.indexOf(q), 1); const o = p.item; p.item = q.it; if (o) this.drop10(o, q.x, q.z, p.lv, p.x, p.z); this.ev({ t: 'loot8', n: p.n, o: q.it, x: r1(p.x), z: r1(p.z), y: p.lv }); },
+  swap10(p) { const q = this.near10(p, 1.7); if (!q) return; this.pr.splice(this.pr.indexOf(q), 1); if (p.item && !p.item2 && has13(p, 'bag')) { p.item2 = q.it; this.ev({ t: 'loot8', n: p.n, o: q.it, x: r1(p.x), z: r1(p.z), y: p.lv }); return; } const o = p.item; p.item = q.it; if (o) this.drop10(o, q.x, q.z, p.lv, p.x, p.z); this.ev({ t: 'loot8', n: p.n, o: q.it, x: r1(p.x), z: r1(p.z), y: p.lv }); },
   loot10(e, p, l) { this.itN = (this.itN || 0) + 1; if (!p || this.itT > this.time || !l && this.moving || this.phase === 'tut' || BOSS.has(e.t) || MINI.has(e.t)) return; if (R() < .008 + Math.max(0, this.itN - 18) * .0016) { this.itN = 0; this.itT = this.time + 24; this.drop10(this.luck(), e.x, e.z, l); } },
   // оберег в кармане ломается вместо героя
   save10(p) { if (p.item !== 'obereg') return false; p.item = null; p.hp = Math.min(p.maxhp, 3); p.inv = 2.6; this.ev({ t: 'ward', n: p.n, x: r1(p.x), z: r1(p.z), y: p.lv }); this.pn = null; this.area(p.x, p.z, 4.5, 4, p, 4, 3, p.lv, e => { if (!BOSS.has(e.t)) { e.st = 4; e.stun = 1.6; } }); return true; },
   use10(p, k, a, x, z) {
-    if (k === 'cocoa') { p.hp = Math.min(p.maxhp, p.hp + 3); p.bz = 5; this.ev({ t: 'drink', n: p.n }); this.ev({ t: 'heal', n: p.n }); return true; }
-    if (k === 'pirog') { this.ev({ t: 'pirog', n: p.n, x: r1(p.x), z: r1(p.z), y: p.lv }); for (const q of this.act()) { if (q.dead) continue; if (q.down) this.rise(q, q.maxhp); q.hp = q.maxhp; this.ev({ t: 'heal', n: q.n }); } return true; }
+    if (k === 'cocoa') { p.hp = Math.min(p.maxhp, p.hp + 1.5); p.bz = 5; this.ev({ t: 'drink', n: p.n }); this.ev({ t: 'heal', n: p.n }); return true; }
+    if (k === 'pirog') { this.ev({ t: 'pirog', n: p.n, x: r1(p.x), z: r1(p.z), y: p.lv }); for (const q of this.act()) { if (q.dead) continue; if (q.down) this.rise(q, 2); else q.hp = Math.min(q.maxhp, q.hp + 2); this.ev({ t: 'heal', n: q.n }); } return true; }
     if (k === 'snowy') { this.tur.push({ id: this.id(), sn: 1, x: p.x + Math.cos(a) * 1.1, z: p.lv ? cl(p.z + Math.sin(a) * 1.1, -1.8, 1.8) : fitZ(this.zn, p.x, p.z + Math.sin(a) * 1.1), lv: p.lv, T: 22, cd: .5, a, p }); this.ev({ t: 'snowy', x: r1(p.x + Math.cos(a) * 1.1), z: r1(p.z + Math.sin(a) * 1.1), y: p.lv }); return true; }
     if (k === 'battr') {
       const X = p.x + Math.cos(a) * .9, Z = p.z + Math.sin(a) * .9, l = p.lv; this.ev({ t: 'battr', x: r1(X), z: r1(Z), y: l }); const q = { x: X }; this.fx.push({ k: 'none', T: 6, t: 0, x: X, z: Z, l, own: q });
@@ -42,7 +42,7 @@ export const I10 = {
   offer10(n, cost) {
     const t = this.train, m = t.mods, mix = a => a.sort(() => R() - .5), last = this.lastO || [], fresh = a => mix(a).sort((x, y) => last.includes(x) - last.includes(y));   // прошлые предложения попадаются в последнюю очередь
     const node = fresh(Object.values(SLOTS).flatMap(a => { const h = a.find(k => m[k] > 0), L = h ? (m[h] < MODS[h].max ? [h] : []) : a.filter(k => openAt('mod', k, this.lvl) && (k !== 'cool' || t.cars.includes('gun'))); return L.length ? [pick(L)] : []; }));
-    const car = fresh(CARMODS.filter(k => !m[k] && t.cars.includes(MODS[k].car))), etc = [...((m.bunker || 0) < MODS.bunker.max ? ['bunker'] : []), ...(t.hp < t.max * .7 ? ['fix'] : [])];
+    const car = fresh(CARMODS.filter(k => (m[k] || 0) < MODS[k].max && t.cars.includes(MODS[k].car))), etc = [...((m.bunker || 0) < MODS.bunker.max ? ['bunker'] : []), ...(t.hp < t.max * .7 ? ['fix'] : [])];
     const K = [node[0], car[0]].filter(Boolean), rest = [...fresh([...node.slice(1), ...car.slice(1), ...etc])]; if (t.hp < t.max * .45) K.push('fix'); for (const k of rest) if (K.length < 3 && !K.includes(k)) K.push(k); this.lastO = K; return mix(K).map(k => ({ k, c: k === 'fix' ? cost(k, 36) : cost(k), paid: 0 }));
   },
 };

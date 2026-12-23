@@ -1,0 +1,36 @@
+// Боссы 9.0: пролог на ходу (босс бежит рядом с поездом ещё до остановки) и две ярости у третьего тира. Подмешивается в Sim.
+import { T, BOSS, E, nutK } from './data.js'; import { W, carX, carAt, rear, closed, panelsOf } from './train.js'; import { HALF } from './route.js';
+const R = Math.random, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), r1 = x => +x.toFixed(1), r2 = x => +x.toFixed(2), pick = a => a[R() * a.length | 0], PI = Math.PI;
+const THROW = { [T.boss]: 'shell', [T.table]: 'sand', [T.hlop]: 'conf', [T.pups]: 'tear', [T.kukl]: 'strike', [T.metel]: 'led' }, NOPRO = new Set(['clock', 'stag', 'rival', 'vagon']);
+export const FU14 = {
+  // за триста метров до остановки босс нагоняет поезд и дерётся на бегу; запас сил, который сбили, у него так и останется сбит
+  proGo14() { const n = this.node, d = n.s - this.train.S; if (n.t !== 'boss' || n.pr14 || NOPRO.has(n.k) || !E[T[n.k]] || d > 330 || d < 170 || this.boss || this.inc || this.obj || this.cut > 0) return; n.pr14 = 1; const e = this.spawn(T[n.k], rear(this.train.cars.length) - 15, 0, 0); e.pro = 1; e.sd = R() < .5 ? 1 : -1; e.z = e.sd * (e.sd > 0 ? 5.7 : 6.8); e.tL = 21; e.cd = 2.6; e.hp = e.mhp; this.pro14 = e; this.burst = Math.max(this.burst, 9); this.ev({ t: 'prolog14', i: e.id, k: e.t }); },
+  prolog14(e, U, dt) {
+    const t = this.train, n = t.cars.length, c = this.act().length, d = this.node.s - t.S; e.frz = 0; e.kx = e.kz = 0; if (this.phase !== 'ride') { this.proOff14(e); return; } if (e.st === 4) e.st = 0; e.tL -= dt; const lo = e.hp < e.mhp * .86; if (lo) e.hp = Math.max(e.hp, e.mhp * .85);
+    if (!e.go && (e.tL <= 0 || d < 95 || lo && e.tL < 15)) { e.go = 1; e.st = 0; this.ev({ t: 'proup14', i: e.id, h: lo ? 1 : 0 }); if (lo) { this.gain(12 * nutK(c)); this.reward(3); } }
+    if (e.go) { e.vx = (e.vx || 3) + dt * 17; e.x += e.vx * dt; e.a = 0; if (e.x > 30) this.proOff14(e); return; }
+    const p = U.length ? U.reduce((a, q) => q.x + a, 0) / U.length : -14, tx = cl(p + 3 * Math.sin(this.time * .8), rear(n) + 2, 1), ram = e.st === 2; e.x += cl(tx - e.x, -7 * dt, 7 * dt); e.z += cl(e.sd * (ram ? W + E[e.t].r + .3 : e.sd > 0 ? 5.7 : 6.8) - e.z, -(ram ? 11 : 5) * dt, (ram ? 11 : 5) * dt); e.a = e.st === 1 ? e.a + Math.atan2(Math.sin(-e.sd * 1.4 - e.a), Math.cos(-e.sd * 1.4 - e.a)) * Math.min(1, dt * 7) : e.a * Math.max(0, 1 - dt * 5);
+    if (e.st === 2) { if (!e.hitB && Math.abs(e.z) < W + E[e.t].r + .7) { e.hitB = 1; const P = panelsOf(t.cars); P.forEach((q, i) => { if (q.s === e.sd && Math.abs(q.x - e.x) < 3.4) this.hitPan(i, 3); }); this.ev({ t: 'thud', x: r1(e.x), z: r1(e.sd * W), b: 1, y: 0 }); for (const q of U) if (q.lv && Math.abs(q.x - e.x) < 2.6 && q.z * e.sd > 0) this.hitP(q, .5, -e.sd * 1.57); } if ((e.tm -= dt) <= 0) { e.st = 0; e.cd = 1.6; } return; }
+    if (e.st === 1) { if ((e.tm -= dt) > 0) return; if (e.mode === 1) { e.st = 2; e.tm = 1.15; e.hitB = 0; return; } e.st = 0; e.cd = 2.1; const N = 2 + c + (this.leg > 8 ? 2 : 0); for (let i = 0; i < N; i++) { const q = U[i % Math.max(1, U.length)] || { x: -12, z: 0, lv: 1 }, x = r2(cl(q.x + (i < U.length ? (q.vx || 0) * .3 : (R() - .5) * 11), rear(n) + 1, 1)), j = cl(carAt(x, n), 0, n - 1), l = closed(t.cars[j]) ? 2 : 1, z = r2(cl(i < U.length && q.lv ? q.z : (R() - .5) * 3.4, -1.9, 1.9)), w = r2(1.05 + i * .13), k = THROW[e.t]; this.ev({ t: 'mort', x, z, r: 1.5, d: w, y: l, k, i: e.id }); this.later(w, () => { if (this.phase !== 'ride') return; this.ev({ t: 'mland', x, z, r: 1.5, y: l, k }); for (const o of this.up()) if (o.lv === l && hyp(o.x - x, o.z - z) < 1.65) this.hitP(o, .75, 0); const P = panelsOf(t.cars), h = P.findIndex(o => o.s === 0 && o.c === j); if (h >= 0 && l === 2) this.hitPan(h, 1.2); }); } return; }
+    if (e.x < rear(n) - 5 || (e.cd -= dt) > 0) return; e.nA = (e.nA || 0) + 1; e.mode = e.nA % 3 === 0 ? 1 : 0; e.st = 1; e.tm = e.mode ? .8 : .7; this.ev({ t: 'btell', i: e.id, m: 5, x: r1(e.x), z: r1(e.z), w: e.tm, s: e.mode ? 0 : 2 });
+  },
+  proOff14(e) { const i = this.en.indexOf(e); if (i >= 0) this.en.splice(i, 1); this.proH = cl(e.hp / e.mhp, .8, 1); this.pro14 = null; },
+  // ---------- ярость ----------
+  fury14(e, dt) {
+    if (!e.lim || e.hp <= 0 || this.cut > 0) return; if (e.lim < 2 && e.hp < e.mhp * .25) { e.lim = 2; e.fT = 1; this.ev({ t: 'rage', i: e.id, k: e.t }); this.ev({ t: 'fury14', i: e.id, k: e.t }); }
+    if ((e.fT = (e.fT ?? 3) - dt) > 0) return; const t = this.train, n = t.cars.length, U = this.up(), c = U.length, L = e.lim, on = f => () => { if (this.boss === e && e.hp > 0) f(); }; if (!c) { e.fT = 1; return; }
+    if (e.t === T.rival) {   // зелёное пламя бежит по крышам от хвоста к голове, потом обратно
+      e.fT = L > 1 ? 5 : 8; const x0 = rear(n) + 1.2, x1 = carX(2 < n ? 2 : 1).x1, d = e.fd = -(e.fd || -1), z = r1((R() - .5) * 2), K = Math.min(9, Math.ceil((x1 - x0) / 3.1)); this.ev({ t: 'aim', x: r1(d > 0 ? x0 : x1), z, a: d > 0 ? 0 : 3.14, l: r1(x1 - x0), w: 2.2, d: 1.1, y: 2 }); for (let i = 0; i <= K; i++) this.later(1.1 + i * .11, on(() => { const x = r1(x0 + (x1 - x0) * (d > 0 ? i : K - i) / K); this.ev({ t: 'gfire14', x, z }); for (const p of this.up()) if (p.lv === 2 && hyp(p.x - x, (p.z - z) * 1.1) < 1.75) this.hitP(p, .75, 0); if (L > 1) this.flame(x, z, 1, 2.6, 2); }));
+    }
+    if (e.t === T.kukl) {   // нити с неба: кто не вышел из круга, три секунды ходит задом наперёд
+      e.fT = L > 1 ? 6.5 : 9.5; for (const p of [...U].sort(() => R() - .5).slice(0, L > 1 ? 4 : 1 + (c > 2 ? 1 : 0))) { const x = r1(p.x + (p.vx || 0) * .25), z = r1(p.z + (p.vz || 0) * .25), l = p.lv; this.ev({ t: 'nit14', x, z, y: l, r: 1.9, d: 1.05 }); this.later(1.05, on(() => { for (const q of this.up()) if (q.lv === l && hyp(q.x - x, q.z - z) < 2) { this.hitP(q, .25, 0); q.invT = this.time + 3; this.ev({ t: 'inv14', n: q.n, d: 3 }); } })); }
+    }
+    if (e.t === T.metel) {   // ледяные смерчи бродят за игроками
+      e.fT = L > 1 ? 8 : 11; const N = L > 1 ? 3 : 2; if (this.pr.filter(q => q.k === 35).length < 5) for (let i = 0; i < N; i++) { const a = R() * 6.28; this.pr.push({ id: this.id(), k: 35, x: r2(cl(e.x + Math.cos(a) * 3, -40, 24)), z: r2(cl(e.z + Math.sin(a) * 3, -HALF + 1, HALF - 1)), a, v: 0, T: 7.5, lv: 0, sp: 3 + .5 * L, h: {} }); } this.ev({ t: 'smer14', i: e.id });
+    }
+  },
+  smerch14(q, dt) {
+    if ((q.T -= dt) <= 0 || !this.boss) { this.pr.splice(this.pr.indexOf(q), 1); return; } let b = null, bd = 1e9; for (const p of this.up()) if (!p.lv) { const d = hyp(p.x - q.x, p.z - q.z); if (d < bd) { bd = d; b = p; } } if (b) { const a = Math.atan2(b.z - q.z, b.x - q.x); q.a += Math.atan2(Math.sin(a - q.a), Math.cos(a - q.a)) * Math.min(1, dt * 1.5); } else q.a += dt; q.x += Math.cos(q.a) * q.sp * dt; q.z = cl(q.z + Math.sin(q.a) * q.sp * dt, -HALF + .6, HALF - .6); if (Math.abs(q.z) < W + 1 && q.x < 7.4 && q.x > rear(this.train.cars.length) - 1) { q.z = Math.sign(q.z || 1) * (W + 1); q.a = -q.a; }
+    for (const p of this.up()) if (!p.lv && hyp(p.x - q.x, p.z - q.z) < 1.25 && !((q.h[p.n] || 0) > this.time)) { q.h[p.n] = this.time + 1.2; if (this.hitP(p, .5, q.a)) { const x = r2(cl(p.x + Math.cos(q.a) * 4.5, -45, 23)), z = r2(cl(p.z + Math.sin(q.a) * 4.5, -HALF + .6, HALF - .6)); if (Math.abs(z) > W + .6) { p.x = x; p.z = z; this.ev({ t: 'lv', n: p.n, l: 0, x, z, h: 1 }); } } }
+  },
+};

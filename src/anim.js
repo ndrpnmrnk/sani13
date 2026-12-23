@@ -1,4 +1,4 @@
-import { belly12 } from './hand12.js';
+import { belly12 } from './hand12.js'; import { bearP } from './hero13.js';
 // Живые позы: цель позы считается по состоянию, а тело догоняет её на пружинах, поэтому есть замах, инерция и отдача.
 const S = Math.sin, C = Math.cos, mx = Math.max, cl = (x, a, b) => Math.max(a, Math.min(b, x)), env = x => x <= 0 || x >= 1 ? 0 : S(x * Math.PI);
 const CH = ['tw', 'tp', 'tr', 'hx', 'hy', 'hz', 'lx', 'ly', 'lz', 'rx', 'ry', 'rz', 'el', 'er', 'wx', 'wy', 'wz', 'l0', 'l1', 'kl', 'kr', 'up'];
@@ -61,6 +61,7 @@ export function hero(h, v, q, p, me, dt, G) {
       if (c3) { P.tw += .75 * e; P.ry += .5 * e; P.rz += .34 * e; P.er -= .42 * e; P.wz -= .8 * e; P.tp -= .34 * e; P.hy -= .55 * e; P.hz += .15 * e; P.ly -= .6 * e; P.lz -= .7 * e; P.el += .4 * e; P.l0 -= .7 * e; P.l1 += .65 * e; P.kl -= .2 * e; P.kr -= .6 * e; q.x += C(p.a) * .24 * e; q.z += S(p.a) * .24 * e; }
       else { const in_ = z < 0; P.tw += z * (in_ ? 1.3 : .95) * e; P.ry += z * (in_ ? .3 : .95) * e; P.rz += (in_ ? .5 : .16) * e; P.er -= (in_ ? .4 : .18) * e; P.wy += z * .5 * e; P.wz -= .75 * e; P.wx += z * .3 * e; P.tp -= .14 * e; P.tr -= z * .1 * e; P.hy -= z * .65 * e; P.ly -= z * .5 * e; P.lz += .1 * e; P.el += .55 * e; P.l0 += .4 * z * e; P.l1 -= .4 * z * e; P.kl -= .3 * e; P.kr -= .3 * e; P.up -= .06 * e; } K = 1150; D = 42; }
   }
+  if (h === 'topt') [K, D] = bearP(P, v, q, p, dt, { t, A, mv, w, c, id, b, sw });
   if (h === 'nut' && A < .36 && !p.shield) { const e = A < .11 ? 1 : cl(1 - (A - .11) / .2, 0, 1); P.tw = -sw * .85 * e; P[sw > 0 ? 'er' : 'el'] = .62 - .78 * e; P[sw > 0 ? 'rz' : 'lz'] = .22 * e; P[sw > 0 ? 'ry' : 'ly'] = sw * .85 * e; P[sw > 0 ? 'el' : 'er'] = .62 + .35 * e; P.tp -= .13 * e; P.hy = sw * .5 * e; P.l0 -= sw * .3 * e; P.l1 += sw * .3 * e; q.x += C(p.a) * .16 * e; q.z += S(p.a) * .16 * e; K = 900; D = 38; }
   if (h === 'matr' && A < .4) { const e = A < .08 ? 1 : cl(1 - (A - .08) / .3, 0, 1); P.lz = P.rz = .55 * e; P.el = P.er = -.35 * e; P.ly = .3 * e; P.ry = -.3 * e; P.tp -= .3 * e; P.l0 += .5 * e; P.l1 -= .4 * e; P.kl -= .3 * e; P.hz = .2 * e; K = 780; D = 34; }   // толкает шар
   if (h === 'kramp' && A < .5) { const e = A < .18 ? 1 : cl(1 - (A - .18) / .3, 0, 1), y = A > .18 ? Math.sin((A - .18) * 26) * .12 * e : 0; P.tw = .85 * e - (A > .18 ? .55 * e : 0); P.rz = .14 * e + y; P.ry = .35 * e; P.er = -.15 * e + (A > .18 ? .5 * e : 0); P.lz += .5 * e; P.el += .4 * e; P.ly = -.4 * e; P.tp -= .15 * e; P.hy = -.6 * e; K = 520; D = 27; } else if (h === 'kramp' && !p.use && !p.mg) { P.tw -= .28; P.rz += .16; P.er += .3; P.el += .25; P.hy += .25; }

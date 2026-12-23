@@ -1,3 +1,4 @@
+import { TIER } from './boss13.js';
 // Маршрут забега и окружение: строится из seed, одинаков у всех.
 export function rng(s) { let a = (s >>> 0) || 1; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 export const RIDE = 340, WAVE = 240, HALF = 9.6, PLAT = -6.4;
@@ -33,24 +34,24 @@ export function pushSite(zn, o, r) {
 // где на вылазке лежат кучи, стоят гнёзда, рычаг и рельсы вагонетки: зависит только от остановки, поэтому всё видно ещё на подъезде
 export function spots(n) {
   if (n.sp) return n.sp; const R = rng((n.sd || 1) * 13 + 5), u = (a, b) => Math.round((a + R() * (b - a)) * 10) / 10, w = R() < .5 ? 1 : -1, z = [w, -w, R() < .5 ? w : -w]; let p = [];
-  if (n.o === 'coal') p = [[-31, -20], [-12, -1], [8, 15]].map(([a, b], i) => [u(a, b), z[i] * u(6.5, 8.1)]); if (n.o === 'nest') p = [[-26, -14], [-9, 3], [8, 15]].map(([a, b], i) => [u(a, b), z[i] * u(7, 8)]); if (n.o === 'switch') p = [[u(9, 12), w * 6.2]]; if (n.o === 'cart') p = [[u(-29, -25), 6.8]]; if (n.o === 'barr') p = [[11.5, 0]];
+  if (n.o === 'coal') p = [[-31, -20], [-12, -1], [8, 15]].map(([a, b], i) => [u(a, b), z[i] * u(6.5, 8.1)]); if (n.o === 'nest') p = [[-26, -14], [-9, 3], [8, 15]].map(([a, b], i) => [u(a, b), z[i] * u(7, 8)]); if (n.o === 'switch') p = [[u(9, 12), w * 6.2]]; if (n.o === 'cart') p = [[u(-29, -25), 6.8]]; if (n.o === 'barr') p = [[11.5, 0]]; if (n.o === 'pas') p = [[u(13, 17), w * 7.6]]; if (n.o === 'gnt') { const x = u(-14, -9); p = [[x, w * 7.1], [x - 8.4, w * 6.8], [x + 7.6, w * 7], [x + u(-3, 3), -w * 7.2]]; }
   return n.sp = { p, a: R() * 6 };
 }
-const busy = (seed, s, z) => route(seed).nodes.some(n => n.t === 'stop' && Math.abs(n.s - s) < 38 && (n.o === 'cart' ? z > 4.6 && s < n.s + 2 : spots(n).p.some(q => Math.abs(n.s + q[0] - s) < 2.8 && Math.abs(q[1] - z) < 2.8)));
+const busy = (seed, s, z) => route(seed).nodes.some(n => n.t === 'stop' && Math.abs(n.s - s) < 38 && (n.o === 'cart' ? z > 4.6 && s < n.s + 2 : spots(n).p.some(q => Math.abs(n.s + q[0] - s) < (n.o === 'gnt' || n.o === 'pas' ? 6 : 2.8) && Math.abs(q[1] - z) < (n.o === 'gnt' || n.o === 'pas' ? 4 : 2.8))));
 const cache = new Map();
 export function route(seed) {
   let r = cache.get(seed); if (r) return r; const R = rng(seed * 31 + 7), sh = a => { a = a.slice(); for (let i = a.length; i-- > 1;) { const j = R() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }, nodes = [], bio = []; let s = 60;
-  // пять краёв: город первый, остальные в случайном порядке, у каждого свой хозяин
-  const b = ['city', ...sh(['forest', 'ice', 'zavod', 'park'])], c = R() < .5 ? ['boss', 'clock'] : ['clock', 'boss'], z = R() < .5, bs = { city: c[0], forest: 'stag', ice: 'rival', zavod: z ? c[1] : 'table', park: z ? 'table' : c[1] };
+  // пять краёв: город первый, остальные в случайном порядке. Боссы идут по тирам: один лёгкий, два средних, два сильных
+  const b = ['city', ...sh(['forest', 'ice', 'zavod', 'park'])], t2 = sh(TIER[1]), t3 = sh(TIER[2]), BK = [sh(TIER[0])[0], t2[0], t2[1], t3[0], t3[1]];
   // вылазки идут без повторов подряд; у фабрики и парка своё событие, ёлка ждёт один раз за забег
-  let q = [], last = 'coal', tree = 0; const ev = (k, i, own) => { if (own && (k === 'zavod' || k === 'park')) return last = k === 'zavod' ? 'belt' : 'tir'; if (i && !tree) { tree = 1; return last = 'tree'; } if (!q.length) q = sh(['coal', 'switch', 'nest', 'barr', 'cart']); let o = q.pop(); if (o === last) { q.unshift(o); o = q.pop(); } return last = o; };
+  let q = [], last = 'coal', tree = 0; const ev = (k, i, own) => { if (own && (k === 'zavod' || k === 'park')) return last = k === 'zavod' ? 'belt' : 'tir'; if (i && !tree) { tree = 1; return last = 'tree'; } if (!q.length) q = sh(['coal', 'switch', 'nest', 'barr', 'cart', 'pas', 'gnt']); let o = q.pop(); if (o === last) { q.unshift(o); o = q.pop(); } return last = o; };
   // чем дальше, тем длиннее перегон: от 340 до 510 метров
   let m = 0; const go = (k = 1) => { s += Math.round(RIDE * k * (1 + Math.min(.5, .026 * m++))); }, put = (t, o = {}) => nodes.push({ t, s, sd: R() * 1e9 | 0, ...o });
   // у каждого края свой сценарий: s вылазка, m маленький рынок, f развилка, b хозяин края, M большая станция. Три опасных перегона на край в любом порядке
   const T1 = sh(['smsbM', 'ssmbM', 'smbsM']), PL = sh(['smsbM', 'ssmbM', 'smbsM', 'sbmsM']), FK = sh(['smfbM', 'sfmbM', 'smbfM', 'fsmbM']), FE = sh(['smfb', 'sfmb', 'fsmb']), hf = new Set(sh([1, 2, 3, 4]).slice(0, 3));
   let was = ''; const take = L => L.splice(Math.max(0, L.findIndex(q => !(was.endsWith('fM') && q[0] === 'f'))), 1)[0];   // две развилки подряд не нужны
   b.forEach((k, i) => { const s0 = s, P = !i ? T1[0] : i === 4 ? hf.has(4) ? take(FE) : PL.find(q => q.endsWith('bM')).slice(0, 4) : hf.has(i) ? take(FK) : PL.find(q => q !== T1[0]); if (!hf.has(i) && i) PL.splice(PL.indexOf(P), 1); was = P; let ls = 0, own = 0, pr = '';
-    for (const c of P) { if (pr === 'b' && 'mM'.includes(c)) s += 120; else go(c === 'f' ? .75 : pr && P.indexOf('b') < 3 && P.indexOf('b') >= 0 && P.length > 4 ? .86 : 1); if (c === 's') { put('stop', { o: !i && !own ? 'coal' : ev(k, i, !own && i), ...(ls < 2 && !(P.indexOf('m') < P.indexOf('b') && own) ? { L: 1 } : {}) }); own = 1; ls++; } if (c === 'm') { const f = P.indexOf('b') > P.indexOf('m'); put('station', f ? { L: 1 } : {}); } if (c === 'f') put('fork', { m: 0 }); if (c === 'b') put('boss', { k: bs[k], L: 1 }); if (c === 'M') put('station', { big: 1 }); pr = c; }
+    for (const c of P) { if (pr === 'b' && 'mM'.includes(c)) s += 120; else go(c === 'f' ? .75 : pr && P.indexOf('b') < 3 && P.indexOf('b') >= 0 && P.length > 4 ? .86 : 1); if (c === 's') { put('stop', { o: !i && !own ? 'coal' : ev(k, i, !own && i), ...(ls < 2 && !(P.indexOf('m') < P.indexOf('b') && own) ? { L: 1 } : {}) }); own = 1; ls++; } if (c === 'm') { const f = P.indexOf('b') > P.indexOf('m'); put('station', f ? { L: 1 } : {}); } if (c === 'f') put('fork', { m: 0 }); if (c === 'b') put('boss', { k: BK[i], L: 1 }); if (c === 'M') put('station', { big: 1 }); pr = c; }
     if (i === 4) { s += 120 + 560; put('win'); } bio.push({ k, s0: i ? s0 + 30 : -400, s1: s + 30 }); });
   bio.at(-1).s1 = 1e9; const arch = []; nodes.forEach((n, i) => { const a = i ? nodes[i - 1].s : 0; if (i && n.s - a > 200) { const k = 1 + (R() * 2 | 0) + (i > 5 ? 1 : 0); for (let j = 0; j < k; j++) arch.push(a + 110 + (j + .2 + R() * .5) * (n.s - a - 190) / k); } }); r = { nodes, bio, arch, len: s, ext: [], zs: [] }; cache.set(seed, r); if (cache.size > 6) cache.delete(cache.keys().next().value); return r;
 }

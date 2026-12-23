@@ -36,7 +36,7 @@ export const C9 = {
   dead9(e, p) {
     this.tdead(e, p);
     const u = p?.up || {}, x = e.x, z = e.z, l = e.lv > 2 ? 2 : e.lv; if (!p || this.nop > 1) return;
-    if (e.ex9 && u.x_reaper && p.hp < p.maxhp && !p.down) { p.hp = Math.min(p.maxhp, p.hp + .25); this.ev({ t: 'heal', n: p.n, w: 1 }); }
+    if (e.ex9 && u.x_reaper && (p.rpC = (p.rpC || 0) + 1) % 4 === 0 && p.hp < p.maxhp && !p.down) { p.hp = Math.min(p.maxhp, p.hp + .25); this.ev({ t: 'heal', n: p.n, w: 1 }); }
     if (e.frz > 0 && u.x_shard) { this.ev({ t: 'shrd', x: r1(x), z: r1(z), y: l }); this.deep9(() => { this.area(x, z, 2.9, 3 * (1 + .2 * lv(p, 'dmg')), p, .6, 1, l, f => { if (f !== e && !BOSS.has(f.t) && R() < .35) f.frz = Math.max(f.frz, 1.6); }); }); }
     if (e.brn > 0 && u.x_powder) { this.ev({ t: 'boom', x: r1(x), z: r1(z), r: 2.4, y: l, c: 1, s: 2, n: p.n }); this.deep9(() => { this.area(x, z, 2.6, 4 * (1 + .2 * lv(p, 'dmg')), p, 1.6, 3, l, f => { if (f !== e) this.ignite(f, p); }); }); }
   },
@@ -47,7 +47,7 @@ export const C9 = {
   thorn9(p, a) { const u = p.up || {}; if (!u.thorn) return; let b = null, bd = 9; for (const e of this.en) { const d = hyp(ex(e, p.x) - p.x, e.z - p.z); if (e.st !== 8 && d < bd && (e.lv === p.lv || e.lv === 3 || e.st === 7)) { bd = d; b = e; } } if (!b) return; this.ev({ t: 'thorn', n: p.n, i: b.id }); this.quiet9(() => this.hurt(b, 4 * u.thorn, p, Math.atan2(b.z - p.z, b.x - p.x), 2.2, 0)); if (b.hp > 0 && !big(b)) { b.st = 4; b.stun = 1.5; } },
   hook9(p, e) { if (lv(p, 'x_hell')) this.ignite(e, p); if (lv(p, 'x_volt')) this.arc(e, p, 2, 1.4, 4); },
   // кукла Матрёшки: счёт попаданий и взрыв на последнем прыжке
-  ball9(p, e, n) { if (lv(p, 'x_nurse') && ++p.nuC % 20 === 0 && p.hp < p.maxhp) { p.hp = Math.min(p.maxhp, p.hp + .25); this.ev({ t: 'heal', n: p.n, w: 1 }); } if (!(p.nuC >= 0)) p.nuC = 1; if (lv(p, 'x_bomb')) { const x = e.x, z = e.z, l = e.lv > 2 ? 2 : e.lv, k = p.bmK = (p.bmK || 0) + 1; this.later(.62, () => { if (p.bmK !== k) return; this.ev({ t: 'boom', x: r1(x), z: r1(z), r: 2.8, y: l, c: 1, s: 2, n: p.n }); this.quiet9(() => { this.pn = null; this.area(x, z, 2.8, 5 * (1 + .2 * lv(p, 'dmg')), p, 2.4, 3, l); }); }); } },
+  ball9(p, e, n) { if (lv(p, 'x_nurse') && ++p.nuC % 50 === 0 && p.hp < p.maxhp) { p.hp = Math.min(p.maxhp, p.hp + .25); this.ev({ t: 'heal', n: p.n, w: 1 }); } if (!(p.nuC >= 0)) p.nuC = 1; if (lv(p, 'x_bomb')) { const x = e.x, z = e.z, l = e.lv > 2 ? 2 : e.lv, k = p.bmK = (p.bmK || 0) + 1; this.later(.62, () => { if (p.bmK !== k) return; this.ev({ t: 'boom', x: r1(x), z: r1(z), r: 2.8, y: l, c: 1, s: 2, n: p.n }); this.quiet9(() => { this.pn = null; this.area(x, z, 2.8, 5 * (1 + .2 * lv(p, 'dmg')), p, 2.4, 3, l); }); }); } },
   shield9(p) {
     if (lv(p, 'x_iceshd')) { this.ev({ t: 'shrd', x: r1(p.x), z: r1(p.z), y: p.lv, b: 1 }); for (const e of this.en) if (e.lv === p.lv && e.st !== 8 && hyp(ex(e, p.x) - p.x, e.z - p.z) < 4) this.freeze(e, p, 2.4); }
     if (lv(p, 'x_hedge')) { this.ev({ t: 'hedge', n: p.n }); for (let i = 0; i < 16; i++) this.pr.push({ id: this.id(), k: 19, x: p.x, z: p.z, a: i * .3927, v: 16, T: .55, p, lv: p.lv, d: this.ST(p).dmg * 1.1 }); }
