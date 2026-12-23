@@ -2,7 +2,7 @@
 export function rng(s) { let a = (s >>> 0) || 1; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 export const RIDE = 340, WAVE = 240, HALF = 9.6, PLAT = -6.4;
 // площадка севернее путей: посёлок с ёлкой или двор мастерской. Поезд стоит, и туда можно выйти
-export const ZX0 = -22, ZX1 = 16, ZZ = -23.2, EL = [1.2, -12.8], ELKA = [-3, -17.6], RUB = [3.4, -15.2], MOUNT = [[-3.6, -3.2], [-.4, -3.2], [2.9, -3.2]];
+export const ZX0 = -30, ZX1 = 25, ZZ = -29.4, EL = [1.2, -12.8], ELKA = [-3, -17.6], RUB = [3.4, -15.2], MOUNT = [[-3.6, -3.2], [-.4, -3.2], [2.9, -3.2]];
 const zones = seed => { const r = route(seed); return r.zs.length ? r.nodes.filter(n => n.o === 'tree').map(n => ({ k: 'tree', s: n.s })).concat(r.zs) : r.nodes.filter(n => n.o === 'tree').map(n => ({ k: 'tree', s: n.s })); };
 export const zoneAt = (seed, S) => zones(seed).find(q => Math.abs(q.s - S) < 1.5) || null;
 export const inZone = (seed, s) => zones(seed).some(q => s > q.s + ZX0 - 4 && s < q.s + ZX1 + 4);
@@ -98,7 +98,7 @@ export function block(seed, i) {
     for (let k = 0; k < 7; k++) put(['drift', 'spike', 'irock'][R() * 3 | 0], s0 + R() * BLOCK, 14 + R() * 5, R() * 6, .6 + R() * .5); for (let k = 0; k < 4; k++) put('pole', s0 + 7 + k * 15, 10.6, Math.PI, .8); if (sub === 'mine' && !near(s0 + 30)) put('shack', s0 + 30, -10.2); out.al = [s0 + 12, s0 + 30, s0 + 48];
   }
   out.p = out.p.filter(p => !(/^(z_hall|z_tank|p_wheel|p_shater|p_karus|p_gorka|p_tir|cliff)/.test(p.k) && zones(seed).some(z => p.s + 7 > z.s + ZX0 - 1 && p.s - 7 < z.s + ZX1 + 1)));
-  if (zones(seed).some(q => q.s + ZX1 + 14 > s0 && q.s + ZX0 - 14 < s0 + BLOCK)) { out.b = out.b.filter(q => { const w = (B.find(b => b[0] === q.k)?.[1] || 11) / 2; return !zones(seed).some(z => q.s + w > z.s + ZX0 - 1 && q.s - w < z.s + ZX1 + 1); }); out.al = out.al.filter(s => !inZone(seed, s)); for (const z of zones(seed)) for (let k = 0; k < 15; k++) { const s = z.s + ZX0 - 3 + k * 3.1; if (s >= s0 && s < s0 + BLOCK) out.p.push({ k: ['fir1', 'fir3', 'fir2'][k % 3], s, z: -(33.4 + (k * 7 % 5) * .8), a: k, sc: .95 + (k * 3 % 4) * .1 }); } }
+  if (zones(seed).some(q => q.s + ZX1 + 14 > s0 && q.s + ZX0 - 14 < s0 + BLOCK)) { out.b = out.b.filter(q => { const w = (B.find(b => b[0] === q.k)?.[1] || 11) / 2; return !zones(seed).some(z => q.s + w > z.s + ZX0 - 1 && q.s - w < z.s + ZX1 + 1); }); out.al = out.al.filter(s => !inZone(seed, s)); for (const z of zones(seed)) for (let k = 0; k < 29; k++) { const e = k - 20, s = e < 0 ? z.s + ZX0 - 3 + k * 3.1 : z.s + (e % 2 ? ZX1 + 1.8 : ZX0 - 1.8) + (e % 3) * .5, d = e < 0 ? 33.4 + (k * 7 % 5) * .8 : 14.5 + e * 2.1; if (s >= s0 && s < s0 + BLOCK) out.p.push({ k: ['fir1', 'fir3', 'fir2'][k % 3], s, z: -d, a: k, sc: .95 + (k * 3 % 4) * .1 }); } }
   return out;
 }
 const bc = new Map(); export function getBlock(seed, i) { const k = seed + ':' + i; let b = bc.get(k); if (!b) { b = block(seed, i); bc.set(k, b); if (bc.size > 60) bc.delete(bc.keys().next().value); } return b; }

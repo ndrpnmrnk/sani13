@@ -1,7 +1,7 @@
 // Настоящий поезд в окошке мастерской: те же модели, та же раскраска, те же улучшения. Подмешивается в Game.
 import * as THREE from 'three';
-import { U } from './gfx.js'; import { carC, carX, carAt, closed, rear } from '../shared/train.js'; import { MODS } from '../shared/data.js';
-const cl = (x, a, b) => Math.max(a, Math.min(b, x)), none = () => { }, OFF = { add: none, now: none, jet: none, ball: none, flame: none };
+import { U } from './gfx.js'; import { carC, carX, rear } from '../shared/train.js'; import { MODS } from '../shared/data.js'; import { route } from '../shared/route.js'; import { mk } from './rig.js';
+const M12 = new THREE.Matrix4(), cl = (x, a, b) => Math.max(a, Math.min(b, x)), none = () => { }, OFF = { add: none, now: none, jet: none, ball: none, flame: none };
 const EL = .46, YAW = 0;   // взгляд сбоку и чуть сверху
 let cam, rt, mat, sv;
 const init = g => {
@@ -37,15 +37,15 @@ export const B12 = {
       Object.assign(this, { open: me.open, dock: me.dock, in10: me.in10, cut: me.cut, tv: me.tv, trk: me.trk, dt: me.dt, L: me.L, g12: me.g12 }); g.parts = me.parts; g.fire = me.fire; delete g.light; if (g.light !== me.light) g.light = me.light; for (const o of hid) o.visible = true; U.uC.value.forEach((q, i) => q.fromArray(C[i])); U.uT.value.forEach((q, i) => q.fromArray(T[i])); L.forEach((q, i) => U.uL.value[i].fromArray(q)); LC.forEach((q, i) => U.uLC.value[i].fromArray(q)); for (const [k, q] of un) U[k].value = q; U.uTint.value.fromArray(tint); U.uCam.value.fromArray(uc); r.setClearColor(0x04040c, 1); g.begin();
     }
   },
-  // препятствие над поездом: вдалеке плотное, вблизи чуть просвечивает, но видно всегда. Красные фонари по нижнему краю и полоса на крыше показывают, где заденет
+  // препятствие над поездом: вдалеке плотное, вблизи чуть просвечивает, но видно всегда. Под каждым висит одинаковая полосатая балка с красными фонарями: увидел её — слезай с крыши
   over12(x, b, L) {
-    const dx = x - this.L.x, up = this.L.lv === 2, P = this.g.parts, [y, w] = { forest: [4.7, 1.3], ice: [5.3, 3.4], zavod: [5.25, 1.4], park: [5.75, .7] }[b] || [5.5, 1.75];
-    if (this.tv > 1 && dx > -2 && dx < 40) {
-      const near = cl((30 - dx) / 20, 0, 1), on = .45 + .55 * (Math.sin(U.uTime.value * (6 + near * 7)) > 0 ? 1 : 0); for (const z of [-1.9, 0, 1.9]) { P.now({ x: x - w, y, z, s: .34, cell: 10, col: [3.2 * on, .35 * on, .2 * on], a: 1, add: 1, tr: 1 }); P.now({ x: x - w, y, z, s: .1, cell: 10, col: [3, 1.6 * on, 1.2 * on], a: 1, add: 1, tr: 1 }); } L.push([x - w - .4, y - .2, .6, 5, [2.4 * on, .3 * on, .18 * on]]);
-      const cs = this.last?.cars || [], ci = carAt(x - w, cs.length); if (up && dx < 28 && (ci === 0 ? x - w < -.2 : ci > 0 && closed(cs[ci]))) P.now({ x: x - w, y: this.Y(2) + .12, z: 0, s: 2.5, asp: .13, cell: 14, col: [3, .5, .25], a: .25 + .5 * near, add: 1, flat: 1, rot: 1.5708, tr: 1 });
-    }
-    return -(up ? .4 : .52) * cl((8 - Math.abs(dx)) / 3.5, 0, 1);
+    const dx = x - this.L.x, up = this.L.lv === 2, P = this.g.parts, t = U.uTime.value, [y, w] = { forest: [4.95, .8], ice: [5.35, 3.35], zavod: [5.1, 1.35], park: [5.6, .75] }[b] || [5.35, 1.6], X = x - w, near = cl((30 - dx) / 20, 0, 1), on = .4 + .6 * (Math.sin(t * (6 + near * 7)) > 0 ? 1 : 0);
+    this.g.B.gab12?.add('gabar', mk(M12, X, y, 0, Math.sin(t * 1.7 + x * .01) * .02, 0, this.tv > 1 ? .05 + Math.sin(t * 5) * .015 : 0), -(.3 * cl((3 - Math.abs(X - this.L.x)) / 2, 0, 1)));
+    if (dx > -2 && dx < 44) { for (const z of [-1.95, 0, 1.95]) P.now({ x: X, y: y - .42, z, s: .5, cell: 10, col: [3 * on, .3 * on, .16 * on], a: .8, add: 1, tr: 1 }); L.push([X - .5, y - .5, .6, 6, [2.6 * on, .35 * on, .2 * on]]); }
+    return -(up ? .3 : .45) * cl((6.5 - Math.abs(dx)) / 3, 0, 1);
   },
+  // препятствие ещё за краем экрана: значок у правой рамки и сколько до него метров
+  far12() { if (this.mode !== 'play' || this.L.lv !== 2 || this.tv < 1 || this.phase === 'stop' || this.phase === 'station' || this.cut || !this.alive()) return null; let b = 1e9; for (const a of route(this.seed).arch) { const d = a - this.S - this.L.x; if (d > 0 && d < b) b = d; } return b < 60 ? b : null; },
   // мало здоровья: края экрана краснеют и бьются как сердце, чем меньше осталось, тем заметнее и чаще
   lowT(dt) {
     const m = this.mode === 'play' && this.me, f = m && !m.down && !m.dead && !this.cut && m.maxhp > 0 ? cl((.42 - m.hp / m.maxhp) / .2, 0, 1) : 0, to = f > 0 ? .4 + .6 * f : 0; this.lwK = (this.lwK || 0) + (to - (this.lwK || 0)) * Math.min(1, dt * 5); this.lwP = ((this.lwP || 0) + dt * (.9 + .5 * f)) % 1;
