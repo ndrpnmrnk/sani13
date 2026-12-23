@@ -71,15 +71,13 @@ export const K9 = {
     if (l === 1 && !sm) this.planks(x, y + .3, z, R() * 6, 2); if (!l) g.melt(this.S + x, z, r * .75, 1); this.shake(sm ? .05 : .16 + .06 * r, x); return true;
   },
   // ---------- Экспресс № 12 ----------
-  // подсказка один раз за бой, дальше хватает прицелов
-  tip9(m, t, i) { const k = m.i + m.t; if ((this.tp9 ||= new Set()).has(k)) return; this.tp9.add(k); this.ui.banner(t, i); },
   evR(m) {
     const g = this.g, A = this.au, e = m.i !== undefined && this.v.get(m.i), P = this.last && panelsOf(this.last.cars), gun = k => e ? [e.x + (k ? 1.6 : -3), k ? 4.1 : 4.7, e.z + 1.2] : [m.x, 4.5, -6]; switch (m.t) {
-      case 'rvaim': this.sig.push({ k: 'rva', id: m.i, X: m.l.map(i => P[i]?.x).filter(x => x !== undefined), t: 0, d: m.d, l: 1, x: 0 }); A.play('growl'); A.play('lever', .6); this.tip9(m, 'Залп по борту', 'barr'); return true;
+      case 'rvaim': this.sig.push({ k: 'rva', id: m.i, X: m.l.map(i => P[i]?.x).filter(x => x !== undefined), t: 0, d: m.d, l: 1, x: 0 }); A.play('growl'); A.play('lever', .6); return true;
       case 'rvshot': { const q = gun(m.g), a = Math.atan2(-W - q[2], m.x - q[0]); this.flash(q[0], q[1], q[2], a, 2.2); g.light(q[0], q[1], q[2], 9, [1.4, 5, 2.4], .2); for (let i = 0; i < 7; i++) this.g.parts.add({ x: q[0], y: q[1], z: q[2], vx: C(a) * rr(1, 5) + rr(-1, 1), vy: rr(.4, 2), vz: S(a) * rr(1, 5), s: .35, gs: 1.6, life: rr(.6, 1.2), cell: 15, col: [.22, .42, .32], a: .5, drag: 2, rot: R() * 6, tr: 1 }); this.sig.push({ k: 'rvp', a: q, x: m.x, t: 0, d: .22, l: 1 }); A.play('mortar', cl(1 - Math.abs(m.x - this.L.x) / 34, .25, .9)); this.shake(.12, m.x); return true; }
       case 'rvhit': this.boom(m.x, -W - .1, 1.9, [.6, 2.2, 1], 1); this.spark(m.x, 2.2, -W, 26, GH, 1); this.planks(m.x, 2.2, -W + .4, 1.57, 7, 1); for (let i = 0; i < 10; i++) this.glow(m.x, 2.1, -W, rr(-5, 5), rr(0, 5), rr(1, 7), GH, rr(.06, .12), rr(.4, .9), { grav: 7 }); this.shake(.3, m.x); return true;
       case 'rvmor': { const q = gun(m.g); this.sig.push({ k: 'rvm', a: q, x: m.x, z: m.z, r: m.r, t: 0, d: m.d, l: m.y }); this.flash(q[0], q[1] + .4, q[2], 1.57, 1.2); A.play('dash', .35); return true; }
-      case 'rvbeam': this.sig.push({ k: 'rvb', id: m.i, x0: m.x0, x1: m.x1, w: m.w, t: 0, d: m.w + m.d, l: 1, x: m.x0 }); A.play('charge'); this.tip9(m, 'Луч! Прыгайте сквозь него', 'bolt'); return true;
+      case 'rvbeam': this.sig.push({ k: 'rvb', id: m.i, x0: m.x0, x1: m.x1, w: m.w, t: 0, d: m.w + m.d, l: 1, x: m.x0 }); A.play('charge'); return true;
     } return false;
   },
   sigR(q, dt) {

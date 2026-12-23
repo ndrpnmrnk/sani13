@@ -1,5 +1,5 @@
 // Версия 8.4: один карман, предметы лежат на земле, узлы поезда с выбором пути. Подмешивается в Sim.
-import { T, E, BOSS, MINI, FLY, ITEMS, MODS, SLOTS, nutK, openAt } from './data.js'; import { W, LOCO, carC, carX, rear, closed } from './train.js'; import { fitZ, HALF } from './route.js'; import { ex } from './use.js';
+import { T, E, BOSS, MINI, FLY, ITEMS, MODS, SLOTS, CARMODS, nutK, openAt } from './data.js'; import { W, LOCO, carC, carX, rear, closed } from './train.js'; import { fitZ, HALF } from './route.js'; import { ex } from './use.js';
 const R = Math.random, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), r1 = x => +x.toFixed(1), pick = a => a[R() * a.length | 0];
 export const IL = Object.keys(ITEMS), itA = k => (IL.indexOf(k) - 6) * .5, itK = a => IL[Math.round(a / .5) + 6];   // номер предмета едет в угле снаряда
 export const I10 = {
@@ -38,6 +38,11 @@ export const I10 = {
     if (m.ram && this.moving && (V.ram -= dt) <= 0) { V.ram = .25; for (const e of this.en.slice()) if (live(e) && e.lv === 0 && Math.abs(e.z) < 2.9 && e.x > 5.4 && e.x < 9.4) this.hurt(e, 3 * m.ram, null, e.z > 0 ? 1.2 : -1.2, 3, 3); }
   },
   mine10(q) { for (const e of this.en) if (e.lv === 0 && e.hp > 0 && e.st !== 5 && e.st !== 8 && !e.wt && hyp(ex(e, q.x) - q.x, e.z - q.z) < 1.05 + E[e.t].r * .5) { this.ev({ t: 'boom', x: r1(q.x), z: r1(q.z), r: 2.4, y: 0, s: 2 }); this.pn = null; this.area(q.x, q.z, 2.5, 4 + 2 * (this.train.mods.mina || 1), null, 2, 3, 0); return true; } return false; },
-  // мастерская: три узла за визит, в каждом либо выбор из двух путей, либо усиление взятого
-  offer10(n, cost) { const m = this.train.mods, L = Object.entries(SLOTS).map(([s, a]) => { const h = a.find(k => m[k] > 0); return [s, h ? (m[h] < MODS[h].max ? [h] : []) : a.filter(k => openAt('mod', k, this.lvl))]; }).filter(q => q[1].length).sort(() => R() - .5).slice(0, 3); return L.flatMap(([s, a]) => a.map(k => ({ k, s, c: cost(k), paid: 0 }))); },
+  // мастерская: ровно три разных улучшения за визит — узел поезда, вагон и что попадётся. Второй путь узла закрыт, если первый уже стоит
+  offer10(n, cost) {
+    const t = this.train, m = t.mods, mix = a => a.sort(() => R() - .5), last = this.lastO || [], fresh = a => mix(a).sort((x, y) => last.includes(x) - last.includes(y));   // прошлые предложения попадаются в последнюю очередь
+    const node = fresh(Object.values(SLOTS).flatMap(a => { const h = a.find(k => m[k] > 0), L = h ? (m[h] < MODS[h].max ? [h] : []) : a.filter(k => openAt('mod', k, this.lvl) && (k !== 'cool' || t.cars.includes('gun'))); return L.length ? [pick(L)] : []; }));
+    const car = fresh(CARMODS.filter(k => !m[k] && t.cars.includes(MODS[k].car))), etc = [...((m.bunker || 0) < MODS.bunker.max ? ['bunker'] : []), ...(t.hp < t.max * .7 ? ['fix'] : [])];
+    const K = [node[0], car[0]].filter(Boolean), rest = [...fresh([...node.slice(1), ...car.slice(1), ...etc])]; if (t.hp < t.max * .45) K.push('fix'); for (const k of rest) if (K.length < 3 && !K.includes(k)) K.push(k); this.lastO = K; return mix(K).map(k => ({ k, c: k === 'fix' ? cost(k, 36) : cost(k), paid: 0 }));
+  },
 };
