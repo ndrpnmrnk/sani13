@@ -1,6 +1,6 @@
 // Настоящий поезд в окошке мастерской: те же модели, та же раскраска, те же улучшения. Подмешивается в Game.
 import * as THREE from 'three';
-import { U } from './gfx.js'; import { carC, carX, rear } from '../shared/train.js'; import { MODS } from '../shared/data.js';
+import { U } from './gfx.js'; import { carC, carX, carAt, closed, rear } from '../shared/train.js'; import { MODS } from '../shared/data.js';
 const cl = (x, a, b) => Math.max(a, Math.min(b, x)), none = () => { }, OFF = { add: none, now: none, jet: none, ball: none, flame: none };
 const EL = .46, YAW = 0;   // взгляд сбоку и чуть сверху
 let cam, rt, mat, sv;
@@ -36,6 +36,15 @@ export const B12 = {
     } finally {
       Object.assign(this, { open: me.open, dock: me.dock, in10: me.in10, cut: me.cut, tv: me.tv, trk: me.trk, dt: me.dt, L: me.L, g12: me.g12 }); g.parts = me.parts; g.fire = me.fire; delete g.light; if (g.light !== me.light) g.light = me.light; for (const o of hid) o.visible = true; U.uC.value.forEach((q, i) => q.fromArray(C[i])); U.uT.value.forEach((q, i) => q.fromArray(T[i])); L.forEach((q, i) => U.uL.value[i].fromArray(q)); LC.forEach((q, i) => U.uLC.value[i].fromArray(q)); for (const [k, q] of un) U[k].value = q; U.uTint.value.fromArray(tint); U.uCam.value.fromArray(uc); r.setClearColor(0x04040c, 1); g.begin();
     }
+  },
+  // препятствие над поездом: вдалеке плотное, вблизи чуть просвечивает, но видно всегда. Красные фонари по нижнему краю и полоса на крыше показывают, где заденет
+  over12(x, b, L) {
+    const dx = x - this.L.x, up = this.L.lv === 2, P = this.g.parts, [y, w] = { forest: [4.7, 1.3], ice: [5.3, 3.4], zavod: [5.25, 1.4], park: [5.75, .7] }[b] || [5.5, 1.75];
+    if (this.tv > 1 && dx > -2 && dx < 40) {
+      const near = cl((30 - dx) / 20, 0, 1), on = .45 + .55 * (Math.sin(U.uTime.value * (6 + near * 7)) > 0 ? 1 : 0); for (const z of [-1.9, 0, 1.9]) { P.now({ x: x - w, y, z, s: .34, cell: 10, col: [3.2 * on, .35 * on, .2 * on], a: 1, add: 1, tr: 1 }); P.now({ x: x - w, y, z, s: .1, cell: 10, col: [3, 1.6 * on, 1.2 * on], a: 1, add: 1, tr: 1 }); } L.push([x - w - .4, y - .2, .6, 5, [2.4 * on, .3 * on, .18 * on]]);
+      const cs = this.last?.cars || [], ci = carAt(x - w, cs.length); if (up && dx < 28 && (ci === 0 ? x - w < -.2 : ci > 0 && closed(cs[ci]))) P.now({ x: x - w, y: this.Y(2) + .12, z: 0, s: 2.5, asp: .13, cell: 14, col: [3, .5, .25], a: .25 + .5 * near, add: 1, flat: 1, rot: 1.5708, tr: 1 });
+    }
+    return -(up ? .4 : .52) * cl((8 - Math.abs(dx)) / 3.5, 0, 1);
   },
   // мало здоровья: края экрана краснеют и бьются как сердце, чем меньше осталось, тем заметнее и чаще
   lowT(dt) {
