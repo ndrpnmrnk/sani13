@@ -1,4 +1,4 @@
-import { Sim } from '../shared/sim.js';
+import { Sim } from '../shared/sim.js'; import { RULES } from './rules.js';
 export const SERVER = (window.SANI_CONFIG?.server || '').replace(/\/+$/, '');
 const st = { get(k) { try { return localStorage.getItem('sani_' + k); } catch { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem('sani_' + k) : localStorage.setItem('sani_' + k, v); } catch { } } }; export { st };
 export class Local {   // одиночная игра: симуляция прямо во вкладке
@@ -10,9 +10,9 @@ export class Remote {   // комната на сервере: пачки соо
     this.on = on; this.code = code; this.name = name; this.meta = meta; this.sid = crypto.randomUUID().slice(0, 12); this.q = []; this.ping = 0; this.last = performance.now(); this.open(create); this.iv = setInterval(() => this.beat(), 500);
   }
   open(create) {
-    const u = SERVER.replace(/^http/, 'ws') + '/room/' + this.code + (create ? '?new=1' : ''), w = this.w = new WebSocket(u); w.binaryType = 'arraybuffer'; let uid = st.get('uid'); if (!uid) { uid = crypto.randomUUID(); st.set('uid', uid); } this.last = performance.now();
+    const u = SERVER.replace(/^http/, 'ws') + '/room/' + this.code + '?v=' + RULES + (create ? '&new=1' : ''), w = this.w = new WebSocket(u); w.binaryType = 'arraybuffer'; let uid = st.get('uid'); if (!uid) { uid = crypto.randomUUID(); st.set('uid', uid); } this.last = performance.now();
     w.onopen = () => { if (this.w === w) w.send(JSON.stringify({ t: 'hello', uid, sid: this.sid, name: this.name, meta: this.meta, token: st.get('token') || '' })); };
-    w.onmessage = e => { if (this.w !== w) return; this.last = performance.now(); if (typeof e.data !== 'string') { this.on.bin(e.data); return; } const m = JSON.parse(e.data); if (m.t === 'pong') { this.ping = Math.round(this.ping ? this.ping * .7 + (performance.now() - m.c) * .3 : performance.now() - m.c); return; } if (m.t === 'deny') { this.bad = m.why; w.close(); return; } if (m.t === 'welcome') { if (this.ok) this.on.back?.(); this.ok = true; this.down = 0; this.on.net?.(null); } this.on.json(m); };
+    w.onmessage = e => { if (this.w !== w) return; this.last = performance.now(); if (typeof e.data !== 'string') { this.on.bin(e.data); return; } const m = JSON.parse(e.data); if (m.t === 'pong') { this.ping = Math.round(this.ping ? this.ping * .7 + (performance.now() - m.c) * .3 : performance.now() - m.c); return; } if (m.t === 'upd' || m.t === 'deny' && m.upd) this.on.update?.(m.t === 'upd'); if (m.t === 'upd') { this.done = true; clearInterval(this.iv); return; } if (m.t === 'deny') { this.bad = m.why; w.close(); return; } if (m.t === 'welcome') { if (this.ok) this.on.back?.(); this.ok = true; this.down = 0; this.on.net?.(null); } this.on.json(m); };
     w.onclose = () => { if (this.w === w) this.retry(); };
   }
   beat() { const n = performance.now(); if (this.done) return; if (this.w?.readyState === 1) { this.send({ t: 'ping', c: Math.round(n), k: this.ack || 0 }); if (n - this.last > 4000 && !document.hidden) { this.drop(); this.retry(); } } else if (this.w && n - this.last > 9000) { this.drop(); this.retry(); } }

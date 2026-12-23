@@ -22,5 +22,5 @@ for f in glob.glob(D+'/*.glb'):
 print(sum(os.path.getsize(x) for x in glob.glob(D+'/*.bin'))//1024,'КБ')
 import glob as _g, re as _r, os as _o   # раскраски используют модель и маску оригинала, их копии не нужны
 for f in _g.glob(_o.path.join(_o.path.dirname(_o.path.abspath(__file__)), '../public/assets/*')):
-    if _r.search(r'(_[123]\.bin|_[123]_m\.webp)$', f): _o.remove(f)
+    if _r.search(r'_[1-6]\.bin$', f): _o.remove(f)
 import subprocess; subprocess.run(['node',os.path.join(os.path.dirname(os.path.abspath(__file__)),'lod.mjs')],check=True)

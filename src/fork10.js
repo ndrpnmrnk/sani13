@@ -21,6 +21,8 @@ export const FK10 = {
 };
 const key = s => `<b class="key">${s}</b>`;
 export const UF10 = {
+  // вышла новая версия: короткая заставка и перезагрузка
+  updating(go) { const d = document.createElement('div'); d.className = 'upd ui-hit'; d.innerHTML = `<div>${I.train || ''}<h3>Вышло обновление</h3><p>Прогресс сохранён, игра перезапустится сама</p><i></i></div>`; document.body.append(d); this.play?.(false); setTimeout(go, 3200); },
   fork(m) {
     this.fk = m; this.cardsOff(); const g = this.a.game, chain = o => [o, ...(o.nx ? [o.nx] : [])].map(n => { const [ic, nm] = place(n); return `<span class="dst">${I[ic] || ''}<b>${nm}</b></span>`; }).join('<i class="to"></i>');
     const row = (o, i) => `<button class="wy ui-hit" data-i="${i}" style="--w:${HU[o.w][0]}">${key(i + 1)}<b class="wn">${WAYS[o.w].n}</b><span class="fxs">${FX[o.w].map(([ic, s, ok]) => `<span class="${ok ? 'ok' : 'no'}">${I[ic] || ''}${s}</span>`).join('')}</span><span class="dsr">${chain(o)}</span><span class="vt"></span></button>`;

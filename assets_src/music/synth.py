@@ -88,7 +88,7 @@ def render(s,out):
     for k,x in (('a',A),('b',B)):
         if x is None: continue
         x=np.tanh(x*g*1.05)/1.02
-        if s.vinyl and k=='a':
+        if s.vinyl and k=="a":
             r=np.random.default_rng(3); n=x.shape[1]; L=n; h=r.normal(0,1,L).astype(np.float32); c=np.where(r.random(L)<.00009,r.normal(0,1,L),0).astype(np.float32); h=Pedalboard([HighpassFilter(900),LowpassFilter(5200)])(h[None],SR)[0]*.0035+Pedalboard([HighpassFilter(1500),LowpassFilter(6500)])(c[None]*3,SR)[0]*.16; x=x+h*s.vinyl
         p=int(PRE*SR); x=np.concatenate([x[:,-p:],x,x[:,:p]],1); x=Pedalboard([Limiter(-1.2,80)])(x.astype(np.float32),SR); f=f'{out}/m_{s.name}{"" if k=="a" else "_b"}'; raw=(np.clip(x,-1,1).T*32767).astype('<i2').tobytes()
         subprocess.run(['ffmpeg','-y','-loglevel','error','-f','s16le','-ar',str(SR),'-ac','2','-i','-','-c:a','libmp3lame','-b:a','112k','-joint_stereo','1',f+'.mp3'],input=raw,check=True); res[k]=x
