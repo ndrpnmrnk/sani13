@@ -1,14 +1,16 @@
 // Стражи принца на коньках. Чётный страж: арбалет с сосульками, бьёт ближайших, в том числе летунов. Нечётный: ледяная секира, только наземные, зато по большому кругу.
 // Оба катятся за прицелом. Прицел за бортом поезда: спрыгивают на снег, прицел вернулся: запрыгивают обратно. Подмешивается в Sim.
-import { BOSS, MINI, FLY, lv } from './data.js'; import { W, rear } from './train.js'; import { bound } from './route.js'; import { ex } from './use.js';
+import { BOSS, MINI, FLY, lv } from './data.js'; import { W, rear, carAt } from './train.js'; import { bound } from './route.js'; import { ex } from './use.js';
 const R = Math.random, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100, big = e => BOSS.has(e.t) || MINI.has(e.t), angd = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 export const GD = { hp: [3, 5], back: 50, r: 2.1, spin: 2.7, bow: 10.5, axe: 3.2, hop: .34 }, SK = { r: 3.4, spin: .62 }, TOP = { T: 2.6, back: 3.6, min: .35, r: 2.7, tick: .2 };
 export const gdN = p => lv(p, 'y_court') ? 3 : 2, gdHp = (p, i = 0) => GD.hp[i % 2] + (lv(p, 'grd') ? 2 : 0), air = e => FLY.has(e.t) || e.lv === 3;
 // Движение одно на сервере и на экране хозяина, поэтому свои стражи едут за курсором сразу, без задержки сети.
 // Место у курсора: [этаж, x, z]. Прицел за бортом поезда: на снегу, над поездом: на этаже принца
-export function spot12(p, aim, i, N, n, g, top) {
-  const D = cl(aim ?? 4, 1.2, 8), c = Math.cos(p.a), s = Math.sin(p.a), ax = p.x + c * D, az = p.z + s * D, o = top ? 0 : (i - (N - 1) / 2) * 1.6, lv = p.lv && Math.abs(az) < W + (g.lv ? .75 : .15) ? p.lv : 0; let x = ax - s * o, z = az + c * o;
-  if (lv) { x = cl(x, rear(n) + .5, lv === 1 ? 4.6 : 3); z = cl(z, -1.7, 1.7); } else if (x > rear(n) - .6 && x < 6.8) { const q = Math.abs(az) > W ? Math.sign(az) : Math.sign(p.lv ? g.z : p.z) || 1; if (z * q < W + .65) z = q * (W + .65); } return [lv, x, z];
+// Крыша есть только над закрытыми вагонами: над ёлкой и другими открытыми страж спускается на пол, дальше снова запрыгивает
+export function spot12(p, aim, i, N, cars, g, top) {
+  const n = cars.length;
+  const D = cl(aim ?? 4, 1.2, 8), c = Math.cos(p.a), s = Math.sin(p.a), ax = p.x + c * D, az = p.z + s * D, o = top ? 0 : (i - (N - 1) / 2) * 1.6, l_ = p.lv && Math.abs(az) < W + (g.lv ? .75 : .15) ? p.lv : 0; let lv = l_, x = ax - s * o, z = az + c * o;
+  if (lv) { x = cl(x, rear(n) + .5, lv === 1 ? 4.6 : 3); if (lv === 2 && cars[carAt(x, n)] === 'tree') lv = 1; z = cl(z, -1.7, 1.7); } else if (x > rear(n) - .6 && x < 6.8) { const q = Math.abs(az) > W ? Math.sign(az) : Math.sign(p.lv ? g.z : p.z) || 1; if (z * q < W + .65) z = q * (W + .65); } return [lv, x, z];
 }
 export function glide12(g, [lv, x, z], v, dt, n, zn) {
   const dx = x - g.x, dz = z - g.z, d = hyp(dx, dz) || 1e-6; if (d > 24) { g.x = x; g.z = z; g.lv = lv; g.vx = g.vz = g.jt = 0; return; } g.jt = Math.max(0, (g.jt || 0) - dt); if (lv !== g.lv && !g.jt) { g.lv = lv; g.jt = GD.hop; g.out = 1; }
@@ -23,7 +25,7 @@ export const G12 = {
     const c = Math.cos(p.a), sn = Math.sin(p.a); let axe = 0; const taken = new Set(), top = this.top12(p, s, dt, L, act);
     for (let i = 0; i < N; i++) {
       const g = L[i], bow = i % 2 === 0; if (g.hp <= 0) { if ((g.back -= dt) <= 0) { g.hp = gdHp(p, i); g.lv = p.lv; g.x = p.x - c; g.z = p.z - sn; g.vx = g.vz = 0; g.cd = .5; this.ev({ t: 'gback', n: p.n, i }); } continue; } if (!bow) axe++; g.cd -= dt; g.ok += dt;
-      glide12(g, spot12(p, p.aimd, i, N, n, g, top), top ? 12 : 15, dt, n, this.zn);
+      glide12(g, spot12(p, p.aimd, i, N, this.train.cars, g, top), top ? 12 : 15, dt, n, this.zn);
       // цель: ближайший, до кого достаёт. Рубака видит только наземных на своём этаже
       let t = null, bs = 1e9; if (act && !(top && !bow)) for (const e of this.en) { if (e.hp <= 0 || e.st === 8 || e.wt || taken.has(e) && !big(e)) continue; if (bow ? !(e.lv === g.lv || g.lv === 2 && e.lv === 0 || g.lv !== 1 && e.lv === 3) : air(e) || e.lv !== g.lv) continue; const d = hyp(ex(e, g.x) - g.x, e.z - g.z); if (d > (bow ? GD.bow : GD.axe) + e.r) continue; const w = d - (e.id === g.t ? .8 : 0); if (w < bs) { bs = w; t = e; } } g.t = t?.id; if (t && !bow) taken.add(t);
       g.a += angd(t ? Math.atan2(t.z - g.z, ex(t, g.x) - g.x) : hyp(g.vx, g.vz) > 1.2 ? Math.atan2(g.vz, g.vx) : p.a, g.a) * Math.min(1, dt * 14); if (!act || g.jt > 0) continue;
