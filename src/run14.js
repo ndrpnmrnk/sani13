@@ -8,7 +8,7 @@ export const X14C = {
   // ---------- ёлка: чем слабее, тем сильнее клонится, теряет лапы, шары и свет ----------
   tree14(X, y, t, mv, c, mods, op, sw) {
     const g = this.g, B = g.B.yol13, T = c?.bx.train, h = T && T.max ? cl(T.hp / T.max, 0, 1) : 1, dt = this.dt || 0; this.yh14 = this.yh14 === undefined ? h : this.yh14 + (h - this.yh14) * Math.min(1, dt * 6); const w = 1 - this.yh14, k = this.yk14 = Math.max(0, (this.yk14 || 0) - dt * 2.6), q = S(t * 46) * k * .07, tilt = .2 * w * w * w, m = mk(M, X, 1.1 + y, 0, S(t * 2.1) * (.012 + .02 * w) + sw + q + tilt, 0, S(t * 1.7) * (.012 + .02 * w) - mv * .02 + q * .6 - tilt * .6);
-    const L_ = !B?.p || this.yh14 > .64 ? 0 : this.yh14 > .34 ? 1 : 2; if (L_) B.add('ys' + L_, m, k * k * .1); else g.B.inside.add('tree', m, k * k * .1); if (mods.u_tree && B?.p) B.add('u_tree', m, this.gl12('u_tree')); if (L_ !== this.yl14) { if (this.yl14 !== undefined && L_ > this.yl14 && this.mode === 'play') { this.leaf14(X, 3, 0, 60, 1.6); this.au.play('crack', .8); this.shake(.3); } this.yl14 = L_; }
+    const L_ = !B?.p || this.yh14 > .64 ? 0 : this.yh14 > .34 ? 1 : 2; if (L_) B.add('ys' + L_, m, k * k * .1); else g.B.inside.add('tree', m, k * k * .1); if (mods.u_tree && B?.p) B.add('u_tree', m, this.gl12('u_tree')); if (mods.u_trim) g.B.gar14?.p?.u_trim && g.B.gar14.add('u_trim', mk(A, X + 1.75, y, 1.2, 0, .5, 0, .95), this.gl12('u_trim')); if (L_ !== this.yl14) { if (this.yl14 !== undefined && L_ > this.yl14 && this.mode === 'play') { this.leaf14(X, 3, 0, 60, 1.6); this.au.play('crack', .8); this.shake(.3); } this.yl14 = L_; }
     if (mods.u_tree > 1 && R() < dt * 9) { const a = R() * 6.28; g.parts.add({ x: X + C(a) * 1.3, y: 1.5 + y, z: S(a) * 1.3, vx: -C(a) * .3, vy: rr(1, 1.8), vz: -S(a) * .3, s: .07, life: 1.6, cell: 10, col: [2.6, 2, .7], a: .9, add: 1, tr: 1 }); }
     if (!T || this.mode !== 'play') return; const f = this.yh14, lit = f > .34 || S(t * 23) + S(t * 9.7) > .4 ? 1 : 0; g.light(X, 3.4, .4, 5.5, [1.5 * f * lit + .1, 1.05 * f * lit + .05, .45 * f * lit + .05]);
     if (f < .34) { const b = .5 + .5 * S(t * 5.5); g.light(X, 2.6, 1.6, 5, [2.6 * b, .3 * b, .2 * b]); if (R() < dt * 7) g.parts.add({ x: X + rr(-.7, .7), y: rr(2.4, 4.6), z: rr(-.7, .7), vx: -mv, vy: rr(.6, 1.3), vz: 0, s: .22, gs: .7, life: 1.3, cell: 15, col: [.16, .15, .19], a: .4, rot: R() * 6, tr: 1 }); if (R() < dt * 2.4) this.spark(X + rr(-.9, .9), rr(2, 4), rr(-.9, .9), 5, [3, 2.2, .8], 1); }
@@ -37,7 +37,7 @@ export const X14C = {
       case 'snb14': if (sp) (this.pie13 ||= []).push({ k: 'snow', x0: sp.x, z0: sp.z, y0: this.Y(sp.lv) + 1, x1: m.x, z1: m.z, y1: this.Y(m.l) + .8, h: .8, t: 0, d: .24 }); return true;
       case 'tick14': if (sp) { g.slash(sp.x, sp.z, 0, 1.7, 3.14, [2.6, 2, .7], -1, .4, 1, this.Y(sp.lv) + 1.1); if (mine) { this.L.dcd = 0; A9.play('tick', 1); } } return true;
       case 'gear14': if (mine) { A9.play(m.o === 'del' ? 'drop8' : 'pick', .6); if (sp) this.spark(sp.x, this.Y(sp.lv) + 1.1, sp.z, 8, [2.4, 2, 1], sp.lv); } return true;
-      case 'cond14': if (!mine) ui.toast('c_' + m.k, `${COND[m.k].n}: ${m.on ? 'включили' : 'выключили'}`); return true;
+      case 'crs14': if (m.on) { ui.jinx14(m); A9.play('lose', .5); this.shake(.2); } else { ui.toast('check', `${COND[m.k].n}: отпустило`); A9.play('rise', .6); } return true;
     } return false;
   },
   // вещь на поясе

@@ -1,9 +1,9 @@
-// Условия забега, здоровье ёлки, сами стреляющие турели, улучшения вагонов, вещи на поясе и сумка с запасными вещами. Подмешивается в Sim.
-import { BOSS, MINI, FLY, T, MODS, lv } from './data.js'; import { W, TREE, carC, carX, rear, closed, carAt, panelsOf } from './train.js'; import { ex, maxPan } from './use.js'; import { EQ, has13 } from './eq13.js';
+// Напасти в пути, здоровье ёлки, сами стреляющие турели, улучшения вагонов, вещи на поясе и сумка с запасными вещами. Подмешивается в Sim.
+import { BOSS, MINI, FLY, T, MODS, lv } from './data.js'; import { W, TREE, carC, carX, rear, closed, carAt, panelsOf } from './train.js'; import { ex, maxPan, TRIM } from './use.js'; import { EQ, BAG, has13 } from './eq13.js';
 const R = Math.random, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100, angd = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
-// условия забега: выбирает хозяин комнаты на вокзале, m — на сколько больше бубенцов
+// напасти: прилипают к забегу на развилке или после проваленной миссии, на несколько перегонов или до самого вокзала. m — на сколько больше бубенцов, пока действует
 export const COND = {
-  bur: { n: 'Бурная метель', d: 'Темень и снег весь путь. Порывы ветра сносят с крыши, топка гаснет быстрее', m: .4 },
+  bur: { n: 'Бурная метель', d: 'Темень и снег. Порывы ветра сносят с крыши, топка гаснет быстрее', m: .4 },
   two: { n: 'Двойные волны', d: 'Врагов вдвое больше на каждом перегоне и каждой стоянке', m: .6 },
   frag: { n: 'Хрупкая ёлка', d: 'У ёлки вдвое меньше здоровья', m: .35 },
   cold: { n: 'Лютый мороз', d: 'На снегу и на крыше мёрзнете: четверть сердца каждые 12 секунд. Внутри отогреетесь', m: .25 },
@@ -15,12 +15,20 @@ export const TG = { burst: 2.6, lock: 2.4, dps: 4.6, r: 12 };   // турель:
 const nearT = x => Math.abs(x - TREE.x) < 5.4;
 export const X14 = {
   cd14(k) { return this.phase !== 'lobby' && !!this.cond?.includes(k); },
-  setCond(p, k) { if (this.phase !== 'lobby' || p !== this.host() || !COND[k]) return; const L = this.cond || []; this.cond = L.includes(k) ? L.filter(q => q !== k) : [...L, k]; this.ev({ t: 'cond14', n: p.n, k, on: this.cond.includes(k) ? 1 : 0 }); this.roster(); },
-  begin14() { const t = this.train; if (this.cd14('frag')) t.hp = t.max = 50; this.gn = null; this.gsT = 16; for (const p of this.act()) { p.bag14 = []; p.cldT = 0; } },
+  // crs: [{ k, n, f }]: какая, сколько перегонов осталось (99 — до конца), f — только что началась, этот отъезд не считаем
+  curse14(k, n) { if (!COND[k]) return; const t = this.train, L = this.crs ||= [], q = L.find(z => z.k === k); if (q) { q.n = Math.max(q.n, n); q.f = 1; } else { this.crs = [...L, { k, n, f: 1 }]; if (k === 'frag') { t.max = 50; t.hp = Math.max(1, t.hp / 2); } } this.cond = this.crs.map(z => z.k); this.ev({ t: 'crs14', k, n, on: 1 }); this.roster(); },
+  worn14() { const t = this.train, off = []; this.crs = (this.crs || []).filter(q => { if (q.f) { q.f = 0; return true; } if (q.n > 90 || --q.n > 0) return true; off.push(q.k); return false; }); this.cond = this.crs.map(z => z.k); for (const k of off) { if (k === 'frag') { t.max = 100; t.hp = Math.min(100, t.hp * 2); } this.ev({ t: 'crs14', k, n: 0, on: 0 }); } },
+  // какая напасть ещё не висит; bad — что не подходит этой дороге
+  luck14(bad = []) { const L = CK.filter(k => !this.cond?.includes(k) && !bad.includes(k)); return L[R() * L.length | 0]; },
+  jinx14(n) { if (this.phase === 'tut' || (this.crs || []).length > 2) return; const k = this.luck14(); if (k) this.later(1.6, () => this.curse14(k, n)); },
+  // дороги на развилке: первая развилка — одна дорога с напастью, вторая — одна, но дольше, третья — обе. За напасть сразу дают вещь каждому
+  forkC14(op) { const f = this.log.filter(q => q[0] === 'c').length, w = R() < .5 ? 0 : 1; op.forEach((q, i) => { const n = f < 2 ? i === w ? 2 + f : 0 : i === w ? 99 : 2; if (!n) return; const k = this.luck14([...(q.w === 'frost' ? ['bur'] : []), ...(q.w === 'hunt' ? ['elit'] : []), ...op.map(z => z.c?.k)]); if (k) q.c = { k, n }; }); },
+  begin14() { const t = this.train; this.crs = []; this.cond = []; t.max = 100; t.hp = Math.min(t.hp, 100); this.gn = null; this.gsT = 16; for (const p of this.act()) { p.bag14 = []; p.cldT = 0; } },
   // ---------- ёлка ----------
   // удар рядом с ёлкой целиком достаётся ей, удар по дальнему вагону только трясёт
   tree14(d, x, z, l, at) { const t = this.train; if (!at && !nearT(x)) d *= .5; if (t.mods.u_tree) d *= .8; t.hp -= d; this.ev({ t: 'thit', x: r1(x), z: r1(z), y: l, d: r1(d), e: at || nearT(x) ? 1 : 0 }); if (t.hp <= 0) this.over('tree'); },
-  trim14(p, step) { const t = this.train; if (!step(.62)) return; if (t.hp >= t.max - .5 || !this.pay(1)) { p.act = false; return; } t.hp = Math.min(t.max, t.hp + 1.2 * (1 + .4 * lv(p, 'fix'))); this.ev({ t: 'trim14', n: p.n }); },
+  // чинить за гайки можно только с «Садовым набором»
+  trim14(p, step) { const t = this.train; if (!t.mods.u_trim || !step(.55)) return; if (t.hp >= t.max - .5 || !this.pay(TRIM)) { p.act = false; return; } t.hp = Math.min(t.max, t.hp + 1); this.ev({ t: 'trim14', n: p.n }); },
   // куда лезть тому, кто пришёл за ёлкой: ближняя стенка её вагона
   side14(e) { const P = panelsOf(this.train.cars), s = Math.sign(e.z || 1); let b = -1, bd = 1e9; P.forEach((q, i) => { if (q.c !== 1 || q.s === 0) return; const d = Math.abs(q.x - e.x) + (q.s === s ? 0 : 20) + (e.id * 7 % 5) * .8; if (d < bd) { bd = d; b = i; } }); return b; },
   // ---------- каждый тик ----------
@@ -53,14 +61,14 @@ export const X14 = {
   },
   kill14(p) { if (p.eq?.[2]?.k === 'watch' && ++p.wkN % 8 === 0) { p.aT = Math.max(0, p.aT - 2.5); p.sT = Math.max(0, (p.sT || 0) - 2.5); this.ev({ t: 'tick14', n: p.n }); } },
   // ---------- сумка с запасными вещами ----------
-  stash14(p, q) { if (!q) return false; const L = p.bag14 ||= []; if (L.length >= 4) return false; p.bag14 = [...L, q]; return true; },
+  stash14(p, q) { if (!q) return false; const L = p.bag14 ||= []; if (L.length >= BAG) return false; p.bag14 = [...L, q]; return true; },
   unhold14(p, k) { if (k === 'bag' && p.item2) { if (!p.item) p.item = p.item2; else this.drop10(p.item2, p.x, p.z, p.lv); p.item2 = null; } },
   // надеть из сумки, снять в сумку, выбросить
   gear14(p, m) {
     if (this.phase === 'lobby' || p.dead || p.dT14 > this.time) return; p.dT14 = this.time + .15; const L = p.bag14 ||= [], i = m.i | 0;
-    if (m.o === 'on') { const q = L[i], s = q && EQ[q.k].s, w = q && p.eq?.[s]; if (!q) return; p.bag14 = L.filter((_, j) => j !== i); if (w) p.bag14.splice(i, 0, w); p.eq = [...(p.eq || [null, null, null])]; p.eq[s] = q; if (w) this.unhold14(p, w.k); }
-    else if (m.o === 'off') { const q = p.eq?.[i]; if (!q || L.length >= 4) return; p.eq = [...p.eq]; p.eq[i] = null; p.bag14 = [...L, q]; this.unhold14(p, q.k); }
-    else if (m.o === 'del') { if (!L[i]) return; p.bag14 = L.filter((_, j) => j !== i); } else return;
+    if (m.o === 'on') { const q = L[i], s = q && EQ[q.k].s, w = q && p.eq?.[s]; if (!q) return; p.bag14 = L.filter((_, j) => j !== i); if (w) p.bag14.splice(i, 0, w); p.eq = [...(p.eq || [null, null, null])]; p.eq[s] = q; if (w) this.unhold14(p, w.k); this.fit13(p); }
+    else if (m.o === 'off') { const q = p.eq?.[i]; if (!q || L.length >= BAG) return; p.eq = [...p.eq]; p.eq[i] = null; p.bag14 = [...L, q]; this.unhold14(p, q.k); this.fit13(p); }
+    else if (m.o === 'del') { const q = L[i]; if (!q) return; p.bag14 = L.filter((_, j) => j !== i); this.dropG13(q, p.x + Math.cos(p.a) * 1.6, p.z + Math.sin(p.a) * 1.6, p.lv, p.x, p.z, p); } else return;
     this.ev({ t: 'gear14', n: p.n, o: m.o }); this.roster();
   },
 };

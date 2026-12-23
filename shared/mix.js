@@ -55,6 +55,6 @@ export const C9 = {
   shell9(p) { if (lv(p, 'y_titan')) this.titan9(p); this.ev({ t: 'shrd', x: r1(p.x), z: r1(p.z), y: p.lv, b: 1 }); for (const e of this.en) if (hyp(ex(e, p.x) - p.x, e.z - p.z) < 4.5 && e.st !== 8 && (e.lv === p.lv || e.st === 7)) this.freeze(e, p, 2.4); },
   dash9(p, a) { const u = p.up || {}; this.tdash(p, a || 0); if (u.x_run) p.rushT = this.time + 1.6; if (u.x_trail) for (let i = 0; i < 4; i++) this.later(.02 + i * .06, () => this.fire9(p.x, p.z, p.lv, p, 1.15, 2)); },
   // полоса огня, которая жжёт врагов
-  fire9(x, z, l, p, r = 1.3, T_ = 2) { x = r2(x); z = r2(z); this.ev({ t: 'fire9', x, z, y: l, r, d: T_ }); this.fx.push({ k: 'burn9', T: T_, t: 0, x, z, p, l, r }); },
+  fire9(x, z, l, p, r = 1.3, T_ = 2) { x = r2(x); z = r2(z); l = this.on14(x, z, l > 2 ? 2 : l); this.ev({ t: 'fire9', x, z, y: l, r, d: T_ }); this.fx.push({ k: 'burn9', T: T_, t: 0, x, z, p, l, r }); },
   burn9(f, dt) { f.t -= dt; if (f.t > 0) return; f.t = .4; for (const e of this.en.slice()) if (e.lv === f.l && e.st !== 8 && hyp(ex(e, f.x) - f.x, e.z - f.z) < f.r + e.r) { this.quiet9(() => this.hurt(e, .7 * (1 + .2 * lv(f.p, 'dmg')), f.p, 0, 0, 4)); this.ignite(e, f.p, 1.5); } },
 };

@@ -31,13 +31,21 @@ export function pushSite(zn, o, r) {
   if (!zn || o.z > -10.4) return; const q = SITE[zn.k]; for (const c of q.cr) { const dx = o.x - c[0], dz = o.z - c[1], R = r + c[2], d = dx * dx + dz * dz; if (d < R * R && d > 1e-6) { const s = Math.sqrt(d), k = (R - s) / s; o.x += dx * k; o.z += dz * k; } }
   for (const c of zn.k === 'boil' && !zn.g ? [...q.rc, CEH.gate] : q.rc) { const a = o.x - c[0] + r, b = c[2] + r - o.x, e = o.z - c[1] + r, f = c[3] + r - o.z; if (a <= 0 || b <= 0 || e <= 0 || f <= 0) continue; const m = Math.min(a, b, e, f); if (m === a) o.x = c[0] - r; else if (m === b) o.x = c[2] + r; else if (m === e) o.z = c[1] - r; else o.z = c[3] + r; }
 }
+const r1_ = x => Math.round(x * 10) / 10;
+// горная дорога вагонетки: змейка вдоль поезда и вокруг его носа, с двумя горками. at(s) — точка на s метрах пути: место, направление a, высота y, уклон g
+export function cartPath(n) {
+  if (n.cp) return n.cp; const R = rng((n.sd || 1) * 29 + 11), f = R() * 6.28, w = 2.7 + R() * .5, X0 = -29, X1 = 16, P = [], hs = [13 + R() * 4, 33 + R() * 5], H = [.8 + R() * .2, .85 + R() * .2]; let s = 0, px, pz;
+  for (let i = 0; i <= 180; i++) { const t = i / 180, x = X0 + (X1 - X0) * t, e = Math.min(1, t * 7, (1 - t) * 7), z = 6.5 + 2.15 * e * Math.sin(f + t * w * 6.283); if (i) s += Math.hypot(x - px, z - pz); P.push({ s, x, z }); px = x; pz = z; }
+  const h = q => hs.reduce((a, c, i) => a + H[i] * Math.exp(-(((q - c) / 4.2) ** 2)), 0), L = s;
+  return n.cp = { L, at(q) { q = Math.max(0, Math.min(L, q)); let a = 0, b = 180; while (b - a > 1) { const m = a + b >> 1; P[m].s <= q ? a = m : b = m; } const A = P[a], B = P[b], k = (q - A.s) / (B.s - A.s || 1); return { x: A.x + (B.x - A.x) * k, z: A.z + (B.z - A.z) * k, a: Math.atan2(B.z - A.z, B.x - A.x), y: h(q), g: (h(q + .3) - h(q - .3)) / .6 }; } };
+}
 // где на вылазке лежат кучи, стоят гнёзда, рычаг и рельсы вагонетки: зависит только от остановки, поэтому всё видно ещё на подъезде
 export function spots(n) {
   if (n.sp) return n.sp; const R = rng((n.sd || 1) * 13 + 5), u = (a, b) => Math.round((a + R() * (b - a)) * 10) / 10, w = R() < .5 ? 1 : -1, z = [w, -w, R() < .5 ? w : -w]; let p = [];
-  if (n.o === 'coal') p = [[-31, -20], [-12, -1], [8, 15]].map(([a, b], i) => [u(a, b), z[i] * u(6.5, 8.1)]); if (n.o === 'nest') p = [[-26, -14], [-9, 3], [8, 15]].map(([a, b], i) => [u(a, b), z[i] * u(7, 8)]); if (n.o === 'switch') p = [[u(9, 12), w * 6.2]]; if (n.o === 'cart') p = [[u(-29, -25), 6.8]]; if (n.o === 'barr') p = [[11.5, 0]]; if (n.o === 'pas') p = [[u(13, 17), w * 7.6]]; if (n.o === 'gnt') { const x = u(-14, -9); p = [[x, w * 7.1], [x - 8.4, w * 6.8], [x + 7.6, w * 7], [x + u(-3, 3), -w * 7.2]]; }
+  if (n.o === 'coal') p = [[-31, -20], [-12, -1], [8, 15]].map(([a, b], i) => [u(a, b), z[i] * u(6.5, 8.1)]); if (n.o === 'nest') p = [[-26, -14], [-9, 3], [8, 15]].map(([a, b], i) => [u(a, b), z[i] * u(7, 8)]); if (n.o === 'switch') p = [[u(9, 12), w * 6.2]]; if (n.o === 'cart') { const q = cartPath(n); p = [0, 18, 36].map(s => q.at(s)).map(k => [r1_(k.x), r1_(k.z)]); } if (n.o === 'barr') p = [[11.5, 0]]; if (n.o === 'pas') p = [[u(13, 17), w * 7.6]]; if (n.o === 'gnt') { const x = u(-14, -9); p = [[x, w * 7.1], [x - 8.4, w * 6.8], [x + 7.6, w * 7], [x + u(-3, 3), -w * 7.2]]; }
   return n.sp = { p, a: R() * 6 };
 }
-const busy = (seed, s, z) => route(seed).nodes.some(n => n.t === 'stop' && Math.abs(n.s - s) < 38 && (n.o === 'cart' ? z > 4.6 && s < n.s + 2 : spots(n).p.some(q => Math.abs(n.s + q[0] - s) < (n.o === 'gnt' || n.o === 'pas' ? 6 : 2.8) && Math.abs(q[1] - z) < (n.o === 'gnt' || n.o === 'pas' ? 4 : 2.8))));
+const busy = (seed, s, z) => route(seed).nodes.some(n => n.t === 'stop' && Math.abs(n.s - s) < 38 && (n.o === 'cart' ? z > 2.4 && s < n.s + 20 : spots(n).p.some(q => Math.abs(n.s + q[0] - s) < (n.o === 'gnt' || n.o === 'pas' ? 6 : 2.8) && Math.abs(q[1] - z) < (n.o === 'gnt' || n.o === 'pas' ? 4 : 2.8))));
 const cache = new Map();
 export function route(seed) {
   let r = cache.get(seed); if (r) return r; const R = rng(seed * 31 + 7), sh = a => { a = a.slice(); for (let i = a.length; i-- > 1;) { const j = R() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }, nodes = [], bio = []; let s = 60;

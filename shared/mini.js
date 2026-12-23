@@ -80,7 +80,7 @@ export const N8 = {
     if (e.o4) return dmg * 1.35; if (kind === 3 || kind === 4) return dmg * .55; if (Math.cos(angd(a + Math.PI, e.a)) > .2) { this.wardEv(e); return dmg * .12; } return dmg * 1.15;
   },
   wardEv(e) { if (!(e.wdT > this.time)) { e.wdT = this.time + .18; this.ev({ t: 'ward', i: e.id }); } },
-  miniDead(e, p) { const c = this.act().length; this.mini13(); if (this.way === 'hunt') this.gain(Math.round(HUNT * nutK(c))); this.gain(16 * nutK(c)); this.reward(2); for (const q of this.en.slice()) if (q.t === T.lampa && q.own === e.id) this.kill(q, null, 0, 3, 9); this.gift10(1, e.x, e.z, e.lv); this.ev({ t: 'minid', k: e.t, x: r1(e.x), z: r1(e.z), y: e.lv }); },
+  miniDead(e, p) { const c = this.act().length; this.mini13(e); if (this.way === 'hunt') this.gain(Math.round(HUNT * nutK(c))); this.gain(16 * nutK(c)); this.reward(2); for (const q of this.en.slice()) if (q.t === T.lampa && q.own === e.id) this.kill(q, null, 0, 3, 9); this.gift10(1, e.x, e.z, e.lv); this.ev({ t: 'minid', k: e.t, x: r1(e.x), z: r1(e.z), y: e.lv }); },
   // ---------- Медведь: схватил и держит ----------
   hug(e, p) { if (p.inv > 0 || p.shield > 0 || p.whirl > 0 || p.spin > 0 || p.mid > 0 || p.grb || p.kom > 0 || p.rid !== undefined || has13(p, 'furb') || p.hid > 0 || p.down || p.dead || p.lure) return false; p.grb = { e, T: 4, n: 0, d: 0, t: .5 }; p.mg = null; this.dropPart(p); e.st = 6; e.hg = p; this.ev({ t: 'hug', n: p.n, i: e.id }); return true; },
   unhug(p, thrown) { const g = p.grb; if (!g) return; p.grb = null; const e = g.e; e.hg = null; if (e.hp > 0) { e.st = 4; e.stun = thrown ? .4 : 1.5; e.cd = E[e.t].cd; } p.inv = Math.max(p.inv, .8); this.ev({ t: 'unhug', n: p.n, i: e.id, x: r2(p.x), z: r2(p.z), h: thrown ? 1 : 0 }); },

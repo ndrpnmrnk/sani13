@@ -14,8 +14,9 @@ const pas13 = (w, p) => { if (p.lv || !w.pas || p.down || p.mg) return null; for
 const cann13 = (w, p) => { if (p.lv !== 1 || p.carry || p.hold || p.mg || w.phase === 'station' || w.phase === 'lobby') return null; const c = carAt(p.x, w.cars.length); return c > 0 && w.cars[c] === 'cann' && Math.abs(p.x - carC(c)) < 1.9 && !w.players.some(q => q.cn) ? { k: 'cann', c } : null; };
 const lant13 = (w, p) => { const o = w.obj; if (o?.k !== 'tun' || o.done || !o.hot || o.hot === p.n + 1) return null; return hyp(o.x - p.x, o.z - p.z) < 1.8 ? { k: 'lamp' } : null; };   // забрать фонарь у товарища
 const ride = (w, p) => { if (p.mg || p.carry || p.hold || p.hero === 'topt' || p.down || !/^(ride|stop|boss|tut)$/.test(w.phase)) return null; for (const q of w.players) if (q.hero === 'topt' && q.n !== p.n && !q.down && !q.dead && !(q.kom > 0) && !q.hid && q.lv === p.lv && hyp(q.x - p.x, q.z - p.z) < 1.7 && !w.players.some(o => o.rid === q.n)) return { k: 'ride', q }; return null; };   // сесть к медведю на спину
-// подвязать ветки ёлки: гайка из кассы за каждый узел
-const trim14 = (w, p) => p.lv === 1 && !p.mg && !p.down && w.hp !== undefined && w.hp < w.max - 1 && w.bank > 0 && hyp(p.x - TREE.x, p.z - TREE.z) < 2.3 ? { k: 'trim' } : null;
+// подвязать ветки ёлки: нужен «Садовый набор», TRIM гаек из кассы за единицу прочности
+export const TRIM = 10;
+const trim14 = (w, p) => p.lv === 1 && !p.mg && !p.down && w.hp !== undefined && w.mods?.u_trim && w.hp < w.max - 1 && w.bank >= TRIM && hyp(p.x - TREE.x, p.z - TREE.z) < 2.3 ? { k: 'trim' } : null;
 export function pickUse(w, p) { if (p.cn) return p.cn === 1 ? { k: 'coff' } : null; const u = pas13(w, p) || pick0(w, p) || cann13(w, p) || lant13(w, p) || ride(w, p) || (canLift(w, p) ? { k: 'lift' } : null) || trim14(w, p); if (u || p.mg || !p.item || !w.pr) return u; let b = null, bd = 1.5; for (const q of w.pr) if (q.k === 21 && q.lv === p.lv) { const d = hyp(q.x - p.x, q.z - p.z); if (d < bd) { bd = d; b = q; } } return b ? { k: 'swap', q: b } : u; }
 function pick0(w, p) {   // w: phase, cars, pan[], mods, stock, players, obj, stalls
   const n = w.cars.length, P = panelsOf(w.cars), CR = carryOf(p); if (p.mg) return fixAt(w, p, P);   // за пулемётом E чинит стену рядом, встать — F

@@ -1,7 +1,7 @@
 // Происшествия версии 8.4: лавина, почтовые аэросани, вагонетка с припасами, камень кометы и побег до вокзала. Подмешивается в Sim.
-import { T, E, BOSS, MINI, FLY, nutK, trainK, speedOf, lv } from './data.js'; import { W, LOCO, FURN, carX, carC, gapX, rear, carAt, panelsOf, closed, setTail, tailX } from './train.js'; import { spots } from './route.js';
+import { T, E, BOSS, MINI, FLY, nutK, trainK, speedOf, lv } from './data.js'; import { W, LOCO, FURN, carX, carC, gapX, rear, carAt, panelsOf, closed, setTail, tailX } from './train.js'; import { spots, cartPath } from './route.js';
 const R = Math.random, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), angd = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)), r1 = x => +x.toFixed(1), r2 = x => +x.toFixed(2), pick = a => a[R() * a.length | 0];
-export const SLED = { z: 3.9 }, CART = { z: 6.8, x1: -2.5 }, SNOW = 3;   // снега в сугробе на крыше
+export const SLED = { z: 3.9 }, SNOW = 3;   // снега в сугробе на крыше
 // сугробы на крышах и бочка с талым снегом на платформе с ёлкой
 export const drifts = cars => { const L = []; cars.forEach((k, i) => { if (!i) return; if (k === 'tree') L.push({ x: r1(carC(i) + 3.5), z: -1.3, hp: 6, max: 6, l: 1 }); else if (closed(k)) L.push({ x: r1(carC(i) + (i % 2 ? 3.3 : -3.3)), z: i % 2 ? 1.1 : -1.1, hp: SNOW, max: SNOW, l: 2 }); }); return L; };
 export const W10 = {
@@ -35,15 +35,24 @@ export const W10 = {
   drez(o, dt) {
     if (o.done) { o.x += (o.st === 9 ? 5 : -7) * dt; if ((o.T -= dt) <= 0) this.obj = null; return; } const c = this.act().length, n = this.train.cars.length, near = this.en.filter(e => e.dz && e.hp > 0 && hyp(e.x - o.x, e.z - o.z) < 2.4).length, x1 = -1; o.hot = near ? 1 : 0; o.x += (near ? .18 : (x1 - o.x0) / 30) * dt; o.v = cl((o.x - o.x0) / (x1 - o.x0), 0, 1); o.p = o.hp / o.mhp;
     if ((o.wT -= dt) <= 0 && o.v < .93) { o.wT = 5.4 - .25 * c; const N = 1 + c + (this.leg > 6 ? 1 : 0); for (let i = 0; i < N; i++) { const e = this.spawn(T.wolf, Math.max(rear(n) - 12, o.x - 15) - i * 1.7, SLED.z + 1 + R() * 3, 0); e.s = 1; e.dz = 1; e.sp *= 1.1; } this.ev({ t: 'howl' }); }
-    if (o.hp <= 0) { o.done = true; o.T = 3.5; o.st = 8; this.ev({ t: 'missfail', k: 'drez', x: r1(o.x) }); for (const e of this.en) e.dz = 0; return; }
+    if (o.hp <= 0) { o.done = true; o.T = 3.5; o.st = 8; this.ev({ t: 'missfail', k: 'drez', x: r1(o.x) }); this.jinx14(2); for (const e of this.en) e.dz = 0; return; }
     if (o.v >= 1) { o.done = true; o.T = 4; o.st = 9; this.reward(8); this.gain(8 * nutK(c)); this.ev({ t: 'objdone' }); this.ev({ t: 'miss', k: 'drez', st: 9 }); for (const e of this.en) e.dz = 0; for (const p of this.act()) { const L = this.cards(p, 1); if (L[0]) { this.ev({ t: 'gift', n: p.n, o: L[0], m: 1 }); this.give9(p, L[0]); } } this.roster(); }
   },
   hunt9(e, D, dt) { const o = this.obj; if (o?.k !== 'drez' || o.done) { e.dz = 0; return false; } const X = o.x + (e.id % 3 - 1) * 1.3 - .4, Z = o.z + (e.id % 2 ? 1.35 : -1.25), dx = X - e.x, dz = Z - e.z, d = hyp(dx, dz); e.cd -= dt; e.st = e.st === 1 && e.tm > 0 ? 1 : 0; if (d > .35) { const k = Math.min(1, (d > 6 ? 9.5 : 5.4) * dt / d); e.x += dx * k; e.z += dz * k; e.a += angd(Math.atan2(dz, dx), e.a) * Math.min(1, dt * 8); } else e.a += angd(Math.atan2(o.z - e.z, o.x - e.x), e.a) * Math.min(1, dt * 8); if (e.st === 1) { if ((e.tm -= dt) <= 0) { e.st = 2; e.tm = .2; o.hp -= 1; this.ev({ t: 'bite', x: r1(o.x), z: r1(o.z) }); } } else if (d < .9 && e.cd <= 0) { e.st = 1; e.tm = D.wind; e.cd = 1.7; } return true; },
-  // ---------- вагонетка с припасами: едет, пока рядом есть свои и нет чужих ----------
+  // ---------- вагонетка на горной дороге: на ровном и в гору её толкают, под гору летит сама и сбивает врагов. Без присмотра на спуске опрокинется ----------
+  // o.u — пройдено метров, o.w — скорость. hot: 0 стоит, 1 едет, 2 держат враги, 3 опрокинулась, 4 летит с горы
   cart(o, dt) {
-    const q = o.nests[0], c = this.act().length, N = this.up().filter(p => !p.lv && hyp(p.x - q.x, p.z - q.z) < 3.2).length, F = this.en.filter(e => !e.lv && e.hp > 0 && e.st !== 5 && e.st !== 4 && !(e.frz > 0) && hyp(e.x - q.x, e.z - q.z) < 2.7).length; o.hot = F && N ? 2 : N ? 1 : 0;
-    const v = F ? 0 : N ? (1 + .38 * (N - 1)) / (.72 + .2 * c) : -.22; q.x = r2(cl(q.x + v * dt, o.x0, CART.x1)); o.v = (q.x - o.x0) / (CART.x1 - o.x0); o.x = q.x; o.z = q.z; const k = Math.floor(o.v * 4); if (k > (o.l || 0)) { o.l = k; this.burst = Math.min(this.burst, .6); this.ev({ t: 'cartk', x: r1(q.x), z: q.z }); }
-    if (o.v >= .999) { this.gain(16 * nutK(c)); this.train.stock = Math.min(this.cap, this.train.stock + 8); this.ev({ t: 'cartin', x: r1(q.x), z: q.z }); this.gift10(c, q.x + 1, q.z - 1.6, 0); this.done(); }
+    const q = o.nests[0], c = this.act().length, Q = this.cp14 = cartPath(this.node), k0 = Q.at(o.u), near = r => this.up().filter(p => !p.lv && hyp(p.x - q.x, p.z - q.z) < r).length, N = near(3.4);
+    if (o.tip > 0) { o.hot = 3; o.w = 0; if (N) { o.tip -= dt * (1 + .4 * (N - 1)); if (o.tip <= 0) { o.tip = 0; this.ev({ t: 'cartup', x: r1(q.x), z: r1(q.z) }); } } o.p = 1 - cl(o.tip / 1.8, 0, 1); return; }
+    const L = this.en.filter(e => !e.lv && e.hp > 0 && e.st !== 5 && e.st !== 4 && !e.wt && !(e.frz > 0) && hyp(e.x - q.x, e.z - q.z) < 2.3), down = k0.g < -.045, up = k0.g > .045, J = L.filter(e => e.st !== 8).length, F = J > N && o.w < 2.6, push = (2.45 + .75 * (N - 1)) / (.74 + .18 * c) * (1 - .4 * Math.min(1, J / Math.max(1, N)));   // держат, только если их больше, чем вас; меньше — тормозят
+    let T_ = N && !F ? push * (up ? .72 : 1) : 0, A = N ? 5 : 1.6; if (down) { T_ = Math.max(T_, 5.4); A = 4.2; } else if (up && !N) { T_ = -1.4; A = 3; } if (F && !down) { T_ = 0; A = 9; } o.w += cl(T_ - o.w, -A * dt, A * dt); o.hot = F ? 2 : down && o.w > 3 ? 4 : o.w > .3 ? 1 : 0;
+    // с разгона сносит тех, кто на пути
+    if (o.w > 2.6) for (const e of L) { if (e.crT > this.time) continue; e.crT = this.time + .7; o.w *= .93; const s = Math.sign((e.x - q.x) * -Math.sin(k0.a) + (e.z - q.z) * Math.cos(k0.a)) || 1; this.quiet9(() => this.hurt(e, 5, null, k0.a + s * 1.1, 4, 3)); this.ev({ t: 'carth', x: r1(e.x), z: r1(e.z) }); }
+    if (down && o.w > 3.4) { o.al = near(6.5) ? 0 : (o.al || 0) + dt; if (o.al > .9) { o.al = 0; o.tip = 1.8; this.ev({ t: 'cartip', x: r1(q.x), z: r1(q.z) }); } } else o.al = 0;
+    o.u = cl(o.u + o.w * dt, 0, Q.L); if (!o.u && o.w < 0) o.w = 0; const k1 = Q.at(o.u); q.x = k1.x; q.z = k1.z; o.x = q.x; o.z = q.z; o.v = o.u / Q.L; o.nests[1].x = o.u; o.nests[1].z = o.w; o.p = 0;
+    // четыре засады по пути: вой, и враги выходят с двух сторон впереди
+    const W4 = [.1, .32, .55, .78]; if (o.l < 4 && o.v > W4[o.l]) { const i = o.l++, D = Q.at(Math.min(Q.L, o.u + 9)), n = 2 + c + (i > 1 ? 1 : 0) + (this.leg > 5 ? 1 : 0), K = [T.elf, this.leg > 2 ? T.wolf : T.elf, T.jack, this.leg > 4 ? T.wolf : T.elf][i]; for (let j = 0; j < n; j++) this.spawn(K === T.jack && j > 1 ? T.elf : K, D.x + (R() - .3) * 5, j % 2 ? 9.2 : cl(D.z - 3.4, 3.2, 9), 0); if (i === 3) this.spawn(T.ginger, Math.min(22, D.x + 4), 7, 0); this.burst = Math.max(this.burst, 3.5); this.ev({ t: 'cartk', x: r1(q.x), z: r1(q.z), i }); }
+    if (o.v >= .998) { this.gain(16 * nutK(c)); this.train.stock = Math.min(this.cap, this.train.stock + 8); this.ev({ t: 'cartin', x: r1(q.x), z: q.z }); this.gift10(c, q.x - 1, q.z - 1.8, 0); this.giftG13(1, 1, q.x - 2.4, q.z + .4, 0); this.done(); }
   },
   // ---------- побег до вокзала ----------
   finGo() { const L = this.node.s - this.train.S; this.boss = null; this.inc = null; this.mnAt = null; this.obj = { k: 'fin', st: 1, v: 0, need: 1, x: FURN.x, z: FURN.z, L0: L, p: .3, tT: 13, sv: 0, cr: 0 }; this.train.heat = 100; this.ev({ t: 'miss', k: 'fin', st: 1 }); this.ev({ t: 'blast', x: 1.4, z: 0 }); },
