@@ -1,7 +1,7 @@
 # Михалыч: крепкий пузатый мужик в заляпанной майке, рыжая борода с седыми прядями, густые брови, новогодний колпак и разбитая бутылка
 import heroes4 as h4; from heroes4 import *
 pi=math.pi; O=h4.O; RIM.update(mihal=(.75,1,.35)); C=math.cos; S=math.sin
-def bare(s,sk,hair,c,ax,r,cuffm=None,nail=None):   # голая накачанная рука. c — центр кулака, ax — ось того, что в нём зажато, r — толщина хвата
+def bare(s,sk,hair,c,ax,r,cuffm=None,nail=None,claw=0):   # голая накачанная рука. c — центр кулака, ax — ось того, что в нём зажато, r — толщина хвата
     y=.5*s; z=1.37; P=Part('armL' if s>0 else 'armR',(0,y,z)); el=Vector((.13,.665*s,1.05)); c=Vector(c); a=Vector(ax).normalized(); fd=(c-el).normalized(); f=(fd-a*fd.dot(a)).normalized(); o=a.cross(f)*1.0
     if o.y*s<0: o=-o                       # o смотрит наружу от тела, f вперёд по предплечью
     wr=c-f*(r+.075)+o*.02; mid=el.lerp(wr,.38)+Vector((0,.012*s,.0))
@@ -13,6 +13,10 @@ def bare(s,sk,hair,c,ax,r,cuffm=None,nail=None):   # голая накачанн
     # ладонь лежит на внешней стороне рукояти, пальцы обхватывают её спереди и возвращаются к ладони, большой палец сверху навстречу
     at=lambda t,h,k=1.: c+a*h+(o*C(t)+f*S(t))*(r+.037)*k
     M_=Matrix((f,o,a)).transposed(); e_=[math.degrees(q) for q in M_.to_euler()]; P.ball(tuple(c+o*(r+.036)-f*(r*.55+.01)),(.112,.052,.118),sk,rot=e_,seg=20); P.ball(tuple(c-f*(r+.03)+o*.03),(.066,.058,.1),sk,rot=e_,seg=16)
+    if claw:   # свободная рука: пальцы полусогнуты граблями, подушечки смотрят на пузо
+        for k in range(4):
+            h=(1.5-k)*.054; sp=(1.5-k)*.007; w=(.033,.035,.034,.029)[k]; l=(.93,1.02,1.,.86)[k]; T_=[c+a*(h+sp*q)+o*x*1.+f*y*l for q,(x,y) in enumerate(((.05,.0),(.062,.05),(.05,.105),(.012,.142),(-.035,.15)))]; P.tube([tuple(t) for t in T_],[w*1.12,w*1.12,w*1.04,w*.98,w*.88],sk,seg=10,sub=4); P.ball(tuple(T_[1]+o*.004),(w*1.2,)*3,sk,seg=10); P.ball(tuple(T_[-1]),(w*.86,)*3,sk,seg=10)
+        P.ball(tuple(c+a*.115+f*.105-o*.045),(.031,)*3,sk,seg=10); P.tube([tuple(c-f*(r+.03)+o*.02+a*.06),tuple(c+a*.115+f*.01+o*.01),tuple(c+a*.13+f*.065-o*.02),tuple(c+a*.115+f*.105-o*.045)],[.047,.041,.035,.023],sk,seg=11,sub=4); P.stump((0,y*.84,z),.13,(90*s,0,0)); return P,c,a
     for k in range(4):
         h=(1.5-k)*.053; w=(.0335,.035,.034,.03)[k]; L=(3.75,3.95,3.85,3.55)[k]; T_=[.35+(L-.35)*q/6 for q in range(7)]; P.tube([tuple(at(t,h,1+.06*S(t*2))) for t in T_],[w*1.12,w*1.1,w,w*1.06,w*.95,w*.95,w*.72],sk,seg=10,sub=3); P.ball(tuple(at(.62,h)+(o*C(.62)+f*S(.62))*.007),(w*1.18,)*3,sk,seg=10); P.ball(tuple(at(1.85,h)+(o*C(1.85)+f*S(1.85))*.004),(w*1.12,)*3,sk,seg=10)
     P.tube([tuple(c-f*(r+.03)+o*.03+a*.055),tuple(at(-1.35,.105,1.12)),tuple(at(-2.3,.122,1.02)),tuple(at(-3.15,.105,1.0))],[.046,.041,.036,.026],sk,seg=11,sub=4); P.ball(tuple(at(-2.95,.112,1.0)+(o*C(-2.95)+f*S(-2.95))*.02),(.017,.017,.014),nail,seg=8)
@@ -79,7 +83,7 @@ def mihal():
     if o==2:   # банная шапка из войлока со звездой
         H.lathe((-.01,0,1.8),[(.315,-.02),(.3,.02),(.24,.07),(.215,.16),(.15,.28),(.05,.36),(0,.365)],hat,(0,-5,0),seg=26,jit=.01); H.torus((-.01,0,1.795),.305,.018,mat('#b01e28',0,0,'cloth'),(0,-5,0),seg=30,s2=6); H.plate([((.075 if k%2==0 else .032)*S(pi*k/5),(.075 if k%2==0 else .032)*C(pi*k/5)) for k in range(10)],-.012,.024,mat('#ff3a2a',0,.5),(.215,0,1.96),(90,0,75),.004); H.ball((-.03,0,2.18),(.05,.05,.05),tin[0],seg=10)
     H.stump((0,0,1.5),.13,(180,0,0))
-    cu=pick(None,mat('#f0ece4',0,0,'cloth',light='#ffffff'),None); nl=mat('#f0c0a0',0,0,light='#ffe8d8'); bare(1,sk,hair,(.5,.44,1.0),(.25,-.1,1),.018,cu if o==1 else (br if o==0 else None),nl); ha=(.5,-.47,1.03); A,q,ax=bare(-1,sk,hair,ha,(.86,.16,.5),.04,cu,nl)
+    cu=pick(None,mat('#f0ece4',0,0,'cloth',light='#ffffff'),None); nl=mat('#f0c0a0',0,0,light='#ffe8d8'); bare(1,sk,hair,(.5,.5,1.0),(.25,-.06,1),.018,cu if o==1 else (br if o==0 else None),nl,1); ha=(.5,-.56,1.03); A,q,ax=bare(-1,sk,hair,ha,(.66,.03,.75),.04,cu,nl)   # хват ровный: ладонь снаружи, пальцы спереди, большой сверху
     # оружие: бутылка зажата за горлышко, донышка нет, рваный край смотрит вперёд
     W=Part('weapon',ha); e_=[math.degrees(k) for k in ax.to_track_quat('Z','Y').to_euler()]; gl2=pick(grn,mat('#5a2a14',0,.12,'paint',dark='#241008',light='#ffb070',edge=.6),mat('#3a78a8',0,.12,'paint',dark='#12304a',light='#c0ecff',edge=.6)); gll=pick(grl,mat('#ffb060',0,.4,light='#fff0d0'),mat('#a0e0ff',0,.45,light='#ffffff')); lab=pick(mat('#e8d8a8',0,0,'cloth'),mat('#c02a2a',0,0,'cloth'),mat('#f0f4fa',0,0,'cloth')); q0=q-ax*.15
     W.lathe(tuple(q0),[(0,0),(.04,0),(.044,.012),(.044,.034),(.036,.042),(.036,.2),(.046,.26),(.084,.33),(.098,.38),(.1,.56),(.092,.56),(.09,.4),(.03,.3),(0,.29)],gl2,e_,seg=26); W.lathe(tuple(q0),[(.1005,.4),(.103,.404),(.103,.505),(.1005,.51)],lab,e_,seg=26); W.lathe(tuple(q0),[(.0375,.225),(.0395,.228),(.044,.248),(.041,.252)],lab,e_,seg=20)
