@@ -9,7 +9,6 @@ export const N9 = {
     switch (m.t) {
       case 'mini': ui.banner(MN[m.k][0], 'skull'); ui.toast('skull', MN[m.k][1]); A.play('wake'); A.play('rise'); this.puff(m.x, m.z, 18, undefined, m.y); g.slash(m.x, m.z, 0, 5, 3, [2.4, .8, .3], 1, .6, 1, Yy + .4); this.shake(.4, m.x); return true;
       case 'minid': A.play('rise'); A.play('coin'); this.shake(.6, m.x); this.boom(m.x, m.z, 3, undefined, m.y); for (let i = 0; i < 16; i++) this.piece(g.B.gore2, 'nut', m.x, Yy + 1.2, m.z, rr(-6, 6), rr(4, 9), rr(-6, 6), { bl: 0, s: 1.3, r: .08, lv: m.y }); ui.toast('cup', MN[m.k][0] + ': готов. Его добро ваше'); return true;
-      case 'loot8': if (mine) { ui.toast('gift', ITEMS[m.o].n + ' в кармане'); A.play('open', .7); } return true;
       case 'plant': if (e) { this.puff(e.x, e.z, 8, undefined, e.lv); A.play('clang', .5 * dv); } return true;
       case 'ring8': if (e) { g.slash(e.x, e.z, 0, 4, 3, [3, 1.8, .5], 1, .4, 1, this.Y(e.lv) + 1); A.play('fire', .8 * dv); g.light(e.x, 3, e.z, 9, [4, 2.4, .8], .4); } return true;
       case 'aim8': if (e) { this.tel.push({ k: 'line', id: m.i, x: e.x, z: e.z, a: e.a, l: m.l, w: m.w, t: 0, d: m.d, l_: m.l, lv8: m.y ?? e.lv }); if (e.t === T.fonar) A.play('bell', .3); else A.play('growl', dv); } return true;

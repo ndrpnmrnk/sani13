@@ -68,6 +68,7 @@ export class Audio {
       case 'kolb9': n(0, .3, 500, 1500, .4, 'bandpass', 1.6, .06); o(0, .18, 170 * r, 320, .22, 'triangle', .01); break; case 'kwhoo': n(0, .2, 420 * r, 820, .3, 'bandpass', 2.4, .07); break; case 'plop': o(0, .11, 300 * r, 90, .4); n(0, .07, 900, 240, .3, 'lowpass', 2); break; case 'puz': o(0, .34, 130 * r, 34, .9); n(0, .2, 700, 90, .6); o(.05, .2, 260, 120, .2, 'triangle'); break;
       case 'inhale': n(0, .4, 380, 2100, .42, 'bandpass', 2.2, .3); break;
       case 'burp': { let k = 0; for (let i = 0; i < 40; i++) { const u = i / 40, f = (112 - 58 * u) * (1 + .13 * Math.sin(i * 1.9) + (Math.random() - .5) * .14); o(k, .06, f, f * .82, (.62 - .28 * u) * (.75 + Math.random() * .4), 'sawtooth', .004, this.S, .5); o(k, .05, f * 2.02, f * 1.6, .16 * (1 - u), 'square', .004); k += .024 + .017 * u + Math.random() * .008; } n(0, 1.1, 520, 190, .55, 'bandpass', 2.6, .03, this.S, .6); n(.05, .9, 1150, 520, .22, 'bandpass', 5, .05); o(0, .5, 62, 26, .8); n(1.2, .12, 900, 240, .2, 'bandpass', 3); break; }
+      case 'zap9': n(0, .12, 6200, 2200, .3, 'bandpass', 3, .001); o(0, .1, 1800 * r, 220, .16, 'sawtooth', .001); n(.04, .06, 7600, 5200, .16, 'highpass'); break;
       case 'ui': o(0, .06, 880, 660, .1, 'triangle'); break; case 'ok': o(0, .1, 523, 523, .13, 'triangle'); o(.07, .2, 784, 784, .13, 'triangle', .003, this.S, 1); break;
     }
   }

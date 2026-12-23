@@ -14,7 +14,7 @@ def reset():
     s.render.threads_mode='AUTO'; MATS.clear(); random.seed(7)
 MATS={}
 RC={}
-EXTRA={}
+EXTRA={}; TRES=[200]
 TEXONLY=[0]
 PORT=[None]
 THUMB=[None]
@@ -319,7 +319,7 @@ def thumbs(objs,img):   # картинки вещей для меню: сама 
     ex=[]
     for rot,e,c in(((.8,.1,.6),4.5,(1,.85,.65)),((1.1,0,-2.2),2.2,(.5,.7,1))): l=bpy.data.lights.new('tl','SUN'); l.energy=e; l.color=c; q=bpy.data.objects.new('tl',l); q.rotation_euler=rot; sc.collection.objects.link(q); ex.append(q)
     cam=bpy.data.cameras.new('tc'); cam.type='ORTHO'; co=bpy.data.objects.new('tc',cam); sc.collection.objects.link(co); sc.camera=co; ex.append(co)
-    sc.render.resolution_x=sc.render.resolution_y=200; sc.cycles.samples=24; sc.render.film_transparent=True; sc.render.image_settings.file_format='WEBP'; sc.render.image_settings.color_mode='RGBA'; sc.render.image_settings.quality=88
+    sc.render.resolution_x=sc.render.resolution_y=TRES[0]; sc.cycles.samples=24; sc.render.film_transparent=True; sc.render.image_settings.file_format='WEBP'; sc.render.image_settings.color_mode='RGBA'; sc.render.image_settings.quality=88
     by={ob.name:ob for ob in objs}
     for n,parts in THUMB[0].items():
         P=[by[x] for x in parts if x in by]

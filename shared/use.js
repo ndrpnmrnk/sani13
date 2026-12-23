@@ -1,5 +1,5 @@
 // Что сделает клавиша E. Одна функция для сервера и подсказок на экране.
-import { W, FURN, COALBOX, DEP, nearGap, panelsOf, carC, carX, carAt, closed, gapX, fuRect, TL, tailX } from './train.js'; import { ELKA, RUB, MOUNT } from './route.js'; import { capOf, FURN_UP, BUNK_UP, FU, lv } from './data.js';
+import { W, FURN, COALBOX, DEP, nearGap, panelsOf, carC, carX, carAt, closed, gapX, fuRect, TL, tailX } from './train.js'; import { ELKA, RUB, MOUNT, CEH } from './route.js'; import { capOf, FURN_UP, BUNK_UP, FU, lv } from './data.js';
 // кучи угля: на угольной вылазке три, каждая кончается; на остальных одна запасная. [x, z, сколько осталось, номер]
 export const piles = o => !o || o.k === 'clean' ? [] : o.k === 'coal' ? (o.nests || []).map((q, i) => [q.x, q.z, q.hp, i]).filter(q => q[2] > .001) : [o.k === 'belt' || o.k === 'tir' ? [-13.4, 6.6, 1, -1] : [-9.2, -7.9, 1, -1]];
 export const pileAt = (o, p) => piles(o).sort((a, b) => hyp(a[0] - p.x, a[1] - p.z) - hyp(b[0] - p.x, b[1] - p.z))[0] || null;
@@ -12,19 +12,22 @@ export function pickGun(w, p) {
   if (p.mg) return { off: 1 }; if (p.lv !== 1 || p.carry) return null; const n = w.cars.length, c = carAt(p.x, n);
   return c > 0 && w.cars[c] === 'gun' && Math.abs(p.x - carC(c)) < 1.7 && Math.abs(p.z) > .35 && !w.players.some(q => q.mg && q !== p && q.n !== p.n && Math.abs(q.x - p.x) < 2 && Math.sign(q.z) === Math.sign(p.z)) ? { c, s: Math.sign(p.z) } : null;
 }
-export function pickUse(w, p) {   // w: phase, cars, pan[], mods, stock, players, obj, stalls
+// поменять предмет в кармане на лежащий: только если рядом нет другого дела на E
+export function pickUse(w, p) { const u = pick0(w, p); if (u || p.mg || !p.item || !w.pr) return u; let b = null, bd = 1.5; for (const q of w.pr) if (q.k === 21 && q.lv === p.lv) { const d = hyp(q.x - p.x, q.z - p.z); if (d < bd) { bd = d; b = q; } } return b ? { k: 'swap', q: b } : u; }
+function pick0(w, p) {   // w: phase, cars, pan[], mods, stock, players, obj, stalls
   const n = w.cars.length, P = panelsOf(w.cars), CR = carryOf(p); if (p.mg) return fixAt(w, p, P);   // за пулемётом E чинит стену рядом, встать — F
   for (const q of w.players) if (q.down && q !== p && q.n !== p.n && q.lv === p.lv && hyp(q.x - p.x, q.z - p.z) < 1.9) return { k: 'revive', q };
   if (p.lv === 0 && w.obj?.k === 'belt' && !w.obj.done) { let b = -1, bd = 1.75; w.obj.nests.forEach((q, i) => { const d = hyp(q.x - p.x, q.z - p.z); if (q.hp > 0 && (q.max ?? (q.hp > .9 ? 1 : 2.5)) === 1 && d < bd) { bd = d; b = i; } }); if (b >= 0) return { k: 'grab', i: b }; }
   const m = w.obj && !w.obj.done ? w.obj : null, tl = TL.o > .8;
   if (m && p.lv === 0 && m.parts) {
-    if (m.k === 'boil' && p.hold) { for (const q of MOUNT) if (hyp(p.x - q[0], p.z - q[1]) < 2) return { k: 'mount' }; } if (m.k === 'boil' && m.st === 2 && hyp(p.x - MOUNT[1][0], p.z - MOUNT[1][1]) < 2.4) return { k: 'crank' };
+    if (m.k === 'boil' && m.st === 1 && !p.hold && hyp(p.x - CEH.lev[0], p.z - CEH.lev[1]) < 1.6) return { k: 'gate' }; if (m.k === 'boil' && p.hold) { for (const q of MOUNT) if (hyp(p.x - q[0], p.z - q[1]) < 2) return { k: 'mount' }; } if (m.k === 'boil' && m.st === 2 && hyp(p.x - MOUNT[1][0], p.z - MOUNT[1][1]) < 2.4) return { k: 'crank' };
     if (m.k === 'tree') { if (p.hold && hyp(p.x - ELKA[0], p.z - ELKA[1]) < 4) return { k: 'mount' }; if (m.st === 0 && hyp(p.x - 1.2, p.z + 12.8) < 2.6) return { k: 'talk' }; if (m.st === 2 && hyp(p.x - RUB[0], p.z - RUB[1]) < 2.1) return { k: 'rub' }; }
-    if (!p.hold && m.st === 1) for (let i = 0; i < m.parts.length; i++) { const q = m.parts[i]; if (!q.s && hyp(q.x - p.x, q.z - p.z) < 2) return { k: 'ptake', i }; }
+    if (!p.hold && m.st === 1) for (let i = 0; i < m.parts.length; i++) { const q = m.parts[i]; if (!q.s && hyp(q.x - p.x, q.z - p.z) < 2 && !(m.k === 'boil' && !m.hot && q.x < CEH.gate[0] && q.x > -8 && q.z < -18.5 && p.x > CEH.gate[2] - .1)) return { k: 'ptake', i }; }
   }
-  if (m && m.k === 'fire' && m.st && p.lv) {
-    let b = -1, bd = p.lv === 2 ? 4.6 : 3.6; (m.cells || []).forEach((v, i) => { if (v > .02) { const d = Math.abs(carC(i >> 2) - ((i & 3) - 1.5) * 2.5 - p.x); if (d < bd) { bd = d; b = i; } } }); if (p.sno > 0 && b >= 0) return { k: 'douse', i: b };
-    const g = p.lv === 2 && nearGap(p.x, n)[1] < .55; if (!(p.sno > 0) && bd > 1.35 && (p.lv === 2 && !g || w.cars[carAt(p.x, n)] === 'tree' && hyp(p.x - carC(1) + 2.1, p.z + 1.6) < 1.7)) return { k: 'scoop' };
+  if (m && m.k === 'fin' && p.lv === 1 && hyp(p.x - FURN.x, p.z - FURN.z) < 1.8) return { k: 'vent9' };
+  if (m && m.k === 'fire' && m.st && p.lv) { if (m.st === 2 && p.lv === 2 && Math.abs(p.x - m.x) < 2.5) return { k: 'shove' };
+    let b = -1, bd = p.lv === 2 ? 4.6 : 3.6; (m.cells || []).forEach((v, i) => { if (v > .02) { const d = Math.abs(carC(i >> 2) - ((i & 3) - 1.5) * 2.5 - p.x); if (d < bd) { bd = d; b = i; } } }); if (p.sno > 0 && p.lv === 2 && m.st === 1 && Math.abs(p.x - m.x) < 4.2 && b < 0) return { k: 'douse', i: Math.round((carC(carAt(m.x, n)) - m.x) / 2.5 + 1.5) + carAt(m.x, n) * 4 }; if (p.sno > 0 && b >= 0) return { k: 'douse', i: b };
+    if (!(p.sno > 2)) { let j = -1, jd = 1.75; (m.nests || []).forEach((q, i) => { const d = hyp(q.x - p.x, q.z - p.z), l = w.cars[carAt(q.x, n)] === 'tree' ? 1 : 2; if (q.hp * (q.max || 1) > .1 && l === p.lv && d < jd) { jd = d; j = i; } }); if (j >= 0) return { k: 'scoop', i: j }; }
   }
   if (tl && p.lv === 1 && !closed(w.cars[TL.i - 1]) && Math.abs(p.x - gapX(TL.i - 1)) < 1.1) return { k: 'leap', d: -1 };
   if (tl && p.lv === 2) { const a = carX(TL.i - 1).x0, t = tailX(); if (p.x > a - .5 && p.x < a + 1.7) return { k: 'leap', d: -1 }; if (p.x > t - 1.6 && p.x < t + .5) return { k: 'leap', d: 1 }; if (m && m.k === 'tail' && m.st === 2 && Math.abs(p.x - t + 2.7) < 1.15) return { k: 'winch' }; }
