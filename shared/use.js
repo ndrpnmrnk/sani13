@@ -4,7 +4,7 @@ import { W, FURN, COALBOX, DEP, nearGap, panelsOf, carC, carX, carAt, closed, ga
 export const piles = o => !o || o.k === 'clean' ? [] : o.k === 'coal' ? (o.nests || []).map((q, i) => [q.x, q.z, q.hp, i]).filter(q => q[2] > .001) : [o.k === 'belt' || o.k === 'tir' ? [-13.4, 6.6, 1, -1] : [-9.2, -7.9, 1, -1]];
 export const pileAt = (o, p) => piles(o).sort((a, b) => hyp(a[0] - p.x, a[1] - p.z) - hyp(b[0] - p.x, b[1] - p.z))[0] || null;
 export const CARRY = 4, hyp = Math.hypot, carryOf = p => CARRY + 2 * lv(p, 'back');
-export const SIG = [[14.5, -5.6], [14.5, 5.6]];   // семафоры развилки: верхний и нижний путь
+export const SIG = [[11.9, -5.7], [19.9, -5.7]];   // вывески развилки: верхний и нижний путь
 export const maxPan = mods => 3 + (mods.armor || 0);
 function fixAt(w, p, P) { let b = -1, bd = 9; const mx = maxPan(w.mods); P.forEach((q, i) => { if (w.pan[i] === undefined || w.pan[i] > mx - .5) return; const dx = Math.abs(q.x - p.x); let ok = false; if (q.s === 0) ok = p.lv > 0 && dx < 1.5 && Math.abs(p.z) < 1.3; else if (dx < q.w + .15) ok = p.lv === 1 ? Math.sign(p.z) === q.s && Math.abs(p.z) > (q.c ? .9 : .25) : p.lv === 0 && Math.sign(p.z) === q.s && Math.abs(p.z) < W + 1.7; if (ok && dx < bd) { bd = dx; b = i; } }); if (b >= 0) return { k: 'fix', i: b }; return null; }
 // пулемёт — своя клавиша F, чтобы не спорил с починкой стены

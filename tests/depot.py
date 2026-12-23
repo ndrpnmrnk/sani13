@@ -13,7 +13,7 @@ try:
         def say(n):
             global bad; u = list(dict.fromkeys(errs)); bad += len(u); f = pg.evaluate('(async()=>{let n=0;const u=app.ui.frame.bind(app.ui);app.ui.frame=()=>{n++;u()};await new Promise(r=>setTimeout(r,1500));app.ui.frame=u;return [n,app.ui.view,app.game.mode]})()'); print(n, 'кадры', f, 'ОШИБКИ ' + '\n   '.join(u) if u else 'чисто'); errs.clear()
         say('депо')
-        for h in ['samo', 'klaus', 'sneg', 'nut', 'kramp', 'matr', 'sharm', 'piro', 'murka', 'mihal']:
+        for h in ['samo', 'klaus', 'sneg', 'nut', 'kramp', 'matr', 'sharm', 'piro', 'murka', 'mihal', 'princ']:
             pg.evaluate("app.ui.stand('hero')"); time.sleep(1.5); pg.eval_on_selector(f'.car button[data-h={h}]', 'e=>e.click()'); time.sleep(1)
             for d in ('kasu' if h in ('murka','mihal') else 'kau'): pg.eval_on_selector(f'.kit button[data-d={d}]', 'e=>e.click()'); time.sleep(1.4)
             say('выбор ' + h); pg.eval_on_selector('#ok', 'e=>e.click()'); time.sleep(2.2); say('вернулись ' + h)

@@ -33,6 +33,7 @@ export const SKILLS = {
   rkt: { n: 'Двойной заряд', d: 'Некоторые ракеты взрываются дважды', t: 'Каждая', v: ['третья'], max: 1, r: 1, h: 'piro' },
   fan2: { n: 'Второй веер', d: 'ПКМ: бросаете сразу два веера', t: 'Вееров', v: ['2'], z: '1', max: 1, r: 1, h: 'murka' },
   kol: { n: 'Длинная связка', d: 'ПКМ: бумеранг летает дольше', t: 'Секунд', v: ['11'], z: '8', max: 1, r: 1, h: 'mihal' },
+  grd: { n: 'Вторая смена', d: 'Стражи крепче и быстрее возвращаются после гибели', t: 'Возвращаются за', v: ['28 с'], z: '50 с', max: 1, r: 1, h: 'princ' },
 };
 // Сплавы: две карты a и b дают третью. Одна карта входит только в один сплав
 export const MIX = {
@@ -70,13 +71,32 @@ export const MIX = {
   x_claw: { h: 'murka', a: 'fan2', b: 'crit', n: 'Точно в цель', d: 'Брошенные веера всегда бьют двойным уроном' },
   x_hot: { h: 'mihal', a: 'kol', b: 'burn', n: 'Охотничьи колбаски', d: 'Бумеранг поджигает всех, кого задел' },
   x_feast: { h: 'mihal', a: 'kol', b: 'blast', n: 'Сытный взрыв', d: 'Каждая отпавшая сосиска взрывается' },
+  x_spear: { h: 'princ', a: 'grd', b: 'zap', n: 'Заряженная стража', d: 'Каждый четвёртый удар стражей бьёт молнией в трёх врагов' },
+  x_salute: { h: 'princ', a: 'grd', b: 'blast', n: 'Прощальный салют', d: 'Погибший страж взрывается и сносит всех рядом' },
 };
-for (const k in MIX) MIX[k].r = 3;
-export const CARD = k => SKILLS[k] || MIX[k];
+// Тройные сплавы: готовый сплав a и ещё одна карта b. Сами не собираются: золотую карту продаёт гадалка, цена cost
+export const TRI = {
+  y_blizz: { a: 'x_shard', b: 'zap', cost: 70, n: 'Снежная буря', d: 'Каждые 9 секунд вокруг вас проходит вьюга: ранит, замораживает и бьёт молнией' },
+  y_rain: { a: 'x_powder', b: 'ult', cost: 75, n: 'Огненный дождь', d: 'Каждые 14 побед на самую большую толпу падает метеор' },
+  y_steam: { a: 'x_steam', b: 'speed', cost: 65, n: 'Паровой двигатель', d: 'Бегите 2 секунды без остановки: разгонитесь и станете сносить врагов собой' },
+  y_bolt: { a: 'x_storm', b: 'dash', cost: 70, n: 'Живая молния', d: 'Рывок превращает вас в молнию: ранит и оглушает всех на пути' },
+  y_time: { a: 'x_luck', b: 'ult', cost: 75, n: 'Остановка времени', d: 'Каждое второе умение останавливает всех врагов вокруг почти на 2 секунды' },
+  y_souls: { a: 'x_reaper', b: 'dmg', cost: 70, n: 'Призрачная свита', d: 'Добитые враги встают призраками и 9 секунд дерутся за вас. До четырёх сразу' },
+  y_titan: { a: 'x_shell', b: 'hp', cost: 65, n: 'Ледяной титан', d: 'Когда трескается корка, вы 3 секунды неуязвимы и бьёте вдвое сильнее' },
+  y_coin: { a: 'x_hunt', b: 'crit', cost: 60, n: 'Золотая лихорадка', d: 'Из добитого врага вылетает монета и бьёт следующего. И так по цепочке' },
+  y_fix: { a: 'x_wall', b: 'back', cost: 55, n: 'Живой поезд', d: 'Пока вы на поезде, ближние стены чинятся сами: удар раз в 3 секунды' },
+  y_phoenix: { a: 'x_phoenix', b: 'burn', cost: 80, n: 'Крылья феникса', d: 'Ульта выпускает волну огня, лечит друзей рядом и поднимает упавших' },
+  y_frenzy: { a: 'x_run', b: 'crit', cost: 70, n: 'Неистовство', d: 'После рывка почти 2 секунды атакуете намного быстрее, и все удары двойные' },
+  y_court: { h: 'princ', a: 'x_spear', b: 'exec', cost: 80, n: 'Королевский двор', d: 'К вам приходит третий страж' },
+};
+for (const k in MIX) MIX[k].r = 3; for (const k in TRI) TRI[k].r = 4;
+export const CARD = k => SKILLS[k] || MIX[k] || TRI[k];
 const has = (u, k) => u && u[k] > 0;
-export const usedBy = (u, k) => Object.keys(MIX).find(x => has(u, x) && (MIX[x].a === k || MIX[x].b === k)) || null;   // в каком сплаве уже занята карта
+export const usedBy = (u, k) => Object.keys(MIX).find(x => has(u, x) && (MIX[x].a === k || MIX[x].b === k)) || Object.keys(TRI).find(x => has(u, x) && (TRI[x].a === k || TRI[x].b === k)) || null;   // в каком сплаве уже занята карта
 export const mixesOf = (k, hero) => Object.keys(MIX).filter(x => (MIX[x].a === k || MIX[x].b === k) && (!MIX[x].h || MIX[x].h === hero));
 export const ready = (u, hero) => Object.keys(MIX).filter(x => { const m = MIX[x]; return (!m.h || m.h === hero) && !has(u, x) && has(u, m.a) && has(u, m.b) && !usedBy(u, m.a) && !usedBy(u, m.b); });
+// какие тройные сплавы герой может купить прямо сейчас
+export const ready3 = (u, hero) => Object.keys(TRI).filter(x => { const m = TRI[x]; return (!m.h || m.h === hero) && !has(u, x) && has(u, m.a) && has(u, m.b) && !usedBy(u, m.a) && !usedBy(u, m.b); });
 // сила случайных эффектов на один удар: скорострельное оружие срабатывает реже за выстрел, но так же часто за секунду
 export const procK = cd => Math.min(1, cd / .4);
 export const cardVal = (k, l, cd = .4) => { const c = SKILLS[k]; if (!c || !c.v) return ''; if (l < 0) return c.z || ''; return typeof c.v === 'function' ? c.v(l, procK(cd)) : c.v[Math.min(l, c.v.length - 1)]; };

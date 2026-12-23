@@ -45,11 +45,12 @@ export function route(seed) {
   let q = [], last = 'coal', tree = 0; const ev = (k, i, own) => { if (own && (k === 'zavod' || k === 'park')) return last = k === 'zavod' ? 'belt' : 'tir'; if (i && !tree) { tree = 1; return last = 'tree'; } if (!q.length) q = sh(['coal', 'switch', 'nest', 'barr', 'cart']); let o = q.pop(); if (o === last) { q.unshift(o); o = q.pop(); } return last = o; };
   // чем дальше, тем длиннее перегон: от 340 до 510 метров
   let m = 0; const go = (k = 1) => { s += Math.round(RIDE * k * (1 + Math.min(.5, .026 * m++))); }, put = (t, o = {}) => nodes.push({ t, s, sd: R() * 1e9 | 0, ...o });
-  // развилок три за забег: перед боссом во втором и пятом краю и при въезде в четвёртый
-  b.forEach((k, i) => { const s0 = s, F = i === 1 || i === 4;
-    if (i === 3) { go(.7); put('fork', { m: 1 }); } else { go(); put('stop', { o: i ? ev(k, i, 1) : 'coal', L: 1 }); }
-    go(); put('station', { L: 1 }); go(F ? .75 : 1); if (F) put('fork', { m: 0 }); else put('stop', { o: ev(k, i, i === 3) });
-    go(); put('boss', { k: bs[k], L: 1 }); s += 120; if (i < 4) put('station', { big: 1 }); else { s += 560; put('win'); } bio.push({ k, s0: i ? s0 + 30 : -400, s1: s + 30 }); });
+  // у каждого края свой сценарий: s вылазка, m маленький рынок, f развилка, b хозяин края, M большая станция. Три опасных перегона на край в любом порядке
+  const T1 = sh(['smsbM', 'ssmbM', 'smbsM']), PL = sh(['smsbM', 'ssmbM', 'smbsM', 'sbmsM']), FK = sh(['smfbM', 'sfmbM', 'smbfM', 'fsmbM']), FE = sh(['smfb', 'sfmb', 'fsmb']), hf = new Set(sh([1, 2, 3, 4]).slice(0, 3));
+  let was = ''; const take = L => L.splice(Math.max(0, L.findIndex(q => !(was.endsWith('fM') && q[0] === 'f'))), 1)[0];   // две развилки подряд не нужны
+  b.forEach((k, i) => { const s0 = s, P = !i ? T1[0] : i === 4 ? hf.has(4) ? take(FE) : PL.find(q => q.endsWith('bM')).slice(0, 4) : hf.has(i) ? take(FK) : PL.find(q => q !== T1[0]); if (!hf.has(i) && i) PL.splice(PL.indexOf(P), 1); was = P; let ls = 0, own = 0, pr = '';
+    for (const c of P) { if (pr === 'b' && 'mM'.includes(c)) s += 120; else go(c === 'f' ? .75 : pr && P.indexOf('b') < 3 && P.indexOf('b') >= 0 && P.length > 4 ? .86 : 1); if (c === 's') { put('stop', { o: !i && !own ? 'coal' : ev(k, i, !own && i), ...(ls < 2 && !(P.indexOf('m') < P.indexOf('b') && own) ? { L: 1 } : {}) }); own = 1; ls++; } if (c === 'm') { const f = P.indexOf('b') > P.indexOf('m'); put('station', f ? { L: 1 } : {}); } if (c === 'f') put('fork', { m: 0 }); if (c === 'b') put('boss', { k: bs[k], L: 1 }); if (c === 'M') put('station', { big: 1 }); pr = c; }
+    if (i === 4) { s += 120 + 560; put('win'); } bio.push({ k, s0: i ? s0 + 30 : -400, s1: s + 30 }); });
   bio.at(-1).s1 = 1e9; const arch = []; nodes.forEach((n, i) => { const a = i ? nodes[i - 1].s : 0; if (i && n.s - a > 200) { const k = 1 + (R() * 2 | 0) + (i > 5 ? 1 : 0); for (let j = 0; j < k; j++) arch.push(a + 110 + (j + .2 + R() * .5) * (n.s - a - 190) / k); } }); r = { nodes, bio, arch, len: s, ext: [], zs: [] }; cache.set(seed, r); if (cache.size > 6) cache.delete(cache.keys().next().value); return r;
 }
 export function extend(seed, ni, S, d = 60) { const r = route(seed); for (let i = ni; i < r.nodes.length; i++) r.nodes[i].s += d; for (const b of r.bio) { if (b.s0 > S + 60) b.s0 += d; if (b.s1 > S && b.s1 < 1e8) b.s1 += d; } r.arch = r.arch.map(a => a > S + 60 ? a + d : a); r.len += d; for (const q of r.zs) if (q.s > S + 60) q.s += d; bc.clear(); }

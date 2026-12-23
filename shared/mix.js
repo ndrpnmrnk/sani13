@@ -8,6 +8,7 @@ export const C9 = {
     const L = ready(p.up, p.hero); if (!L.length) { p.mixq = null; return; } if (L.length > 1 && !L.includes(pick)) { p.mixq = L; this.ev({ t: 'mixq', n: p.n, q: L }); const id = p.mixT = this.time; this.later(20, () => { if (p.mixT === id && p.mixq) this.forge(p, p.mixq[0]); }); return; }
     const x = L.includes(pick) ? pick : L[0]; p.mixq = null; p.up = { ...p.up, [x]: 1 }; this.ev({ t: 'mix', n: p.n, x }); this.forge(p);
   },
+  give3(p, o) { p.up = { ...p.up, [o]: 1 }; this.ev({ t: 'mix', n: p.n, x: o }); },
   // ---------- удар попал: шансы карт. k — доля обычного удара ----------
   proc9(p, e, dmg, a, crit) {
     const u = p.up || {}, K = this.pk ?? .3, h = p.hero; if (p.hero === 'samo' && this.pk !== undefined || h === 'piro') this.mark(e, 'fire', p);
@@ -33,6 +34,7 @@ export const C9 = {
   },
   // ---------- враг погиб ----------
   dead9(e, p) {
+    this.tdead(e, p);
     const u = p?.up || {}, x = e.x, z = e.z, l = e.lv > 2 ? 2 : e.lv; if (!p || this.nop > 1) return;
     if (e.ex9 && u.x_reaper && p.hp < p.maxhp && !p.down) { p.hp = Math.min(p.maxhp, p.hp + .25); this.ev({ t: 'heal', n: p.n, w: 1 }); }
     if (e.frz > 0 && u.x_shard) { this.ev({ t: 'shrd', x: r1(x), z: r1(z), y: l }); this.deep9(() => { this.area(x, z, 2.9, 3 * (1 + .2 * lv(p, 'dmg')), p, .6, 1, l, f => { if (f !== e && !BOSS.has(f.t) && R() < .35) f.frz = Math.max(f.frz, 1.6); }); }); }
@@ -50,8 +52,8 @@ export const C9 = {
     if (lv(p, 'x_iceshd')) { this.ev({ t: 'shrd', x: r1(p.x), z: r1(p.z), y: p.lv, b: 1 }); for (const e of this.en) if (e.lv === p.lv && e.st !== 8 && hyp(ex(e, p.x) - p.x, e.z - p.z) < 4) this.freeze(e, p, 2.4); }
     if (lv(p, 'x_hedge')) { this.ev({ t: 'hedge', n: p.n }); for (let i = 0; i < 16; i++) this.pr.push({ id: this.id(), k: 19, x: p.x, z: p.z, a: i * .3927, v: 16, T: .55, p, lv: p.lv, d: this.ST(p).dmg * 1.1 }); }
   },
-  shell9(p) { this.ev({ t: 'shrd', x: r1(p.x), z: r1(p.z), y: p.lv, b: 1 }); for (const e of this.en) if (hyp(ex(e, p.x) - p.x, e.z - p.z) < 4.5 && e.st !== 8 && (e.lv === p.lv || e.st === 7)) this.freeze(e, p, 2.4); },
-  dash9(p) { const u = p.up || {}; if (u.x_run) p.rushT = this.time + 1.6; if (u.x_trail) for (let i = 0; i < 4; i++) this.later(.02 + i * .06, () => this.fire9(p.x, p.z, p.lv, p, 1.15, 2)); },
+  shell9(p) { if (lv(p, 'y_titan')) this.titan9(p); this.ev({ t: 'shrd', x: r1(p.x), z: r1(p.z), y: p.lv, b: 1 }); for (const e of this.en) if (hyp(ex(e, p.x) - p.x, e.z - p.z) < 4.5 && e.st !== 8 && (e.lv === p.lv || e.st === 7)) this.freeze(e, p, 2.4); },
+  dash9(p, a) { const u = p.up || {}; this.tdash(p, a || 0); if (u.x_run) p.rushT = this.time + 1.6; if (u.x_trail) for (let i = 0; i < 4; i++) this.later(.02 + i * .06, () => this.fire9(p.x, p.z, p.lv, p, 1.15, 2)); },
   // полоса огня, которая жжёт врагов
   fire9(x, z, l, p, r = 1.3, T_ = 2) { x = r2(x); z = r2(z); this.ev({ t: 'fire9', x, z, y: l, r, d: T_ }); this.fx.push({ k: 'burn9', T: T_, t: 0, x, z, p, l, r }); },
   burn9(f, dt) { f.t -= dt; if (f.t > 0) return; f.t = .4; for (const e of this.en.slice()) if (e.lv === f.l && e.st !== 8 && hyp(ex(e, f.x) - f.x, e.z - f.z) < f.r + e.r) { this.quiet9(() => this.hurt(e, .7 * (1 + .2 * lv(f.p, 'dmg')), f.p, 0, 0, 4)); this.ignite(e, f.p, 1.5); } },
