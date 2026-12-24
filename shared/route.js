@@ -1,9 +1,9 @@
 import { TIER } from './boss13.js';
 // Маршрут забега и окружение: строится из seed, одинаков у всех.
 import { KIND, kindOf, GAP, PLAN, WOOD, SZ } from './dist17.js'; import { live, deck, FREE18 } from './road18.js';
-export { SZ }; import { quad23, pen23, slack23, LINE23, SKIP23 } from './foot23.js';
+export { SZ }; import { quad23, pen23, rel23, LINE23, SKIP23 } from './plant23.js';
 export function rng(s) { let a = (s >>> 0) || 1; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-export const RIDE = 340, WAVE = 240, HALF = 9.6, PLAT = -6.4;
+export const RIDE = 340, WAVE = 240, HALF = 11.4, NARR = 9.6, DEEP = 1.8, PLAT = -6.4;
 // площадка севернее путей: посёлок с ёлкой или двор мастерской. Поезд стоит, и туда можно выйти
 export const ZX0 = -30, ZX1 = 25, ZZ = -29.4, EL = [1.2, -12.8], ELKA = [-3, -17.6], RUB = [3.4, -15.2], MOUNT = [[-3.6, -3.2], [-.4, -3.2], [2.9, -3.2]];
 const zones = seed => { const r = route(seed); return r.zs.length ? r.nodes.filter(n => n.o === 'tree').map(n => ({ k: 'tree', s: n.s })).concat(r.zs) : r.nodes.filter(n => n.o === 'tree').map(n => ({ k: 'tree', s: n.s })); };
@@ -126,6 +126,8 @@ const STEP = [[0, .6], [0, -.6], [.9, 0], [-.9, 0], [0, 1.2], [0, -1.2], [1.7, 0
 function tidy(seed, s0, bk, R, out, st) {
   const q = SCN[bk], A = route(seed).arch, N = route(seed).nodes, half = p => { const h = SZ[p.k] || [(RAD[p.k] || .5) + .15, (RAD[p.k] || .5) + .15], t = Math.abs(Math.sin(p.a || 0)) > .7 && !BIGP.test(p.k); return t ? [h[1] * p.sc, h[0] * p.sc] : [h[0] * p.sc, h[1] * p.sc]; };
   if (q) { const i = Math.round(s0 / BLOCK), n = PLAN[out.kd] && out.kd !== 'chasha' ? 1 : 2 + (R() < .55 ? 1 : 0), z0 = bk === 'city' || bk === 'zavod' || bk === 'park' ? 9.5 : 10.4; for (let j = 0; j < n; j++) { const Q = deck(q, seed * 7 + 41), k = Q[((i * 2 + j) % q.length + q.length) % q.length], south = j === 1, h = SZ[k], s = s0 + 6 + (j + .2 + R() * .6) * (BLOCK - 12) / n; if (st(s)) continue; out.p.push({ k, s, z: south ? 9.3 + h[1] + R() * 1.2 : -Math.max(8.1 + h[1], z0) - (bk === 'forest' || bk === 'ice' ? R() * 2.4 : 0), a: (R() - .5) * .7, sc: 1, v: 1 }); } }
+  // всё, что у дороги, отступает вглубь: между поездом и локацией остаётся простор. Фонари ближе, они светят на снег
+  for (const p of out.p) if (p.k !== 'manhole') p.z += (Math.sign(p.z) || 1) * (/lamp|lantern|^pole$/.test(p.k) ? DEEP * .6 : DEEP); for (const h of out.b) h.z = (h.z ?? -12.8) - DEEP;
   // рынок и подъезд к нему, опоры мостов и стоянки остаются свободными
   const fk = N.filter(n => n.t === 'fork' && n.s < s0 + BLOCK && n.s + 96 > s0);   // обе ветки развилки и та, что уходит в сторону, свободны
   const mk = N.filter(n => n.t === 'station' && Math.abs(n.s - s0 - 30) < 90), stp = N.filter(n => n.t === 'stop' && Math.abs(n.s - s0 - 30) < 80), ar = A.filter(a => a > s0 - 8 && a < s0 + BLOCK + 8), keep = [], L = out.p.map((p, i) => ({ p, i, o: p.v ? 0 : BIGP.test(p.k) ? 1 : 2, e: LINE23.test(p.k) ? 1 : 0 })).sort((a, b) => a.o - b.o || b.e - a.e || a.i - b.i);
@@ -138,10 +140,10 @@ function tidy(seed, s0, bk, R, out, st) {
     if (fk.some(n => { const f0 = Math.ceil((n.s + 16) / 4) * 4, Z1 = Math.abs(p.z) - d, Z2 = Math.abs(p.z) + d; for (const s of [p.s - w, p.s, p.s + w]) { const q = s - f0; if (q < 0 || q > 76) continue; const o = off(q); if (Z1 < o + 1.7 && Z2 > o - 1.7 || Z1 < 2 * o + 1.7 && Z2 > 2 * o - 1.7) return true; } return false; })) return 2;
     if (p.v && stp.some(n => p.s + w > n.s - 38 && p.s - w < n.s + 27 && (Math.abs(p.z) - d < HALF || n.o === 'tree' || n.o === 'boil'))) return 2;
     if (Math.abs(p.z) > 4 && Math.abs(p.z) - d < 9.4 && ar.some(a => Math.abs(p.s - a) < archW(seed, a) + w + .2)) return 2;
-    if (SKIP23.test(p.k)) return 0; const T = [0, .5].map(m => quad23(p.k, p.s, p.z, p.a || 0, p.sc, m)); if (!T[0]) return 0; const ln = LINE23.test(p.k);
+    if (SKIP23.test(p.k)) return 0; const T = [quad23(p.k, p.s, p.z, p.a || 0, p.sc)]; if (!T[0]) return 0; const ln = LINE23.test(p.k);
     if (!ln && !p.v) for (const c of T[0]) if (c[0] < s0 - .1 || c[0] > s0 + BLOCK + .1) return 1;   // за край квартала не вылезаем: соседа отсюда не видно
     if (z1 < 0) for (const h of HS) if (pen23(T[0], h) > .1) return 1;
-    for (const [k, q] of Q23) { if (Math.abs(k.s - p.s) > 14 || ln && LINE23.test(k.k)) continue; const m = slack23(p.k, k.k); if (pen23(m ? quad23(p.k, p.s, p.z, p.a || 0, p.sc, m) : T[0], m ? quad23(k.k, k.s, k.z, k.a || 0, k.sc, m) : q) > .08) return 1; }
+    for (const [k, q] of Q23) { if (Math.abs(k.s - p.s) > 14 || ln && LINE23.test(k.k)) continue; const [m, o_] = p.v && k.v ? [0, 0] : rel23(p, k); if (pen23(m ? quad23(p.k, p.s, p.z, p.a || 0, p.sc, m) : T[0], o_ ? quad23(k.k, k.s, k.z, k.a || 0, k.sc, o_) : q) > .08) return 1; }
     if (!ln && keep.some(([k, a, b]) => !/^(cliff|rail|wall|p_zabor|manhole|drift|h_arkag)/.test(k.k) && Math.abs(k.s - p.s) < Math.min(a, .4) + Math.min(w, .4) - .12 && Math.abs(k.z - p.z) < Math.min(b, .4) + Math.min(d, .4) - .12)) return 1; p.T_ = T[0]; return 0;
   };
   for (const { p, o } of L) {

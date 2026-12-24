@@ -1,0 +1,51 @@
+// 9.13: Песец, лихач на сноуборде. Разгон, веер снега из-под канта, ледяной трамплин для всех, ульта-петля: что обвёл следом, то провалилось. Подмешивается в Sim.
+import { BOSS, MINI, FLY, T, lv } from './data.js'; import { W, lvR, carC, nearGap, gapX, rear } from './train.js'; import { ex } from './use.js';
+const hyp = Math.hypot, C = Math.cos, S = Math.sin, cl = (x, a, b) => Math.max(a, Math.min(b, x)), r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100, angd = (a, b) => Math.atan2(S(a - b), C(a - b)), K_ = p => 1 + .2 * lv(p, 'dmg'), big = e => BOSS.has(e.t) || MINI.has(e.t);
+// разгон: за сколько набирает и теряет, прибавка к бегу и урону; веер: дальность, половина угла; трамплин: сколько стоит, взлёт, скорость вбок; петля: секунды, шаг следа, урон
+export const PES = { up: 1.7, dn: .55, spd: .3, dmg: .5, fan: 6.2, fw: .55, ramp: 6, vy: 13.6, v: 9.4, ivy: 6.2, iv: 6.4, land: 8, r: 2.7, T: 6, step: .42, ring: 15, edge: 5, slr: 3.4, sla: .8 };
+const inside = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [d, e] = P[j]; if (b > z !== e > z && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
+const cross = (a, b, c, d) => { const s = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); return s(a, b, c) * s(a, b, d) < 0 && s(c, d, a) * s(c, d, b) < 0; };
+export const area24 = P => Math.abs(P.reduce((s, [x, z], i) => { const [a, b] = P[(i + 1) % P.length]; return s + x * b - a * z; }, 0)) / 2;
+// кольцо в следе: новый отрезок пересёк старый или подошёл к нему вплотную. Возвращает контур или null
+export function loop24(L, min = 1.6) { const n = L.length; if (n < 7) return null; const a = L[n - 2], b = L[n - 1]; for (let i = 0; i < n - 6; i++) if (cross(a, b, L[i], L[i + 1]) || hyp(L[i][0] - b[0], L[i][1] - b[1]) < .5) { const P = L.slice(i, n); if (area24(P) > min) return P; } return null; }
+// можно ли Песцу быть на снегу, пока поезд едет: не в тоннеле и не на мосту
+export const snow24 = (o, p) => p.hero === 'pes' && !p.down && !p.dead && o?.k !== 'tun' && !(o?.k === 'most' && o.x > -235) && !(o?.k === 'lav' && !o.done && p.x < o.x + 6);
+export const PS24 = {
+  ok24(p) { return this.phase !== 'lobby' && !(p.on24 > this.time) && snow24(this.obj, p); },
+  // запрыгивает обратно: упал, впереди тоннель или мост
+  up24(p) { const [g] = nearGap(p.x, this.train.cars.length), x0 = r2(p.x), z0 = r2(p.z); p.x = gapX(g); p.z = 0; p.lv = 1; p.vx = p.vz = 0; p.bkT = this.time + .35; if (!p.down) p.inv = Math.max(p.inv, .8); this.ev({ t: 'lv', n: p.n, l: 1, x: r2(p.x), z: 0, bk: 1 }); this.ev({ t: 'brd24', n: p.n, x: x0, z: z0 }); },
+  // волки у поезда бросаются на того, кто едет рядом; остальные бьют, если он подъехал вплотную
+  hunt24(e, U, D, dt) {
+    if (e.gz || e.st === 4 || e.st === 3 || e.st === 5 || e.st > 5 || e.ctl || BOSS.has(e.t) || MINI.has(e.t) || FLY.has(e.t) || e.t === T.sled || e.t === T.deer || e.dz) return false; let p = null, d = 1e9; for (const q of U) if (q.hero === 'pes' && !q.lv && !q.out && !(q.fl24 > this.time + .9)) { const w = hyp(q.x - e.x, q.z - e.z); if (w < d) { d = w; p = q; } } const wolf = e.t === T.wolf; if (!p || d > (wolf ? 9 : 1.7 + e.r)) { if (e.h24) { e.h24 = 0; e.st = 0; } return false; }
+    e.cd = Math.max(0, (e.cd || 0) - dt); const a = Math.atan2(p.z - e.z, p.x - e.x); e.h24 = 1; e.a += angd(a, e.a) * Math.min(1, dt * 9);
+    if (e.st === 1) { if ((e.tm -= dt) <= 0) { e.st = 2; e.tm = .25; if (d < 1.15 + e.r) this.hitP(p, D.dmg || .5, e.a); } return true; } if (e.st === 2) { if ((e.tm -= dt) <= 0) e.st = 0; return true; } e.st = 0;
+    if (d < .9 + e.r && e.cd <= 0) { e.st = 1; e.tm = D.wind || .5; e.cd = wolf ? 1.7 : 2.4; return true; } if (!wolf) return false; if (d > .8 + e.r) { const s = Math.min(6.4 * dt, d); e.x += C(a) * s; e.z += S(a) * s; if (Math.abs(e.z) < W + .5 && e.x < 6.5 && e.x > rear(this.train.cars.length) - .5) e.z = (Math.sign(e.z) || 1) * (W + .5); } return true;
+  },
+  pesK24: p => p.hero === 'pes' ? 1 + PES.dmg * (p.rz || 0) : 1,
+  pesT24(p, dt) {
+    if (p.hero !== 'pes') { if (p.lp > 0) p.lp = 0; return; } const v = hyp(p.vx || 0, p.vz || 0); p.rz = cl((p.rz || 0) + ((p.mv && v > 3 && (!p.lv || p.lp > 0) || !p.lv && this.moving && !p.out) && !p.mg ? dt / PES.up : -dt / PES.dn), 0, 1);
+    if (!(p.lp > 0)) return; if (p.down || p.dead) { p.lp = 0; p.tr24 = null; this.ev({ t: 'lpe24', n: p.n }); return; } p.inv = Math.max(p.inv, .2); p.mg = null; const L = p.tr24 ||= [], q = L[L.length - 1]; if (q && q[2] !== p.lv) { this.burst24(p); L.length = 0; }
+    if (!L.length || hyp(L[L.length - 1][0] - p.x, L[L.length - 1][1] - p.z) > PES.step) { if (L.length && hyp(L[L.length - 1][0] - p.x, L[L.length - 1][1] - p.z) > 4.5) L.length = 0; L.push([p.x, p.z, p.lv]); if (L.length > 90) L.shift(); const P = loop24(L); if (P) { this.ring24(p, P); L.splice(0, L.length - 1); } }
+    if ((p.leT = (p.leT || 0) - dt) <= 0) { p.leT = .4; this.pk = .3; for (const e of this.en.slice()) if (e.hp > 0 && e.st !== 8 && !e.wt && e.lv === p.lv && L.some(([x, z]) => hyp(ex(e, x) - x, e.z - z) < .35 + e.r)) { e.slT = this.time + 1; this.hurt(e, 1.4 * K_(p), p, Math.atan2(e.z - p.z, e.x - p.x), .3, 0); } this.pk = undefined; }
+    if ((p.lp -= dt) <= 0) { p.lp = 0; this.burst24(p); p.tr24 = null; this.ev({ t: 'lpe24', n: p.n }); }
+  },
+  // петля замкнулась: лёд внутри проваливается
+  ring24(p, P) {
+    const l = p.lv, R_ = P.filter((_, i) => i % 2 === 0 || i === P.length - 1); this.ev({ t: 'lop24', n: p.n, y: l, p: R_.flatMap(q => [r1(q[0]), r1(q[1])]) }); const cx = P.reduce((s, q) => s + q[0], 0) / P.length, cz = P.reduce((s, q) => s + q[1], 0) / P.length, hit = [];
+    this.pk = .5; for (const e of this.en.slice()) { if (e.hp <= 0 || e.st === 8 || e.wt || e.lv !== l && !lvR(l, e)) continue; const X = ex(e, cx); if (!inside(P, X, e.z) && !P.some(q => hyp(q[0] - X, q[1] - e.z) < e.r + .3)) continue; hit.push(e); this.hurt(e, PES.ring * K_(p) * (big(e) ? .8 : 1), p, Math.atan2(cz - e.z, cx - X), .4, 3); if (e.hp > 0 && !big(e)) { e.st = 4; e.stun = 1.6; } } this.pk = undefined;
+    if (!l) this.hitObj(cx, cz, Math.max(1.5, Math.sqrt(area24(P) / 3.14)), PES.ring); if (lv(p, 'x_lzap') && hit.length) this.arc(hit[0], p, 4, 3 * K_(p));
+  },
+  // что не замкнул, лопается вдоль следа
+  burst24(p) { const L = p.tr24; if (!L || L.length < 3) return; const l = L[0][2], M = L.filter((_, i) => i % 2 === 0); this.ev({ t: 'cra24', n: p.n, y: l, p: M.flatMap(q => [r1(q[0]), r1(q[1])]) }); this.pk = .5; for (const e of this.en.slice()) if (e.hp > 0 && e.st !== 8 && !e.wt && (e.lv === l || lvR(l, e))) { const q = M.find(q => hyp(ex(e, q[0]) - q[0], e.z - q[1]) < 1.15 + e.r); if (q) this.hurt(e, PES.edge * K_(p), p, Math.atan2(e.z - q[1], ex(e, q[0]) - q[0]), 1.6, 3); } this.pk = undefined; },
+  loopGo24(p) { p.lp = PES.T + 2 * lv(p, 'loop'); p.tr24 = []; p.leT = .4; p.rz = 1; },
+  // веер снега из-под канта: за пределами доски, слабее, зато вязнут
+  fan24(p, a, dmg) { const k = lv(p, 'kant'), r = PES.fan * (1 + .2 * k), n = p.fnC = (p.fnC || 0) + 1; this.pk = .25; for (const e of this.en.slice()) { if (e.hp <= 0 || e.st === 8 || e.wt || !(e.lv === p.lv || e.lv === 3)) continue; const X = ex(e, p.x), d = hyp(X - p.x, e.z - p.z); if (d > r + e.r || Math.abs(angd(Math.atan2(e.z - p.z, X - p.x), a)) > PES.fw || !this.see(p, e)) continue; e.slT = this.time + 1.4; if (d > 2.7 + e.r) this.hurt(e, dmg * [.4, .6, .8][k], p, a, .5, 0); if (lv(p, 'x_frost') && n % 5 === 0 && e.hp > 0 && !BOSS.has(e.t)) this.freeze(e, p, 1.5); } this.pk = undefined; },
+  // пешком: каждый третий удар подряд плашмя, волна сбивает с ног перед ним, снег с доски летит дальше
+  foot24(p, a, dmg) { p.cb24 = this.time - (p.cbT ?? -9) < 1.15 ? (p.cb24 || 0) + 1 : 1; p.cbT = this.time; if (p.cb24 < 3) return; p.cb24 = 0; const x = p.x, z = p.z, l = p.lv; this.ev({ t: 'slm24', n: p.n, x: r2(x), z: r2(z), y: l, a: r2(a) }); this.later(.2, () => { if (p.down || p.dead) return; this.pk = .4; for (const e of this.en.slice()) { if (e.hp <= 0 || e.st === 8 || e.wt || !(e.lv === l || lvR(l, e))) continue; const X = ex(e, x), d = hyp(X - x, e.z - z); if (d > PES.slr + e.r || d > .6 && Math.abs(angd(Math.atan2(e.z - z, X - x), a)) > PES.sla || !this.see(p, e)) continue; this.hurt(e, dmg * .8, p, a, 2.2, 3); if (e.hp > 0 && !big(e)) { e.st = 4; e.stun = Math.max(e.stun || 0, .9); } } this.pk = undefined; p.fnC = (p.fnC || 0) + 2; this.fan24(p, a, dmg); }); },
+  // трамплин
+  ramp24(p, a) { const d = 1.5; let x = p.x + C(a) * d, z = p.z + S(a) * d; if (p.lv) z = cl(z, -1.6, 1.6); for (const q of this.pr.slice()) if (q.k === 42 && q.p === p) this.pr.splice(this.pr.indexOf(q), 1); this.pr.push({ id: this.id(), k: 42, x, z, a, v: 0, T: PES.ramp, lv: p.lv, p, hs: new Set() }); this.fly24(p, x, z, p.lv, a); },
+  fly24(p, x, z, l, a) { p.inv = Math.max(p.inv, l === 1 ? .8 : 1.3); p.dg15 = this.time + 1.4; p.fl24 = this.time + 2.6; if (p.hold) this.dropPart(p); this.ev({ t: 'rmj24', n: p.n, x: r2(x), z: r2(z), l, a: r2(a) }); },
+  rampT24(q, dt) { if (!q.lv && this.moving) q.x -= this.train.v * dt; if ((q.T -= dt) <= 0 || q.x < rear(this.train.cars.length) - 26) { this.pr.splice(this.pr.indexOf(q), 1); this.ev({ t: 'rme24', x: r1(q.x), z: r1(q.z), y: q.lv }); return; } for (const e of this.en) if (e.lv === q.lv && e.hp > 0 && e.st !== 8 && !big(e) && !q.hs.has(e.id) && hyp(e.x - q.x, e.z - q.z) < .8 + e.r) { q.hs.add(e.id); this.hurt(e, 2, q.p, q.a, 5, 3); if (e.hp > 0) { e.st = 4; e.stun = .9; } } },
+  use24r(p, i) { const q = this.pr.find(q => q.id === i && q.k === 42); if (!q || p.fl24 > this.time + 1.6 || p.mg || p.grb || p.jk || hyp(q.x - p.x, q.z - p.z) > 3.5) return; this.fly24(p, q.x, q.z, q.lv, q.a); },
+  land24(p) { if (!(p.fl24 > this.time)) return; p.fl24 = 0; const own = p.hero === 'pes', k = lv(p, 'ramp'), r = own ? PES.r + .4 * k : 1.9, d = own ? [PES.land, 11, 14][k] * K_(p) * this.pesK24(p) : 3 * K_(p); this.ev({ t: 'lnd24', n: p.n, x: r1(p.x), z: r1(p.z), y: p.lv, r: r1(r), k: own ? 1 : 0 }); this.pn = null; this.pk = .5; this.area(p.x, p.z, r, d, p, 2.4, 3, p.lv); this.pk = undefined; if (own && lv(p, 'x_rburn')) this.fire9(p.x, p.z, p.lv, p, 2, 3); },
+};

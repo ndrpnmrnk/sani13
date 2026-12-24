@@ -1,0 +1,11 @@
+// Расстановка по габаритам: пятна вещей на земле и то, как близко им можно стоять
+import { FOOT } from './foot23.js';
+// углы пятна на карте; ry — поворот, с которым вещь рисуется, m — на сколько метров ужать
+export const quad23 = (k, s, z, a, sc, m = 0) => { const b = FOOT[k]; if (!b) return null; const r = k === 'lamp' || /^fir[123]$/.test(k) ? a : -a, c = Math.cos(r), S = Math.sin(r), u = m / sc, t = (x, y) => [s + (x * c + y * S) * sc, z + (y * c - x * S) * sc]; return [t(b[0] + u, b[2] + u), t(b[1] - u, b[2] + u), t(b[1] - u, b[3] - u), t(b[0] + u, b[3] - u)]; };
+// насколько одно пятно вошло в другое, 0 — не касаются
+export const pen23 = (A, B) => { let m = 1e9; for (const Q of [A, B]) for (let i = 0; i < 2; i++) { const dx = Q[i + 1][0] - Q[i][0], dz = Q[i + 1][1] - Q[i][1], l = Math.hypot(dx, dz) || 1, X = -dz / l, Z = dx / l; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const p of A) { const v = p[0] * X + p[1] * Z; if (v < a0) a0 = v; if (v > a1) a1 = v; } for (const p of B) { const v = p[0] * X + p[1] * Z; if (v < b0) b0 = v; if (v > b1) b1 = v; } m = Math.min(m, Math.min(a1, b1) - Math.max(a0, b0)); if (m <= 0) return 0; } return m; };
+export const TREE23 = /^(fir[123]?|dead|h_kust|l_kust)$/, LINE23 = /^(rail|wall|p_zabor|z_truby|h_arkag|h_ograda|l_plet)$/, SKIP23 = /^(cliff\d|manhole|drift)$/;
+const HIGH = /^(fir[123]?|dead)$/, area = p => { const b = FOOT[p.k]; return b ? (b[1] - b[0]) * (b[3] - b[2]) * p.sc * p.sc : 1; }, half = p => { const b = FOOT[p.k]; return b ? Math.min(b[1] - b[0], b[3] - b[2]) / 2 * p.sc : .5; };
+// Насколько ужать пятно каждой из двух вещей, в метрах; минус — раздвинуть. Расстояние зависит от габаритов:
+// под высоким деревом спокойно стоит лавка, могила или ящик, мелочь жмётся к крупному, а одинаковое по размеру держится врозь
+export const rel23 = (p, q) => { const a = area(p), b = area(q), k = Math.max(a, b) / Math.min(a, b), tp = HIGH.test(p.k), tq = HIGH.test(q.k); if (tp && tq) return k > 1.7 ? [half(p) * .34, half(q) * .34] : [-.18, -.18]; if (tp || tq) return tp ? [half(p) * .52, 0] : [0, half(q) * .52]; if (p.k === q.k && k < 1.6 && !LINE23.test(p.k) && a > 2.4) return [-.55, -.55]; return k > 3 ? [0, 0] : k > 1.6 ? [-.06, -.06] : [-.22, -.22]; };
