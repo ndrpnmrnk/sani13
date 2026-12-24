@@ -39,9 +39,7 @@ export const B12 = {
   },
   // препятствие над поездом: вдалеке плотное, вблизи чуть просвечивает, но видно всегда. Под каждым висит одинаковая полосатая балка с красными фонарями: увидел её — слезай с крыши
   over12(x, b, L) {
-    const dx = x - this.L.x, up = this.L.lv === 2, P = this.g.parts, t = U.uTime.value, [y, w] = { forest: [4.95, .8], ice: [5.35, 3.35], zavod: [5.1, 1.35], park: [5.6, .75] }[b] || [5.35, 1.6], X = x - w, near = cl((30 - dx) / 20, 0, 1), on = .4 + .6 * (Math.sin(t * (6 + near * 7)) > 0 ? 1 : 0);
-    this.g.B.gab12?.add('gabar', mk(M12, X, y, 0, Math.sin(t * 1.7 + x * .01) * .02, 0, this.tv > 1 ? .05 + Math.sin(t * 5) * .015 : 0), -(.3 * cl((3 - Math.abs(X - this.L.x)) / 2, 0, 1)));
-    if (dx > -2 && dx < 44) { for (const z of [-1.95, 0, 1.95]) P.now({ x: X, y: y - .42, z, s: .5, cell: 10, col: [3 * on, .3 * on, .16 * on], a: .8, add: 1, tr: 1 }); L.push([X - .5, y - .5, .6, 6, [2.6 * on, .35 * on, .2 * on]]); }
+    const dx = x - this.L.x, up = this.L.lv === 2;
     return -(up ? .3 : .45) * cl((6.5 - Math.abs(dx)) / 3, 0, 1);
   },
   // препятствие ещё за краем экрана: значок у правой рамки и сколько до него метров

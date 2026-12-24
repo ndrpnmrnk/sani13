@@ -33,16 +33,18 @@ export const X14C = {
       case 'blow14': if (sp) { this.puff(sp.x, sp.z, 14, [.85, .92, 1], 2); if (mine) { this.shake(.6); A9.play('thud', .8); } } return true;
       case 'cold14': if (sp) { this.ice(sp.x, sp.z, 6, sp.lv); if (mine) { ui.toast('snow', 'Мёрзнете! Погрейтесь внутри'); A9.play('snow8', .7); } } return true;
       case 'surge14': this.sg14 = { t: 0, w: m.w }; A9.play('growl', .9); this.shake(.35); ui.banner('Лавина прыгает!', 'snow'); return true;
-      case 'whis14': if (sp) { A9.play('whistle', mine ? .7 : .35); const y = this.Y(sp.lv); for (let i = 0; i < 3; i++) this.soon(i * .13, () => g.slash(sp.x, sp.z, 0, 3 + i * 2.4, 3.14, [2.8, 2.1, .6], 1, .5, 1, y + 1)); } return true;
+      case 'whis14': if (sp) { A9.play('whistle', mine ? .7 : .35); const y = this.Y(sp.lv); g.light(sp.x, y + 1.6, sp.z, 6, [2.2, 1.5, .5], .45); for (let i = 0; i < 16; i++) { const a = i * .3927; g.parts.add({ x: sp.x + C(a) * .5, y: y + 1.7, z: sp.z + S(a) * .5, vx: C(a) * 5, vy: rr(.2, .9), vz: S(a) * 5, s: .08, life: .7, cell: 10, col: [2.2, 1.7, .6], a: .9, add: 1, drag: 2.4, tr: 1 }); } } return true;
       case 'snb14': if (sp) (this.pie13 ||= []).push({ k: 'snow', x0: sp.x, z0: sp.z, y0: this.Y(sp.lv) + 1, x1: m.x, z1: m.z, y1: this.Y(m.l) + .8, h: .8, t: 0, d: .24 }); return true;
-      case 'tick14': if (sp) { g.slash(sp.x, sp.z, 0, 1.7, 3.14, [2.6, 2, .7], -1, .4, 1, this.Y(sp.lv) + 1.1); if (mine) { this.L.dcd = 0; A9.play('tick', 1); } } return true;
+      case 'tick14': if (sp) { g.slash(sp.x, sp.z, 0, 1.3, 3.14, [1.1, .85, .35], -1, .35, 1, this.Y(sp.lv) + 1.1); if (mine) { this.L.dcd = 0; A9.play('tick', 1); } } return true;
       case 'gear14': if (mine) { A9.play(m.o === 'del' ? 'drop8' : 'pick', .6); if (sp) this.spark(sp.x, this.Y(sp.lv) + 1.1, sp.z, 8, [2.4, 2, 1], sp.lv); } return true;
       case 'crs14': if (m.on) { ui.jinx14(m); A9.play('lose', .5); this.shake(.2); } else { ui.toast('check', `${COND[m.k].n}: отпустило`); A9.play('rise', .6); } return true;
     } return false;
   },
   // вещь на поясе
   belt14(p, v, q, dt, h) {
-    const B = this.g.B.belt13, e = p.eq?.[2]; if (!e || !B?.p || !v.tm9) return; const [x, y, z, k] = BT[h] || BT.klaus, w = S((v.ph || 0) * 2) * .16 * Math.min(1, (v.sp || 0) / 3); M.multiplyMatrices(v.tm9, mk(A, x, y, -z, w * .4, 0, w, k)); B.add(e.k, M, v.fl * .7, 0, p.lv || 0); if (e.k !== 'lantb') return; const m = M.elements, X = m[12] - m[4] * .26, Y = m[13] - m[5] * .26, Z = m[14] - m[6] * .26, f = .9 + .1 * S(U.uTime.value * 11 + p.n); this.g.light(X, Y + .6, Z, 5.2, [2.1 * f, 1.4 * f, .6 * f]); this.g.parts.now({ x: X, y: Y, z: Z, s: .3 * f, cell: 10, col: [2.6, 1.7, .6], a: .55, add: 1, tr: 1 }); this.g.parts.now({ x: q.x, y: (q.y || 0) + .07, z: q.z, s: 5 / 1.02, cell: 11, col: [1.5, 1, .4], a: .16, add: 1, flat: 1, tr: 1 });
+    const B = this.g.B.belt13, e = p.eq?.[2]; if (!e || !B?.p || !v.tm9) return; const [x, y, z, k] = BT[h] || BT.klaus, w = S((v.ph || 0) * 2) * .16 * Math.min(1, (v.sp || 0) / 3); M.multiplyMatrices(v.tm9, mk(A, x, y, -z, w * .4, 0, w, k)); B.add(e.k, M, v.fl * .7, 0, p.lv || 0); if (e.k !== 'lantb') return; const m = M.elements, X = m[12] - m[4] * .26, Y = m[13] - m[5] * .26, Z = m[14] - m[6] * .26, T = U.uTime.value, f = .88 + .07 * S(T * 9 + p.n) + .05 * S(T * 23.7 + p.n * 3), W_ = v.ln16 ||= { x: X, z: Z, vx: 0, vz: 0 }, dt_ = Math.min(.05, dt || .016);   // огонёк качается на ходу: свет отстаёт от героя и догоняет
+    W_.vx += ((X - W_.x) * 90 - W_.vx * 9) * dt_; W_.vz += ((Z - W_.z) * 90 - W_.vz * 9) * dt_; W_.x += W_.vx * dt_; W_.z += W_.vz * dt_; if (Math.hypot(W_.x - X, W_.z - Z) > 2) { W_.x = X; W_.z = Z; W_.vx = W_.vz = 0; }
+    this.g.light(W_.x, Y + 1.25, W_.z, 8.5, [2 * f, .98 * f, .26 * f]); this.g.light(W_.x, Y + .5, W_.z, 3.4, [1.7 * f, .85 * f, .24 * f]); this.g.parts.now({ x: X, y: Y, z: Z, s: .2 * f, cell: 10, col: [2.6, 1.7, .6], a: .6, add: 1, tr: 1 }); if (Math.random() < dt_ * 2.2) this.g.parts.add({ x: X + rr(-.8, .8), y: Y + rr(-.3, .9), z: Z + rr(-.8, .8), vx: rr(-.2, .2), vy: rr(.1, .4), vz: rr(-.2, .2), s: .03, life: rr(.8, 1.5), cell: 10, col: [2.4, 1.5, .5], a: .7, add: 1, tr: 1, fin: .3 });
   },
   // ---------- метель и рывок лавины ----------
   frame14(dt) {

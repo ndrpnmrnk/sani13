@@ -88,10 +88,10 @@ export const W10C = {
   // ---------- то, что стоит у дороги заранее ----------
   objs10(k, X, P, past, L) {
     const g = this.g, T_ = g.B.station, t = U.uTime.value;
-    if (k === 'coal') P.forEach((q, i) => { const f = q[2] ?? 1; if (f <= 0) return; T_.add('coalpile', mk(M, X + q[0], 0, q[1], 0, q[0] * 1.7, 0, .6 + .7 * f)); L.push([X + q[0], 1.8, q[1] - Math.sign(q[1]) * .8, 5.5, [1.6, .75, .25]]); if (R() < this.dt * 5) g.parts.add({ x: X + q[0] + rr(-.9, .9), y: rr(.4, 1.1), z: q[1] + rr(-.6, .6), vx: 0, vy: rr(.4, 1), vz: 0, s: .05, life: 1.1, cell: 10, col: [3, 1.3, .3], a: 1, add: 1 }); });
-    if (k === 'nest') P.forEach((q, i) => { if ((q[2] ?? 1) <= 0) return; T_.add('nest', mk(M, X + q[0], 0, q[1], 0, q[1] > 0 ? Math.PI : 0, 0, 1.15 + S(t * 5 + i) * .03)); L.push([X + q[0], 1.6, q[1], 6, [.5, 1.8, .5]]); });
-    if (k === 'switch') { const q = P[0]; T_.add('switch', mk(M, X + q[0], 0, q[1], 0, 0, 0, 1.25)); L.push([X + q[0], 2.4, q[1] + .8, 6, past ? [.4, 1.8, .5] : [2, .5, .3]]); }
-    if (k === 'barr' && !past) { mk(M, X + 11.5, 0, 0, 0, 0, 0, 1.35); g.B.props.add('barric', M); L.push([X + 11.5, 3, 2, 6, [1.6, .8, .4]]); }
+    if (k === 'coal') P.forEach((q, i) => { const f = q[2] ?? 1; if (f <= 0) return; (g.B.ev16.p.coalpile ? g.B.ev16 : T_).add('coalpile', mk(M, X + q[0], 0, q[1], 0, q[0] * 1.7, 0, .6 + .7 * f)); L.push([X + q[0], 1.8, q[1] - Math.sign(q[1]) * .8, 5.5, [1.6, .75, .25]]); if (R() < this.dt * 5) g.parts.add({ x: X + q[0] + rr(-.9, .9), y: rr(.4, 1.1), z: q[1] + rr(-.6, .6), vx: 0, vy: rr(.4, 1), vz: 0, s: .05, life: 1.1, cell: 10, col: [3, 1.3, .3], a: 1, add: 1 }); });
+    if (k === 'nest') P.forEach((q, i) => { if ((q[2] ?? 1) <= 0) return; (g.B.ev16.p.nest ? g.B.ev16 : T_).add('nest', mk(M, X + q[0], 0, q[1], 0, q[1] > 0 ? Math.PI : 0, 0, 1.15 + S(t * 5 + i) * .03)); L.push([X + q[0], 1.6, q[1], 6, [.5, 1.8, .5]]); });
+    if (k === 'switch') { const q = P[0]; (g.B.ev16.p.switch ? g.B.ev16 : T_).add('switch', mk(M, X + q[0], 0, q[1], 0, 0, 0, 1.25)); L.push([X + q[0], 2.4, q[1] + .8, 6, past ? [.4, 1.8, .5] : [2, .5, .3]]); }
+    if (k === 'barr' && !past) { mk(M, X + 11.5, 0, 0, 0, 0, 0, 1.35); (g.B.ev16.p.barric ? g.B.ev16 : g.B.props).add('barric', M); L.push([X + 11.5, 3, 2, 6, [1.6, .8, .4]]); }
   },
   // горная дорога: рельсы по изгибам, насыпь под горками, вагонетка с наклоном, искры и снег из-под колёс на спуске
   cart14(X, n, u, w, hot, L) {

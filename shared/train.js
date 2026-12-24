@@ -65,6 +65,8 @@ export function wall(ax, az, al, bx, bz, bl, cars, pan) {
 }
 // видна ли цель хотя бы краем: проверяем середину и оба бока
 export function sees(ax, az, al, e, r, cars, pan) { const l = e.st === 7 || e.st === 9 ? 0 : e.lv, a = Math.atan2(e.z - az, e.x - ax), sx = -Math.sin(a) * r * .75, sz = Math.cos(a) * r * .75; return !wall(ax, az, al, e.x, e.z, l, cars, pan) || !wall(ax, az, al, e.x + sx, e.z + sz, l, cars, pan) || !wall(ax, az, al, e.x - sx, e.z - sz, l, cars, pan); }
+// достаёт ли удар по соседству: из вагона до снега у борта и обратно
+export const lvR = (l, e) => e.lv === l || l === 1 && e.lv === 0 || l === 0 && e.lv === 1;
 export function canHit(pl, el, ranged) { if (el === 3) return pl === 2 || pl === 3 || !!ranged; return pl === el || pl === 1 && el === 0 || pl === 0 && el === 1 || pl === 2 && el === 0 || pl === 0 && el === 2 && !!ranged || pl === 1 && el === 2 || pl === 2 && el === 1; }
 // ---------- выставочный вагон в депо станции ----------
 export const DEP = { x: -5, z: 7.15, till: [5.4, 5.2] };   // центр вагона; трап у восточного торца, касса внизу у трапа

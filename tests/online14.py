@@ -32,7 +32,7 @@ src = open('tests/online11.py').read(); head = src[:src.index("        a = open_
         [q.evaluate("(()=>{const s=app.game.last,n=app.route(app.game.seed).nodes.find((n,i)=>i>=s.ni&&n.t==='stop');n.o='cart';n.sp=null})()") for q in (a, d)]; DEV({'k': 'to', 'o': 'stop', 'w': 'cart', 'L': 70}); DEV({'k': 'god'}); a.wait_for_function("app.game.last.obj?.k==='cart'&&app.game.phase==='stop'", timeout=90000); time.sleep(2); shot(a, 'cart0')
         a.evaluate("(async()=>{const g=app.game;for(let i=0;i<260;i++){const L=g.L,q=g.last.obj?.nests?.[0];if(!q)break;const T=L.lv||L.z<4?[-7.4,6.5]:[q.x-1.1,q.z],dx=T[0]-L.x,dz=T[1]-L.z,k=Math.min(1,.55/(Math.hypot(dx,dz)||1));L.x+=dx*k;L.z+=dz*k;if(Math.abs(L.z)>2.2)L.lv=0;L.vx=L.vz=0;await new Promise(r=>setTimeout(r,60))}})()")
         shot(a, 'cart1'); print('вагонетка', [q.evaluate("JSON.stringify([app.game.last.obj?.nests,app.game.last.obj?.v])") for q in (a, d)])
-        DEV({'k': 'lose'}); time.sleep(3); shot(a, 'end'); ok('надетое пропало, склад цел', a.evaluate("app.meta.d.wd.w.filter(Boolean).length") == 0 and a.evaluate("app.meta.d.wd.c.filter(Boolean).length") >= 3, a.evaluate("JSON.stringify(app.meta.d.wd)"))
+        DEV({'k': 'lose'}); time.sleep(3); shot(a, 'end'); ok('надетое минус один заезд, износилось только последнее, склад цел', a.evaluate("app.meta.d.wd.w.filter(Boolean).every(w=>w.l>0&&w.l<w.m)") and a.evaluate("app.meta.d.wd.c.filter(Boolean).length") >= 3, a.evaluate("JSON.stringify(app.meta.d.wd)"))
         E_ = [e for q in (a, d) for e in q.errs if 'net::' not in e and 'Failed to load' not in e]; ok('ошибок на страницах нет', not E_, E_[:4]); b.close()
 '''
 import json, subprocess as sp

@@ -1,28 +1,28 @@
-// Вещи героя: спина, обувь, пояс. Их находят в забегах, хранят на складе в гримёрке и надевают перед дорогой. Каждая держится случайное число перегонов
+// Вещи героя: спина, обувь, пояс. Их находят в забегах, хранят на складе в гримёрке и надевают перед дорогой. Каждой хватает на случайное число заездов: доехали или проиграли, у надетой минус один
 import { BOSS, MINI, SKILLS, ITEMS, GB, T, lv, price } from './data.js'; import { usedBy } from './cards.js'; import { W, closed, carAt, carC, rear } from './train.js'; import { ex, pileAt, carryOf } from './use.js'; import { fitZ, HALF } from './route.js';
 const R = Math.random, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100, angd = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)), mix = a => a.sort(() => R() - .5);
-// s: 0 спина, 1 обувь, 2 пояс; r: 0 обычная, 1 редкая, 2 легендарная; l: от скольких до скольких перегонов держится. Прибавка к силе — GB в data.js
+// s: 0 спина, 1 обувь, 2 пояс; r: 0 обычная, 1 редкая, 2 легендарная; l: на сколько заездов хватает, от и до. Прибавка к силе — GB в data.js
 export const EQ = {
-  smoke: { s: 0, r: 1, l: [2, 3], n: 'Печная труба', d: 'Каждый пятый удар выпускает облако горячего дыма' },
-  bag: { s: 0, r: 0, l: [2, 4], n: 'Почтовая сумка', d: 'Второй карман для предмета' },
-  winch: { s: 0, r: 0, l: [2, 4], n: 'Лебёдка', d: 'E у вагона: со снега сразу на крышу' },
-  doll: { s: 0, r: 2, l: [1, 2], n: 'Кукла-двойник', d: 'Повторяет каждый третий ваш удар' },
-  coalb: { s: 1, r: 0, l: [2, 4], n: 'Сапоги угольщика', d: 'Уголь из куч сам прыгает в мешок на бегу' },
-  fastb: { s: 1, r: 1, l: [2, 3], n: 'Сапоги-скороходы', d: 'Два рывка подряд' },
-  furb: { s: 1, r: 0, l: [2, 4], n: 'Унты с шипами', d: 'Препятствия не сбивают с крыши, враги не могут схватить' },
+  smoke: { s: 0, r: 1, l: [1, 2], n: 'Печная труба', d: 'Каждый пятый удар выпускает облако горячего дыма' },
+  bag: { s: 0, r: 0, l: [2, 3], n: 'Почтовая сумка', d: 'Вторая ячейка для предмета. Клавиша V' },
+  winch: { s: 0, r: 0, l: [2, 3], n: 'Лебёдка', d: 'E у вагона: со снега сразу на крышу' },
+  doll: { s: 0, r: 2, l: [1, 1], n: 'Кукла-двойник', d: 'Повторяет каждый третий ваш удар по толпе рядом' },
+  coalb: { s: 1, r: 0, l: [2, 3], n: 'Сапоги угольщика', d: 'Уголь из куч сам прыгает в мешок на бегу' },
+  fastb: { s: 1, r: 1, l: [1, 2], n: 'Сапоги-скороходы', d: 'Два рывка подряд' },
+  furb: { s: 1, r: 0, l: [2, 3], n: 'Унты с шипами', d: 'Препятствия не сбивают с крыши, враги не могут схватить' },
   clownb: { s: 1, r: 2, l: [1, 1], n: 'Клоунские башмаки', d: 'Рывок топчет всех на пути' },
-  lantb: { s: 2, r: 0, l: [2, 4], n: 'Фонарь на пояс', d: 'Враги в круге света ходят на треть медленнее. В темноте вам виднее' },
-  whis: { s: 2, r: 1, l: [2, 3], n: 'Свисток кондуктора', d: 'Раз в 15 секунд сам свистит: враги бросают ёлку и бегут к вам, а бьют вдвое слабее' },
-  snowp: { s: 2, r: 1, l: [2, 3], n: 'Подсумок снежков', d: 'Раз в 2 секунды сам кидает снежок: ранит и приморозит на миг' },
-  watch: { s: 2, r: 2, l: [1, 2], n: 'Карманные часы', d: 'Каждый восьмой убитый враг приближает умения на 2,5 секунды и сразу готовит рывок' },
+  lantb: { s: 2, r: 0, l: [2, 3], n: 'Фонарь на пояс', d: 'Живой тёплый свет: рядом с вами враги ходят на треть медленнее, а в темноте виднее' },
+  whis: { s: 2, r: 1, l: [1, 2], n: 'Свисток кондуктора', d: 'Раз в 15 секунд сам свистит: враги бросают ёлку и бегут к вам, а бьют вдвое слабее' },
+  snowp: { s: 2, r: 1, l: [1, 2], n: 'Подсумок снежков', d: 'Раз в 2 секунды сам кидает снежок: ранит и приморозит на миг' },
+  watch: { s: 2, r: 2, l: [1, 1], n: 'Карманные часы', d: 'Каждый восьмой убитый враг приближает умения на 2,5 секунды и сразу готовит рывок' },
 }, EK = Object.keys(EQ), CELLS = 15, BAG = 4;
 export const has13 = (p, k) => !!p.eq && (p.eq[0]?.k === k || p.eq[1]?.k === k || p.eq[2]?.k === k);
-// вещь — это { k, l, m }: какая, сколько перегонов осталось, сколько было
+// вещь — это { k, l, m }: какая, сколько заездов осталось, сколько было
 export const roll13 = k => { const [a, b] = EQ[k].l, l = a + Math.floor(R() * (b - a + 1)); return { k, l, m: l }; };
 export const good13 = w => { if (!w || typeof w !== 'object' || !EQ[w.k]) return null; const m = cl(w.m | 0, 1, EQ[w.k].l[1]); return { k: w.k, l: cl(w.l | 0, 1, m), m }; };
-// лежащая на земле вещь едет в угле снаряда: 12 вещей, до 7 перегонов
+// лежащая на земле вещь едет в угле снаряда: 12 вещей, до 7 заездов
 export const gA = w => (EK.indexOf(w.k) + w.l * 16 + w.m * 128 - 512) * .006, gK = a => { const c = Math.round(a / .006) + 512; return { k: EK[c & 15], l: c >> 4 & 7, m: c >> 7 & 7 }; };
-const RW = [[62, 30, 8], [44, 41, 15], [24, 48, 28]];   // чем труднее враг, тем лучше вещи: обычные враги, мини-боссы, боссы
+const RW = [[62, 30, 8], [44, 41, 15], [24, 48, 28], [88, 10.5, 1.5]];   // чем труднее враг, тем лучше вещи: обычные враги, мини-боссы, боссы. Последний — коробейник
 export const EQ13 = {
   fit13(p) { p.maxhp = this.ST(p).hp; p.hp = Math.min(p.hp, p.maxhp); },
   // случайная вещь; q — насколько щедрый источник. Вещи, которые уже есть у игрока, попадаются реже
@@ -46,9 +46,8 @@ export const EQ13 = {
     for (const p of this.up()) { if (p.lv !== q.lv) continue; const d = hyp(p.x - q.x, p.z - q.z); if (q.by === p.n) { if (d > 2.2) q.by = -1; continue; } if (d > 1.15) continue; const s = EQ[q.g.k].s;
       if (!p.eq?.[s]) { rm(); return this.wear13(p, q.g, 'g'); } if (this.stash14(p, q.g)) { rm(); this.ev({ t: 'bag13', n: p.n, k: q.g.k }); return this.roster(); } if (!(p.fuT > this.time)) { p.fuT = this.time + 3; this.ev({ t: 'full13', n: p.n }); } }
   },
-  // перегон прошёл: надетое изнашивается, в сумке вещи целы
-  worn13() { for (const p of this.act()) if (p.eq) { p.eq = p.eq.map(q => { if (!q) return null; if (q.l > 1) return { ...q, l: q.l - 1 }; this.ev({ t: 'off13', n: p.n, k: q.k }); this.unhold14(p, q.k); return null; }); this.fit13(p); } },
-  deal13(p) { const o = []; for (let i = 0; i < 3; i++) o.push(this.find13(0, p, o.map(q => q.k))); return o.map(w => ({ ...w, c: [13, 20, 32][EQ[w.k].r] + Math.min(12, this.leg) })); },
+  // прилавок коробейника: три вещи на всю команду, купленная не обновляется. Почти всегда простые
+  deal13() { const o = []; for (let i = 0; i < 3; i++) o.push(this.find13(3, null, o.map(q => q.k))); return o.map(w => ({ ...w, c: price([18, 36, 64][EQ[w.k].r], this.act().length) + Math.min(10, this.leg) })); },
   mini13(e) { this.giftG13(Math.ceil(this.act().length / 2), 1, e?.x, e?.z, e?.lv); },
   // меняла: ваша карта за одну из двух чужих
   offer13(p) { const mine = Object.keys(p.up || {}).filter(k => SKILLS[k] && lv(p, k) > 0 && !usedBy(p.up, k)), get = this.cards(p, 2); return { mine: mix(mine).slice(0, 5), get }; },
@@ -63,7 +62,6 @@ export const EQ13 = {
     if (!has13(p, 'clownb')) return; const H = new Set(), l = p.lv; for (let i = 0; i < 4; i++) this.later(.03 + i * .055, () => { for (const e of this.en.slice()) { if (H.has(e) || e.st === 8 || e.lv !== p.lv && e.st !== 7) continue; const X = ex(e, p.x); if (hyp(X - p.x, e.z - p.z) > 1.25 + e.r) continue; H.add(e); this.quiet9(() => this.hurt(e, 3.4 * (1 + .2 * lv(p, 'dmg')), p, a, 2.6, 0)); if (e.hp > 0 && !BOSS.has(e.t) && !MINI.has(e.t)) { e.st = 4; e.stun = .9; } this.ev({ t: 'trm13', x: r1(X), z: r1(e.z), y: l }); } });
   },
   // предмет использован: второй карман подаёт следующий
-  used13(p) { if (!p.item && p.item2) { p.item = p.item2; p.item2 = null; } },
   lift13(p) { const n = this.train.cars.length, x0 = p.x, z0 = p.z; p.x = cl(p.x, rear(n) + .8, 1.6); p.z = Math.sign(p.z) * 1.1; p.lv = 2; p.inv = Math.max(p.inv, .8); p.swT = this.time + .7; this.ev({ t: 'lift13', n: p.n, x0: r2(x0), z0: r2(z0), x: r2(p.x), z: r2(p.z) }); },
   // уголь на бегу
   eq13(p, dt) { if (!has13(p, 'coalb') || p.lv || this.phase !== 'stop' || p.coal >= carryOf(p) || (p.cbT = (p.cbT || 0) - dt) > 0) return; const q = pileAt(this.obj, p); if (!q || hyp(p.x - q[0], p.z - q[1]) > 3) return; p.cbT = .16; p.coal++; { const w = this.obj?.k === 'coal' && this.obj.nests[q[3]]; if (w) { w.hp--; if (w.hp <= 0) this.ev({ t: 'heap', x: w.x, z: w.z }); } } this.ev({ t: 'got', n: p.n, s: 2 }); },
