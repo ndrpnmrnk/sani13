@@ -96,4 +96,4 @@ export const F7 = {
   // что под прицелом или ближе всего, то и улучшаем
   pick7() { const s = this.last, me = this.me; if (this.phase !== 'station' || !me || me.carry || !this.alive() || this.L.lv !== 1) return null; const A = upgrades({ phase: this.phase, cars: s.cars, mods: s.mods, fl: s.fl }, { ...me, x: this.L.x, z: this.L.z, lv: this.L.lv }); if (!A.length) return null; const [ax, az] = this.aim(); return A.find(q => hyp(q.x - ax, q.z - az) < .75) || A[0]; },
 };
-const FS = { gram: 1.35, stove: 1.2, spot: .88, samov: 1.02, rack: 1.12, bank: .72, sold: .8, tools: 1.06, disco: .86, charm: .98, salut: 1.05, ptica: 1.1, anvil: .92, fir: .98, scope: .9 }, FO = { sold: .24, spot: .06, scope: .1 };
+const FS = { gram: 1.35, stove: 1.2, spot: .88, samov: 1.02, rack: 1.12, bank: .72, sold: .8, tools: 1.06, disco: .86, charm: .98, salut: 1.05, ptica: 1.1, anvil: .92, fir: .98, scope: .9, kalen: .98, shar: .82, rynda: .84, katok: .92 }, FO = { sold: .24, spot: .06, scope: .1 };

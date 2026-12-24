@@ -38,7 +38,7 @@ export const X14 = {
   begin14() { const t = this.train; this.crs = []; this.cond = []; t.max = 100; t.hp = Math.min(t.hp, 100); this.gn = null; this.gsT = 16; for (const p of this.act()) { p.bag14 = []; p.cldT = 0; } },
   // ---------- ёлка ----------
   // удар рядом с ёлкой целиком достаётся ей, удар по дальнему вагону только трясёт
-  tree14(d, x, z, l, at) { const t = this.train; if (!at && !nearT(x)) d *= .5; if (t.mods.u_tree) d *= .8; t.hp -= d; this.ev({ t: 'thit', x: r1(x), z: r1(z), y: l, d: r1(d), e: at || nearT(x) ? 1 : 0 }); if (t.hp <= 0) this.over('tree'); },
+  tree14(d, x, z, l, at) { const t = this.train; if (this.dome18(x, z, l)) return; if (!at && !nearT(x)) d *= .5; if (t.mods.u_tree) d *= .8; t.hp -= d; this.ev({ t: 'thit', x: r1(x), z: r1(z), y: l, d: r1(d), e: at || nearT(x) ? 1 : 0 }); if (t.hp <= 0) this.over('tree'); },
   // чинить за гайки можно только с «Садовым набором»
   trim14(p, step) { const t = this.train; if (!t.mods.u_trim || !step(.55)) return; if (t.hp >= t.max - .5 || !this.pay(TRIM)) { p.act = false; return; } t.hp = Math.min(t.max, t.hp + 1); this.ev({ t: 'trim14', n: p.n }); },
   // куда лезть тому, кто пришёл за ёлкой: ближняя стенка её вагона

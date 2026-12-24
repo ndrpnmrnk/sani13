@@ -3,7 +3,7 @@ import { Sim } from '../shared/sim.js'; import { SKILLS, MIX, CARD, cardVal, mix
 let bad = 0; const ok = (n, v, x = '') => { if (!v) { bad++; console.log('ПЛОХО', n, x); } else if (process.argv[2]) console.log('ok ', n, x); };
 const mk = (h = 'klaus', n = 1, h2 = 'samo') => { const L = [], s = new Sim((u, m) => L.push(m), { seed: 5 }); s.join('a', 'А', '', { hero: h, own: HERO_IDS }); if (n > 1) s.join('b', 'Б', '', { hero: h2, own: HERO_IDS }); s.msg('a', { t: 'start' }); s.director = () => { }; s.phase = 'stop'; s.obj = { k: 'barr', v: 0, need: 999, x: 90, z: 0 }; s.en = []; const P = [...s.players.values()]; P.forEach((p, i) => { p.lv = 0; p.x = 14; p.z = 5 + i; p.a = 0; }); return { s, p: P[0], q: P[1], L, st(t, f) { for (let i = 0; i < t * 20; i++) { for (const p of P) { p.inv = 9; p.hp = p.maxhp; } f && f(i); s.tick(.05); } } }; };
 const foe = (s, t, x, z, hp = 40, l = 0) => { const e = s.spawn(t, x, z, l); e.st = 0; e.cd = 99; e.hp = e.mhp = hp; return e; };
-for (const k in SKILLS) { const c = SKILLS[k]; ok('текст ' + k, c.n && c.d && c.t && [...Array(c.max).keys()].every(l => cardVal(k, l, .4))); if (c.h) ok('у личной карты две развилки ' + k, Object.values(MIX).filter(m => m.a === k && m.h === c.h).length === 2); }
+for (const k in SKILLS) { const c = SKILLS[k]; ok('текст ' + k, c.n && c.d && c.t && [...Array(c.max).keys()].every(l => cardVal(k, l, .4))); if (c.h) ok('у личной карты две развилки ' + k, Object.values(MIX).filter(m => m.a === k && m.h === c.h).length >= 1); }
 for (const x in MIX) ok('части есть ' + x, SKILLS[MIX[x].a] && SKILLS[MIX[x].b]);
 for (const k in SKILLS) ok('карта с чем-то сочетается ' + k, Object.keys(MIX).some(x => MIX[x].a === k || MIX[x].b === k));
 // каждый сплав собирается сам

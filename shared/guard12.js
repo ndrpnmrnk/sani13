@@ -3,7 +3,7 @@
 import { BOSS, MINI, FLY, lv } from './data.js'; import { W, rear, carAt } from './train.js'; import { bound } from './route.js'; import { ex } from './use.js';
 const R = Math.random, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100, big = e => BOSS.has(e.t) || MINI.has(e.t), angd = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 export const GD = { hp: [3, 5], back: 50, r: 2.1, spin: 2.7, bow: 10.5, axe: 3.2, hop: .34 }, SK = { r: 3.4, spin: .62 }, TOP = { T: 2.6, back: 3.6, min: .35, r: 2.7, tick: .2 };
-export const gdN = p => lv(p, 'y_court') ? 3 : 2, gdHp = (p, i = 0) => GD.hp[i % 2] + (lv(p, 'grd') ? 2 : 0), air = e => FLY.has(e.t) || e.lv === 3;
+export const gdN = p => lv(p, 'y_court') ? 3 : 2, gdHp = (p, i = 0) => GD.hp[i % 2] + 2 * lv(p, 'grd'), air = e => FLY.has(e.t) || e.lv === 3;
 // Движение одно на сервере и на экране хозяина, поэтому свои стражи едут за курсором сразу, без задержки сети.
 // Место у курсора: [этаж, x, z]. Прицел за бортом поезда: на снегу, над поездом: на этаже принца
 // Крыша есть только над закрытыми вагонами: над ёлкой и другими открытыми страж спускается на пол, дальше снова запрыгивает

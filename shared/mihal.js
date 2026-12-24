@@ -16,8 +16,8 @@ export const H9 = {
   // пузом вперёд: клиент ведёт рывок, сервер бьёт всех на пути по одному разу
   belly(p, a) { const s = this.ST(p); p.sT = s.sCd; p.inv = Math.max(p.inv, .6); p.puz = .42; p.puA = a; p.puH = new Set(); this.ev({ t: 'skl', n: p.n, h: p.hero, x: r2(p.x), z: r2(p.z), a: r2(a), l: p.lv }); },
   bellyT(p, s, dt) {
-    if (!(p.puz > 0)) return; p.puz -= dt; const hit = (e, r, k, kb) => { const X = ex(e, p.x); if (p.puH.has(e) || e.st === 8 || !lvR(p.lv, e) && e.st !== 7 || hyp(X - p.x, e.z - p.z) > r + e.r) return; p.puH.add(e); const b = Math.atan2(e.z - p.z, X - p.x); this.hurt(e, s.dmg * k, p, b, kb, 2); if (e.hp > 0 && !BOSS.has(e.t) && !MINI.has(e.t)) { e.st = 4; e.stun = 1.1; } this.ev({ t: 'puz', x: r1(X), z: r1(e.z), y: p.lv }); };
-    for (const e of this.en.slice()) hit(e, 1.35, 2.4, 3.6); this.hitObj(p.x, p.z, .6, s.dmg * 6 * dt); if (p.puz <= 0) { p.puz = 0; for (const e of this.en.slice()) hit(e, 2.3, 1.6, 2.8); this.ev({ t: 'puz', x: r1(p.x), z: r1(p.z), y: p.lv, b: 1 }); }
+    if (!(p.puz > 0)) return; p.puz -= dt; const hit = (e, r, k, kb) => { const X = ex(e, p.x); if (p.puH.has(e) || e.st === 8 || !lvR(p.lv, e) && e.st !== 7 || hyp(X - p.x, e.z - p.z) > r + e.r) return; p.puH.add(e); const b = Math.atan2(e.z - p.z, X - p.x); this.hurt(e, s.dmg * k, p, b, kb, 2); if (e.hp > 0 && !BOSS.has(e.t) && !MINI.has(e.t)) { e.st = 4; e.stun = 1.1; } this.ev({ t: 'puz', x: r1(X), z: r1(e.z), y: p.lv }); if (lv(p, 'puzo')) p.sT = Math.max(.4, p.sT - [0, .5, .9][lv(p, 'puzo')]); };
+    for (const e of this.en.slice()) hit(e, 1.35, 2.4, 3.6); this.hitObj(p.x, p.z, .6, s.dmg * 6 * dt); if (p.puz <= 0) { p.puz = 0; for (const e of this.en.slice()) hit(e, 2.3, 1.6, 2.8); this.ev({ t: 'puz', x: r1(p.x), z: r1(p.z), y: p.lv, b: 1 }); if (lv(p, 'x_pbelly')) { this.ev({ t: 'boom', x: r1(p.x), z: r1(p.z), r: 3, y: p.lv, c: 1, s: 2, n: p.n }); this.quiet9(() => { this.pn = null; this.area(p.x, p.z, 3.2, 6 * (1 + .2 * lv(p, 'dmg')), p, 3, 3, p.lv); }); } }
   },
   // отрыжка: волна идёт от него кругом, враги разбегаются, из бороды летят крошки
   burp(p, a) {
@@ -27,7 +27,7 @@ export const H9 = {
       for (let i = 0; i < 14; i++) this.pr.push({ id: this.id(), k: 18, x: X0, z: Z0, a: i < 6 ? a + (i - 2.5) * .22 : R() * 6.283, v: 9 + R() * 5, T: .7 + R() * .5, p, lv: L, d: s.dmg * 1.3 });
     });
   },
-  crumb(q, dt) { q.T -= dt; q.x += Math.cos(q.a) * q.v * dt; q.z += Math.sin(q.a) * q.v * dt; if (q.lv && Math.abs(q.z) > W) q.lv = 0; let dead = q.T <= 0; if (!dead) for (const e of this.en) if ((lvR(q.lv, e) || e.lv === 3) && e.st !== 8 && hyp(ex(e, q.x) - q.x, e.z - q.z) < .55 + e.r) { this.hurt(e, q.d, q.p, q.a, .8, 0); dead = true; break; } if (dead) this.pr.splice(this.pr.indexOf(q), 1); },
+  crumb(q, dt) { q.T -= dt; q.x += Math.cos(q.a) * q.v * dt; q.z += Math.sin(q.a) * q.v * dt; if (q.lv && Math.abs(q.z) > W) q.lv = 0; let dead = q.T <= 0; if (!dead) for (const e of this.en) if ((lvR(q.lv, e) || e.lv === 3) && e.st !== 8 && hyp(ex(e, q.x) - q.x, e.z - q.z) < .55 + e.r) { this.hurt(e, q.d, q.p, q.a, .8, 0); if (q.ic && e.hp > 0) this.freeze(e, q.p, 1.6); dead = true; break; } if (dead) this.pr.splice(this.pr.indexOf(q), 1); },
   // оглушённый бежит прочь, петляя
   fleeT(e, dt) { e.flee -= dt; const a = e.fa + Math.sin(this.time * 7 + e.id) * .7, v = 3.1 * Math.min(1, e.flee * 2) * (e.r > .65 ? .6 : 1); e.a = a; if (e.lv === 3) { e.x += Math.cos(a) * v * dt; e.z += Math.sin(a) * v * dt; } else if (e.lv === 1) { e.x += Math.cos(a) * v * dt; e.x = cl(e.x, rear(this.train.cars.length) + .6, 2.5); e.z = cl(e.z + Math.sin(a) * v * dt, -1.7, 1.7); } else { const x = e.x, z = e.z; this.step9(e, x + Math.cos(a) * v * dt, z + Math.sin(a) * v * dt); if (hyp(e.x - x, e.z - z) < v * dt * .5) e.fa += dt * 9; } },
 };

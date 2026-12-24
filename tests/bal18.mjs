@@ -1,0 +1,23 @@
+// Баланс карт: один и тот же бой с толпой при разных картах. Сколько урона прибавляет карта. node tests/bal18.mjs [герой]
+import { Sim } from '../shared/sim.js'; import { SKILLS, MIX } from '../shared/cards.js'; import { T, HERO_IDS, HEROES, stats } from '../shared/data.js'; import { ex } from '../shared/use.js';
+const hyp = Math.hypot; let sd = 1; const rnd = () => { sd = sd + 0x6D2B79F5 | 0; let t = Math.imul(sd ^ sd >>> 15, 1 | sd); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+export function fight(h, up, o = {}) {
+  let D = 0; const N = o.n || 8, SEC = o.sec || 44; for (let q = 0; q < N; q++) {
+    sd = 77 + q * 13; Math.random = rnd; const s = new Sim(() => { }, { seed: 5 }); s.join('a', 'А', '', { hero: h, own: HERO_IDS }); s.msg('a', { t: 'start' }); s.director = () => { }; s.phase = 'stop'; s.obj = { k: 'barr', v: 0, need: 1e9, x: 90, z: 0 }; s.en = []; const p = s.players.get('a'); p.up = { ...up }; p.lv = 0; p.x = 14; p.z = 5; p.maxhp = s.ST(p).hp; let d0 = 0, at = 0;
+    for (let i = 0; i < SEC * 20; i++) {
+      p.inv = 9; p.hp = o.low ? p.maxhp * .3 : p.maxhp; p.down = p.dead = false; p.x = 14; p.z = 5; s.timer = 99; s.phase = 'stop'; s.train.hp = 100; if (o.coal && i % 200 === 0) s.feed18(p);
+      while (s.en.length < 11) { const b = rnd() * 6.28, d = 2 + rnd() * 5, t = [T.elf, T.elf, T.elf, T.snowman, T.elf, T.ginger][s.en.length % 6], e = s.spawn(t, 14 + Math.cos(b) * d, Math.max(-9, Math.min(9, 5 + Math.sin(b) * d)), 0); e.st = 0; e.hp = e.mhp = t === T.ginger ? 60 : 26; if (o.boss && !s.en.some(q => q.t === T.fonar)) { const f = s.en.find(q => q.fk) || s.spawn(T.fonar, 17, 5, 0); f.fk = 1; f.hp = f.mhp = 900; } }
+      const st = s.ST(p), H = HEROES[h], L = s.en.filter(e => e.hp > 0 && e.st !== 8 && (e.lv === 0)).map(e => [hyp(ex(e, p.x) - p.x, e.z - p.z), e]).sort((a, b) => a[0] - b[0]), n = L[0]; if (!n) { s.tick(.05); continue; }
+      const a = Math.atan2(n[1].z - p.z, ex(n[1], p.x) - p.x), dst = n[0]; p.a = a; s.msg('a', { t: 'in', x: p.x, z: p.z, a, l: 0, mv: 0, d: dst }); p.a = a; p.aimd = dst; at -= .05; const cd = st.cd * (p.wz > 0 ? .72 : 1);
+      if (at <= 0) { at = Math.max(at + cd, 0); const ang = e => { const b = Math.atan2(e.z - p.z, ex(e, p.x) - p.x) - a; return Math.abs(Math.atan2(Math.sin(b), Math.cos(b))); }; let hits = L.filter(([d, e]) => d < st.range + e.r && (st.arc ? ang(e) < st.arc : Math.sin(Math.min(1.57, ang(e))) * d < (H.width || .4) + e.r && ang(e) < 1.4)).map(q => q[1].id); if (h === 'sneg') hits = hits.slice(0, 1); if (h === 'piro' || h === 'princ') hits = [];
+        if (h === 'matr') { if (!(p.bz_ > i)) { p.bz_ = i + 24; hits = L.filter(q => q[0] < 11).slice(0, 5 + 3 * (up.bal || 0)).map(q => q[1].id); p.tok = 6; s.msg('a', { t: 'atk', a, h: [], d: dst }); s.msg('a', { t: 'atk', a, h: hits, b: 2 }); } } else { p.tok = Math.max(p.tok, 1); s.msg('a', { t: 'atk', a, h: hits, d: dst, l: dst, rb: h === 'sneg' && L[1] ? [ex(n[1], p.x), n[1].z, ...L.slice(1, 9).map(q => q[1].id)] : undefined }); } }
+      if (!(p.aT > 0) && !p.jk) s.msg('a', { t: 'abl', a, d: Math.min(6, dst) }); if (HEROES[h].s && !(p.sT > 0)) { s.msg('a', { t: 'skl', a }); } if (i === 200 || i === 640) { p.ult = 100; s.msg('a', { t: 'ult', a, d: Math.min(8, dst) }); } else if (!(p.can > 0)) p.ult = 0; s.tick(.05);
+    } D += p.st.d; } return D / N;
+}
+if (process.argv[1].endsWith('bal18.mjs')) {
+  const only = process.argv[2], NEW = new Set(['first', 'big', 'stok', 'edge', 'stun', 'rage', 'axe3', 'gifts', 'drum', 'echo', 'quake', 'core', 'debt', 'trib', 'pres', 'dol8', 'popb', 'chord', 'march', 'clus', 'pet2', 'danc', 'mid2', 'glass', 'puzo', 'toss2', 'can2', 'claw', 'rat']); for (const h of HERO_IDS) {
+    if (only && only !== h) continue; const b = fight(h, {}), pc = v => ((v / b - 1) * 100).toFixed(0).padStart(4) + '%', out = []; const old = ['dmg', 'crit', 'burn', 'zap', 'ice', 'blast', ...Object.keys(SKILLS).filter(k => SKILLS[k].h === h && !NEW.has(k))]; out.push('старые: ' + old.map(k => `${k} ${pc(fight(h, { [k]: Math.min(2, SKILLS[k].max) }))}`).join(', '));
+    const nw = ['first', 'stun', 'rage', ...Object.keys(SKILLS).filter(k => SKILLS[k].h === h && NEW.has(k))]; out.push('новые:  ' + nw.map(k => `${k} ${pc(fight(h, { [k]: SKILLS[k].max }))}`).join(', ') + `, stok ${pc(fight(h, { stok: 2 }, { coal: 1 }))}`);
+    out.push('сплавы: ' + Object.keys(MIX).filter(x => MIX[x].h === h || ['x_snipe', 'x_shock', 'x_storm', 'x_powder'].includes(x)).map(x => { const m = MIX[x], u = { [m.a]: SKILLS[m.a].max, [m.b]: 1 }; return `${x} ${pc(fight(h, { ...u, [x]: 1 }))} (без него ${pc(fight(h, u))})`; }).join(', ')); console.log(`\n${h}: ${b.toFixed(0)} за бой\n  ` + out.join('\n  '));
+  }
+}
