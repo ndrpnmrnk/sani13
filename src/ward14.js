@@ -1,7 +1,8 @@
 // Гардероб: личный склад на 15 ячеек. В нём только то, что привезли из забегов. Вещи надевают перетаскиванием, на герое их видно сразу.
 // Здесь же находки на земле, перетаскивание для книги на Tab, стеллаж в гримёрке и что остаётся после забега
-import { Matrix4 } from 'three'; import { U } from './gfx.js'; import { mk } from './rig.js'; import { I } from './icons.js'; import { EQ, EK, CELLS, gK, good13 } from '../shared/eq13.js'; import { GB } from '../shared/data.js'; import { trk14, TK14 } from '../shared/hero13.js'; import { meta, save, pack, wd } from './meta.js'; import { HUB } from './world6.js';
+import { Matrix4 } from 'three'; import { U } from './gfx.js'; import { mk } from './rig.js'; import { I } from './icons.js'; import { EQ, EK, CELLS, gK, good13 } from '../shared/eq13.js'; import { GB, E as EN, T } from '../shared/data.js'; import { JK20, JT } from '../shared/rat20.js'; import { meta, save, pack, wd } from './meta.js'; import { HUB } from './world6.js';
 const A_ = import.meta.env.BASE_URL + 'assets/', M = new Matrix4(), R = Math.random, S = Math.sin, C = Math.cos, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), rr = (a, b) => a + R() * (b - a), $ = (s, r) => r.querySelector(s);
+const KEYS = EN.map(e => e.k), JN20 = { hit: 'Ударить', snow: 'Бросить снежок', slam: 'Ударить по земле', ram: 'Разбежаться и сбить', blow: 'Подорваться', hug: 'Схватить', swap: 'Поменяться местами', blink: 'Исчезнуть и появиться', song: 'Спеть для своих', web: 'Плюнуть паутиной' };
 export const RN = ['Обычная', 'Редкая', 'Легендарная'], RC = ['#cbb894', '#7fc4ff', '#ffc53d'], SN14 = ['Спина', 'Ноги', 'Пояс'], SELL = [3, 6, 12]; const GLOW = [[1.7, 1.5, 1.1], [.6, 1.5, 3], [3.2, 2.1, .5]];
 export const eqPic = k => `<img class="pi" src="${A_}i_e_${k}.webp" alt="" draggable="false">`, legs = n => `${n} ${n === 1 ? 'заезд' : 'заезда'}`, pips = w => `<i class="stc">${Array.from({ length: w.m }, (_, i) => `<s class="${i < w.l ? 'f' : ''}"></s>`).join('')}</i>`;
 const num = x => (x + '').replace('.', ','), pc = x => Math.round(x * 100) + '%', BF = { hp: v => [I.heart, v === .5 ? '+½ сердца' : `+${num(v)} сердце`], dmg: v => [I.sword, `+${pc(v)} к урону`], spd: v => [I.speed, `+${pc(v)} к бегу`], cd: v => [I.cd, `Умения на ${pc(v)} быстрее`], arm: v => [I.armor, `Урона по вам на ${pc(v)} меньше`] };
@@ -67,8 +68,15 @@ export const UW14 = {
     const c = this.wc14; if (!c) return; if (!c.isConnected) { this.wc14 = null; return; } this.wt14 = (this.wt14 || 0) + dt; let q = this.wr14; if (!q || (q.t -= dt) < 0) { const b = c.getBoundingClientRect(), s = $('.sl14', c.parentNode).getBoundingClientRect(); q = this.wr14 = { x: b.x, y: b.y, w: b.width, h: b.height, r: b.right - s.left + 6, t: .2 }; } if (q.w < 9) return;
     const G = this.ywG, a = G ? G.a : 1.35 + S(this.wt14 * .55) * .4; this.yw14 += Math.atan2(S(a - this.yw14), C(a - this.yw14)) * Math.min(1, dt * (G ? 6 : 2.5)); if (G && (G.t -= dt) <= 0) this.ywG = null; this.a.game.snapH14({ width: q.w, height: q.h }, this.yw14, dt, q);
   },
-  // над врагом, которым правит Шпилька: здоровье и что он умеет
-  jackF14(g, me) { const e = me?.jk ? g.v.get(me.jk) : null, a = e && g.project(e.x, g.Y(e.lv) + 2.9, e.z); this.world('jk14', a ? `<u style="--k:${(e.hp || 0).toFixed(2)}"></u><span><b class="key">ЛКМ</b>Бить</span><span><b class="key">ПКМ</b>${TK14[trk14(e.t)]}</span><span><b class="key">Пробел</b>К медведю</span>` : null, a?.[0], a?.[1], 'jk14'); },
+  // Шпилька верхом: слева здоровье врага и сколько осталось сидеть, справа его умения над медвежьими
+  jackF14(g, me) {
+    const e = me?.jk ? g.v.get(me.jk) : null, h = this.h, k = e ? JK20[e.t] : null, r = q => $(q, h.jl20); this.set('j20', k ? me.jk + ':' + e.t : '', v => {
+      h.jl20.hidden = h.jr20.hidden = !v; h.jr20.previousElementSibling?.classList.toggle('dim', !!v); if (!v) return; const n = e.t === T.head ? 'snowman' : KEYS[e.t];
+      h.jl20.innerHTML = `<img src="${import.meta.env.BASE_URL}assets/p_${n}.webp" alt=""><div><p class="hp">${I.heart}<i><u></u></i><b></b></p><p class="tm20">${I.sand20}<i><u></u></i><b></b></p></div>`;
+      h.jr20.innerHTML = k.map((q, i) => `<div class="ab" data-j="${i}" title="${JN20[q]}"><div>${I['j_' + q]}</div>${i ? 'ПКМ' : 'ЛКМ'}</div>`).join('') + `<div class="ab" data-j="x" title="Вернуться к медведю"><div>${I.j_back}</div>Пробел</div>`; }); if (!k) return;
+    this.set('j20h', me.jh + '/' + me.jm, v => { r('.hp u').style.width = 100 * me.jh / me.jm + '%'; r('.hp b').textContent = me.jh; r('.hp').classList.toggle('low', me.jh < me.jm * .35); }); this.set('j20t', me.jl.toFixed(1), () => { r('.tm20 u').style.width = 100 * me.jl / JT + '%'; r('.tm20 b').textContent = Math.ceil(me.jl); r('.tm20').classList.toggle('low', me.jl < 3); });
+    const t = (i, x) => this.set('j20' + i, x.toFixed(2), () => { const d = $(`[data-j="${i}"]`, h.jr20); d.style.setProperty('--k', x); d.classList.toggle('r', x >= .99); }); t(0, me.cT); if (k[1]) t(1, me.bT); t('x', 1 - me.jl / JT);
+  },
   // подпись над ближайшей лежащей вещью
   wardF14(g, s) { let b = null, bd = 5; if (g.alive()) for (const q of s.pr) if (q.k === 36 && q.lv === g.L.lv) { const d = hyp(q.x - g.L.x, q.z - g.L.z); if (d < bd) { bd = d; b = q; } } const w = b && gK(b.a), a = w && EQ[w.k] && g.project(b.x, g.Y(b.lv) + 2.5, b.z); this.world('gr14', a ? `<b style="color:${RC[EQ[w.k].r]}">${EQ[w.k].n}</b><small>${RN[EQ[w.k].r]}, на ${legs(w.l)}</small>` : null, a?.[0], a?.[1], 'gl14'); },
   // что привезли: строка на экране итогов

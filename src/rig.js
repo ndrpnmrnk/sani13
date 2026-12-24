@@ -13,10 +13,10 @@ export function rig(b, q, fx) {
   if (q.rout && aR) q.rout.copy(aR);
   if (aR && P.weapon && !(hid & 4)) { const p = P.weapon, r = q.w, W = pool[5]; W.multiplyMatrices(aR, mk(tm, p.piv.x - P.armR.piv.x, p.piv.y - P.armR.piv.y, p.piv.z - P.armR.piv.z, r ? r[0] : 0, r ? -r[1] : 0, r ? r[2] : 0)); if (q.roll) W.multiply(t2.makeRotationAxis(HAFT, q.roll)); if (!(hid & 8)) { put('weapon', W); if (P.blade) fan(b, W, q.fan || 0, f); } }
   if (P.shield && !(hid & 64)) child('shield', pool[11], Mt, tp, q.sh, 0); const RL = mk(t2, q.x, q.y || 0, q.z, q.fallX || 0, -(q.la === undefined ? q.a : q.la), q.fallZ || 0, s), z = { x: 0, y: 0, z: 0 }; const lg = q.l || O; child('legL', pool[6], RL, z, [0, 0, lg[0]], 16, q.kl || 0); child('legR', pool[7], RL, z, [0, 0, lg[1]], 32, q.kr || 0);
-  if (q.hout) q.hout.copy(pool[2]); if (q.tout) q.tout.copy(Mt);
+  if (q.hout) q.hout.copy(P.head ? pool[2] : R0); if (q.tout) q.tout.copy(Mt);
   if (P.tail0) { let par = Mt, pp = tp; for (let i = 0; i < 4; i++) { const w = q.tail || O, M = pool[14 + i]; child('tail' + i, M, par, pp, [0, w[i * 2 + 1] || 0, w[i * 2] || 0], 0); par = M; pp = P['tail' + i].piv; } }   // хвост: звено за звеном
   if (q.out && P.weapon) q.out.copy(pool[5]);
   if (P.base) { const M = pool[8].multiplyMatrices(RL, mk(tm, 0, 0, 0, q.bx || 0, 0, q.bz || 0)); put('base', M); }
-  if (P.lid) child('lid', pool[9], R0, z, [0, 0, q.lid || 0], 0);
+  if (P.lid) { child('lid', pool[9], R0, z, [0, 0, q.lid || 0], 0); if (q.hout) q.hout.copy(pool[9]); }
   for (const [n, k] of [['legFL', 1], ['legFR', -1], ['legBL', -1], ['legBR', 1]]) if (P[n]) child(n, pool[10], RL, z, [0, 0, lg[0] * k], 0, (q.kn || 0) * Math.max(0, -Math.cos((q.ph || 0) + (k > 0 ? 0 : 3.14))));
 }
