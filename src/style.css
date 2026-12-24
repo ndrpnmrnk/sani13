@@ -233,6 +233,13 @@ table{border-collapse:collapse;font-size:20px}td,th{padding:8px 20px;text-align:
 /* подарок: пять строк шансов и карточка экипировки */
 .od{gap:11px;width:min(360px,34vw)}.od div{font-size:18px;padding-bottom:10px}.od div svg{font-size:30px}.od div b{font-size:23px}.od div b svg{font-size:24px;display:block}.od div em{font-style:normal;font-size:15px;color:#a89a83}.od .nil{opacity:.55}
 .rs.gear{max-width:min(430px,38vw)}.rs.gear b{color:var(--c);font-size:clamp(38px,4.6vw,64px)}.rs.gear .rr{color:var(--c)}.rs.gear p{margin:4px 0;font-size:19px;line-height:1.35;color:var(--bone)}.rs.gear small{display:flex;align-items:center;gap:10px;font-size:16px;color:#cfc3ae}.rs.gear .bfs{margin:6px 0 2px}
+/* гардероб: размер окна не зависит от того, на что наведена мышь. Описание живёт в своей области постоянной высоты */
+.wd14{--c:clamp(46px,calc((94vh - 416px)/3),92px);--g:10px;grid-template-columns:minmax(0,1fr) calc(var(--c)*5 + var(--g)*4 + 52px);grid-template-rows:minmax(0,1fr);width:min(96vw,calc(var(--c)*9 + 216px));height:min(94vh,calc(var(--c)*3 + 416px));max-height:none}
+.st14{padding:22px 26px;gap:14px;grid-template-rows:auto auto minmax(0,1fr) auto;align-content:stretch;overflow:hidden;min-width:0}.gr14{gap:var(--g);grid-template-columns:repeat(5,var(--c))}.gr14 .c14{width:var(--c);height:var(--c);aspect-ratio:auto}
+.st14 .tp{min-height:0;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:#4a3a2c transparent}.st14 .tp>*{animation:tp15 .14s ease-out}.st14 .tp>.ft14{align-self:end}@keyframes tp15{from{opacity:.35}}
+.ovw .c14:not(.no):hover{transform:none}.bn14{height:50px;min-height:0;white-space:nowrap}
+body:has(.ovw) .hud .wd,body:has(.ovw) .hbl{visibility:hidden}
+@media(max-width:900px){.wd14{--c:clamp(38px,min(calc((58vw - 92px)/5),calc((94vh - 416px)/3)),92px);width:96vw}}
 
 /* 9.5: книга одного размера на всех вкладках, содержимое листается внутри, полоса прокрутки едва видна */
 .bk14{height:min(600px,calc(100vh - 250px));max-height:none}.bk14.lob{height:min(600px,calc(100vh - 120px));max-height:none}
