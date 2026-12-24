@@ -9,12 +9,15 @@ export const U = {
   uLT: { value: dt3(LT, ML, 2, THREE.FloatType, THREE.NearestFilter) }, uLI: { value: dt3(LI, GX * 3, GZ, THREE.UnsignedByteType, THREE.NearestFilter) }, uGO: { value: new THREE.Vector4(-40, -30, .5, GK) }, uFg: { value: 0 }, uOK: { value: 1 }, uZn: { value: 0 }, uCh: { value: new THREE.Vector2(1e6, 1e6) },
   uFire: { value: new THREE.Vector3(0, 4.6, 0) }, uFireR: { value: 12 }, uFireI: { value: 1 }, uTime: { value: 0 }, uAmb: { value: 1 },
   uL: { value: Array.from({ length: NL }, () => new THREE.Vector4(0, 0, 0, 1)) }, uLC: { value: Array.from({ length: NL }, () => new THREE.Vector3()) }, uNL: { value: 0 },
+  uRl: { value: new THREE.Vector4() }, uRw: { value: new THREE.Vector2() },
   uPlay: { value: 0 }, uMS: { value: 1 }, uC: { value: Array.from({ length: NC }, (_, i) => new THREE.Vector4(-116 + i * 2, 0, 0, 0)) }, uS: { value: 0 }, uCam: { value: new THREE.Vector3(0, 30, 20) }, uBio: { value: new THREE.Vector4(1, 0, 0, 0) }, uTint: { value: new THREE.Vector3(1, 1, 1) }, uCar: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, 0)) }, uT: { value: Array.from({ length: 16 }, (_, i) => new THREE.Vector4(i, i, 0, 0)) }, uTN: { value: 2 }, uMelt: { value: null },
 };
-export const BEND = /* glsl */`uniform vec4 uC[${NC}]; vec3 bend(vec3 p){ float u=clamp((p.x+116.)*.5,0.,float(NC1)-.001); int i=int(u); float f=u-float(i); vec4 a=uC[i],b=uC[i+1]; vec4 c=mix(a,b,f); float s=sin(c.z),k=cos(c.z); float e=(p.x+116.)*.5-u; return vec3(c.x-s*p.z+k*e*2.,p.y+c.w,c.y+k*p.z+s*e*2.); }
+export const BEND = /* glsl */`uniform vec4 uC[${NC}]; uniform vec4 uRl; uniform vec2 uRw;   // uRl: крен настила, крен поезда, насколько он упал, сдвиг вбок; uRw: где на пути крен настила
+vec3 roll(vec3 p,float a){ float s=sin(a),k=cos(a),y=p.y-.3; return vec3(p.x,.3+y*k-p.z*s,p.z*k+y*s); }
+vec3 bend(vec3 p){ if(uRl.x!=0.) p=roll(p,uRl.x*(1.-smoothstep(3.6,4.4,abs(p.z)))*smoothstep(-9.,-.6,p.y)*smoothstep(uRw.x,uRw.x+9.,p.x)*(1.-smoothstep(uRw.y-9.,uRw.y,p.x)));  float u=clamp((p.x+116.)*.5,0.,float(NC1)-.001); int i=int(u); float f=u-float(i); vec4 a=uC[i],b=uC[i+1]; vec4 c=mix(a,b,f); float s=sin(c.z),k=cos(c.z); float e=(p.x+116.)*.5-u; return vec3(c.x-s*p.z+k*e*2.,p.y+c.w,c.y+k*p.z+s*e*2.); }
 // вагоны жёсткие: внутри каждого прямая, гнутся только переходы; w — насколько точка принадлежит поезду
 uniform vec4 uT[16]; uniform int uTN;
-vec3 bendT(vec3 p){ int j=0; for(int i=0;i<15;i++){ j=i; if(i>=uTN-2||p.x<uT[i+1].x) break; } vec4 a=uT[j],b=uT[j+1]; float f=(p.x-a.x)/(b.x-a.x); vec2 d=normalize(b.yz-a.yz),c=mix(a.yz,b.yz,f); return vec3(c.x-d.y*p.z,p.y+mix(a.w,b.w,f),c.y+d.x*p.z); }
+vec3 bendT(vec3 p){ if(uRl.y!=0.||uRl.z!=0.){ p=roll(p,uRl.y); p.y+=uRl.z; p.z+=uRl.w; } int j=0; for(int i=0;i<15;i++){ j=i; if(i>=uTN-2||p.x<uT[i+1].x) break; } vec4 a=uT[j],b=uT[j+1]; float f=(p.x-a.x)/(b.x-a.x); vec2 d=normalize(b.yz-a.yz),c=mix(a.yz,b.yz,f); return vec3(c.x-d.y*p.z,p.y+mix(a.w,b.w,f),c.y+d.x*p.z); }
 float onT(vec3 o){ return smoothstep(.25,.8,o.y)*(1.-smoothstep(3.,3.7,abs(o.z)))*smoothstep(uT[0].x-1.6,uT[0].x-.4,o.x)*(1.-smoothstep(7.2,8.4,o.x)); }
 vec3 bendW(vec3 p,float w){ return w<=0.?bend(p):w>=1.?bendT(p):mix(bend(p),bendT(p),w); }
 `.replace('NC1', NC - 1);

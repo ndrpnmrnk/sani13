@@ -1,7 +1,7 @@
-// Тёмный тоннель, ледяной мост и спящий великан. Подмешивается в Sim.
+// Тёмный тоннель, гнилой мост и спящий великан. Подмешивается в Sim.
 import { T, E, BOSS, MINI, FLY, nutK, trainK } from './data.js'; import { W, FURN, carC, carX, rear, closed, carAt, pushOut } from './train.js'; import { spots } from './route.js';
 const R = Math.random, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), r1 = x => +x.toFixed(1), r2 = x => +x.toFixed(2), pick = a => a[R() * a.length | 0];
-export const TUN = 40, LR = 6.4, MOST = 170, GN = { r: 2.0, c: [-4.6, -2.2, .2, 2.4, 3.6] };   // длина тоннеля в секундах, радиус фонаря, длина моста в метрах, круги великана вдоль тела
+export const TUN = 40, LR = 6.4, MOST = 180, MBAD = 10, MCR = .45, GN = { r: 2.0, c: [-4.6, -2.2, .2, 2.4, 3.6] };   // длина тоннеля в секундах, радиус фонаря, длина моста в метрах, сколько секунд поезд терпит крен и с какого крена они идут, круги великана вдоль тела
 // сквозь великана не пройти
 export function pushG(g, o, r = .42) { for (const c of GN.c) { const dx = o.x - g.x - c, dz = o.z - g.z, q = GN.r * (c > 2 ? .8 : 1) + r, d = hyp(dx, dz); if (d < q && d > 1e-6) { const k = (q - d) / d; o.x += dx * k; o.z += dz * k; } } }
 export const V13 = {
@@ -16,16 +16,21 @@ export const V13 = {
   },
   lamp13(p) { const o = this.obj; if (o?.k !== 'tun' || o.done || o.hot === p.n + 1) return; o.hot = p.n + 1; this.ev({ t: 'lamp13', n: p.n }); },
   win13(k, f) { const o = this.obj, c = this.act().length; o.done = true; o.T = 4; o.st = 9; this.reward(8); this.gain(14 * nutK(c)); this.ev({ t: 'objdone' }); this.ev({ t: 'miss', k, st: 9 }); f?.(); },
-  // ледяной мост: лёд трещит то спереди, то сзади, поезд клонит; команда бежит на другой конец
-  mostGo() { this.obj = { k: 'most', st: 1, v: 0, need: 1, x: 24, z: 0, s0: this.train.S + 24, p: .5, b: 0, dr: 0, hot: 0, cT: 6, wT: 5 }; for (const e of this.en.slice()) if (!e.lv && !BOSS.has(e.t) && !MINI.has(e.t)) e.mfall = 1; },
+  // гнилой мост: под одним бортом ломаются опоры, и поезд валится на этот бок. Команда перебегает к другому борту и держит вес.
+  // b — крен от -1 (к верхнему борту) до 1 (к нижнему), dr — куда тянет, bad — сколько секунд едем криво. Набралось MBAD — поезд срывается
+  mostGo() { this.obj = { k: 'most', st: 1, v: 0, need: 1, x: 24, z: 0, s0: this.train.S + 24, p: .5, b: 0, dr: 0, bad: 0, hot: 0, cT: 1.6, wT: 7 }; for (const e of this.en.slice()) if (!e.lv && !BOSS.has(e.t) && !MINI.has(e.t)) e.mfall = 1; },
   most(o, dt) {
-    const t = this.train, n = t.cars.length, c = this.act().length; o.x = o.s0 - t.S; if (o.done) { if ((o.T -= dt) <= 0 && o.x < -MOST - 60) this.obj = null; return; } const run = -o.x, on = run > -6 && run < MOST; o.v = cl(run / (MOST + 8), 0, 1); this.burst = 99; for (const e of this.en.slice()) if (!e.lv && !BOSS.has(e.t) && !MINI.has(e.t) && e.x > o.x && e.x < o.x + MOST) this.kill(e, null, 0, 3, 9);
+    if (o.st === 2) return;
+    const t = this.train, n = t.cars.length, c = this.act().length; o.x = o.s0 - t.S; if (o.done) { if ((o.T -= dt) <= 0 && o.x < -MOST - 60) this.obj = null; return; } const run = -o.x, on = run > 4 && run < MOST - 4; o.v = cl(run / (MOST + 8), 0, 1); this.burst = 99; for (const e of this.en.slice()) if (!e.lv && !BOSS.has(e.t) && !MINI.has(e.t) && e.x > o.x && e.x < o.x + MOST) this.kill(e, null, 0, 3, 9);
     if (on) {
-      if ((o.cT -= dt) <= 0) { o.cT = Math.max(3.6, 5.8 - .15 * this.leg) * (.85 + R() * .3); const s = o.lastS && R() < .72 ? -o.lastS : R() < .5 ? 1 : -1; o.lastS = s; o.dr = s * (.15 + .008 * Math.min(12, this.leg)); o.hot = s > 0 ? 2 : 1; const x = s > 0 ? 3 : rear(n) + 3; this.ev({ t: 'crk13', x: r1(x), s }); }
-      const L = -rear(n) / 2 + 2, xc = rear(n) / 2 + 2, U = this.up(); let q = 0; for (const p of U) q += cl((p.x - xc) / L, -1, 1); q /= Math.max(1, U.length); o.b += (o.dr + o.b * .07 + q * .3) * dt; if (Math.abs(o.b) >= 1) { const s = Math.sign(o.b); this.ev({ t: 'tip13', s }); this.hitTrain(6.5, s > 0 ? 2 : rear(n) + 2, 0, 1); for (const p of U) { this.hitP(p, .5, s > 0 ? 0 : Math.PI); } o.b = s * .3; o.dr = 0; o.cT = 3; }
-      o.p = (o.b + 1) / 2; if ((o.wT -= dt) <= 0) { o.wT = 8 - .5 * c; for (let i = 0; i < 1 + c + (this.leg > 6 ? 1 : 0); i++) { const j = 1 + (R() * (n - 1) | 0), e = this.spawn(i % 3 === 2 ? T.jack : T.elf, carC(j) + (R() - .5) * 8, (R() - .5) * 3, closed(t.cars[j]) ? 2 : 1); e.st = 8; e.tm = .9 + i * .2; } }
-    } else if (run >= MOST) this.prize('most');
+      if ((o.cT -= dt) <= 0 && run < MOST - 26) { o.cT = Math.max(4, 6.4 - .14 * this.leg) * (.85 + R() * .3); const s = o.lastS && R() < .74 ? -o.lastS : R() < .5 ? 1 : -1; o.lastS = s; this.ev({ t: 'crk18', x: r1(o.fst ? pick([-14, -4, 4]) + R() * 4 : 0), s }); o.fst = 1; this.later(.7, () => { if (this.obj === o && !o.done) { o.dr = s * (.21 + .005 * Math.min(12, this.leg)); o.st = s > 0 ? 3 : 4; } }); }
+      const U = this.up(); let q = 0; for (const p of U) q += p.lv ? cl(p.z / 1.25, -1, 1) : 0; q = cl(q / Math.max(1, U.length) * 1.25, -1, 1); if (q * o.b > 0 || !o.b) q *= o.dr * q > 0 ? 1 : .35;   // перевесить в другую сторону трудно, помочь завалиться легко
+      o.b = cl(o.b + (o.dr + q * .44) * dt, -1, 1); if (Math.abs(o.b) > MCR) { o.bad += dt; if (o.bad >= MBAD) return this.most0(o); } else o.bad = Math.max(0, o.bad - dt * .4);
+      o.p = (o.b + 1) / 2; o.hot = Math.round(o.bad / MBAD * 250); if ((o.wT -= dt) <= 0) { o.wT = 9.5 - .5 * c; for (let i = 0; i < 1 + c + (this.leg > 6 ? 1 : 0); i++) { const j = 1 + (R() * (n - 1) | 0), e = this.spawn(i % 3 === 2 ? T.jack : T.elf, carC(j) + (R() - .5) * 8, (R() - .5) * 3, closed(t.cars[j]) ? 2 : 1); e.st = 8; e.tm = .9 + i * .2; } }
+    } else { o.b *= Math.exp(-dt * 1.4); o.dr = 0; o.st = 1; o.p = (o.b + 1) / 2; o.bad = Math.max(0, o.bad - dt); o.hot = Math.round(o.bad / MBAD * 250); if (run >= MOST) this.prize('most'); }
   },
+  // не удержали: пролёт лопается, поезд срывается в пропасть вместе со всеми
+  most0(o) { const s = Math.sign(o.b) || 1; o.st = 2; o.p = (s + 1) / 2; o.hot = 250; this.cut = 9; this.ev({ t: 'fall18', s }); for (const p of this.act()) { p.mg = null; p.coal = 0; p.inv = 9; } this.later(4.2, () => { if (this.phase === 'ride') this.over('most'); }); },
   // великан спит посреди угля; шум его будит
   gntGo(o, c) { const S = spots(this.node), m = Math.ceil(cl(this.cap - this.train.stock, 6, 8 + 3 * c) / 3); o.need = m * 3; o.nests = S.p.slice(1).map(([x, z]) => ({ x, z, hp: m, max: m })); [o.x, o.z] = S.p[0]; o.st = 1; o.p = 0; o.hot = 0; },
   noise13(v) { const o = this.obj; if (o?.k === 'gnt' && !o.done && o.st === 1) o.p = Math.min(1, o.p + v / (.65 + .35 * this.act().length)); },
