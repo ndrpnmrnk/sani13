@@ -10,7 +10,7 @@ export const H9 = {
     // пружина к точке прицела: пролетает мимо, разворачивается и возвращается, у цели кружит
     const w = q.t * 7, tx = p.x + Math.cos(p.a) * D + Math.cos(w) * .8, tz = p.z + Math.sin(p.a) * D + Math.sin(w) * .8; q.vx += ((tx - q.x) * 34 - q.vx * 5.6) * dt; q.vz += ((tz - q.z) * 34 - q.vz * 5.6) * dt; const v = hyp(q.vx, q.vz); if (v > 19) { q.vx *= 19 / v; q.vz *= 19 / v; } q.x += q.vx * dt; q.z += q.vz * dt;
     const N = this.train.cars.length, over = q.x < 8 && q.x > rear(N) - .5; q.lv = over && Math.abs(q.z) < W ? p.lv === 2 ? 2 : 1 : 0;
-    const rad = kolbR(q.n), d = s.dmg * (.5 + .1 * q.n); for (const e of this.en.slice()) { if (e.st === 8 || !(lvR(q.lv, e) || e.lv === 3 || e.st === 7 || p.lv === 2 && !e.lv && Math.abs(e.z) < W + 1.2)) continue; const X = ex(e, q.x); if (hyp(X - q.x, e.z - q.z) > rad + e.r || q.hs.get(e) > this.time) continue; q.hs.set(e, this.time + .34); this.hurt(e, d, p, Math.atan2(e.z - q.z, X - q.x), .5, 0); if (lv(p, 'x_hot')) this.ignite(e, p); }
+    const rad = kolbR(q.n), d = s.dmg * (.5 + .1 * q.n); for (const e of this.en.slice()) { if (e.st === 8 || !(e.lv !== 2 || q.lv)) continue; const X = ex(e, q.x); if (hyp(X - q.x, e.z - q.z) > rad + e.r || q.hs.get(e) > this.time) continue; q.hs.set(e, this.time + .34); this.hurt(e, d, p, Math.atan2(e.z - q.z, X - q.x), .5, 0); if (lv(p, 'x_hot')) this.ignite(e, p); }
     this.hitObj(q.x, q.z, rad * .3, s.dmg * 4 * dt); if (end) { this.pr.splice(this.pr.indexOf(q), 1); this.ev({ t: 'kolb', x: r1(q.x), z: r1(q.z), l: q.lv, n: p.n, a: 0, e: 1 }); }
   },
   // пузом вперёд: клиент ведёт рывок, сервер бьёт всех на пути по одному разу
