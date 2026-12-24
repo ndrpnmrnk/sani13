@@ -1,7 +1,7 @@
 import { TIER } from './boss13.js';
 // Маршрут забега и окружение: строится из seed, одинаков у всех.
 import { KIND, kindOf, GAP, PLAN, WOOD, SZ } from './dist17.js'; import { live, deck, FREE18 } from './road18.js';
-export { SZ };
+export { SZ }; import { quad23, pen23, slack23, LINE23, SKIP23 } from './foot23.js';
 export function rng(s) { let a = (s >>> 0) || 1; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 export const RIDE = 340, WAVE = 240, HALF = 9.6, PLAT = -6.4;
 // площадка севернее путей: посёлок с ёлкой или двор мастерской. Поезд стоит, и туда можно выйти
@@ -122,21 +122,31 @@ export function block(seed, i) {
 const SCN = { city: ['c_kast', 'c_fount', 'c_snow', 'c_sani', 'c_elka', 'c_tumba'], forest: ['f_kost', 'f_sova', 'f_lisa', 'f_idol'], ice: ['i_iglu', 'i_ping', 'i_korab', 'i_lunka'], zavod: ['z_robot', 'z_lenta', 'z_shest'], park: ['p_popk', 'p_konfa', 'p_kon', 'c_snow'] };
 // сколько места занимает вещь: полуширина вдоль пути и поперёк. Первыми стоят крупные, мелочь, которая в них упёрлась, не ставится
 export const BIGP = /^(c_|f_|i_|h_|l_|n_|k_|m_|r_musor|r_pen|r_narty|r_arka|r_kosti|r_mish|r_shary|r_mash|z_hall|z_tank|z_robot|z_lenta|z_shest|p_wheel|p_shater|p_karus|p_gorka|p_tir|p_popk|p_konfa|p_kon|cabin|shrine|shack|cliff)/;
+const STEP = [[0, .6], [0, -.6], [.9, 0], [-.9, 0], [0, 1.2], [0, -1.2], [1.7, 0], [-1.7, 0], [1.3, .9], [-1.3, .9], [2.6, 0], [-2.6, 0], [1.8, 1.8], [-1.8, 1.8], [0, 2.4], [3.6, .6], [-3.6, .6], [2.6, 3], [-2.6, 3], [4.8, 0], [-4.8, 0]];
 function tidy(seed, s0, bk, R, out, st) {
   const q = SCN[bk], A = route(seed).arch, N = route(seed).nodes, half = p => { const h = SZ[p.k] || [(RAD[p.k] || .5) + .15, (RAD[p.k] || .5) + .15], t = Math.abs(Math.sin(p.a || 0)) > .7 && !BIGP.test(p.k); return t ? [h[1] * p.sc, h[0] * p.sc] : [h[0] * p.sc, h[1] * p.sc]; };
   if (q) { const i = Math.round(s0 / BLOCK), n = PLAN[out.kd] && out.kd !== 'chasha' ? 1 : 2 + (R() < .55 ? 1 : 0), z0 = bk === 'city' || bk === 'zavod' || bk === 'park' ? 9.5 : 10.4; for (let j = 0; j < n; j++) { const Q = deck(q, seed * 7 + 41), k = Q[((i * 2 + j) % q.length + q.length) % q.length], south = j === 1, h = SZ[k], s = s0 + 6 + (j + .2 + R() * .6) * (BLOCK - 12) / n; if (st(s)) continue; out.p.push({ k, s, z: south ? 9.3 + h[1] + R() * 1.2 : -Math.max(8.1 + h[1], z0) - (bk === 'forest' || bk === 'ice' ? R() * 2.4 : 0), a: (R() - .5) * .7, sc: 1, v: 1 }); } }
   // рынок и подъезд к нему, опоры мостов и стоянки остаются свободными
   const fk = N.filter(n => n.t === 'fork' && n.s < s0 + BLOCK && n.s + 96 > s0);   // обе ветки развилки и та, что уходит в сторону, свободны
-  const mk = N.filter(n => n.t === 'station' && Math.abs(n.s - s0 - 30) < 90), stp = N.filter(n => n.t === 'stop' && Math.abs(n.s - s0 - 30) < 80), ar = A.filter(a => a > s0 - 8 && a < s0 + BLOCK + 8), keep = [], L = out.p.map((p, i) => ({ p, i, o: p.v ? 0 : BIGP.test(p.k) ? 1 : 2 })).sort((a, b) => a.o - b.o || a.i - b.i);
+  const mk = N.filter(n => n.t === 'station' && Math.abs(n.s - s0 - 30) < 90), stp = N.filter(n => n.t === 'stop' && Math.abs(n.s - s0 - 30) < 80), ar = A.filter(a => a > s0 - 8 && a < s0 + BLOCK + 8), keep = [], L = out.p.map((p, i) => ({ p, i, o: p.v ? 0 : BIGP.test(p.k) ? 1 : 2, e: LINE23.test(p.k) ? 1 : 0 })).sort((a, b) => a.o - b.o || b.e - a.e || a.i - b.i);
+  // годится ли место: 0 — да, 1 — занято, можно сдвинуться, 2 — здесь вещи не место
+  const HS = out.b.map(h => quad23(h.k, h.s, h.z ?? -12.8, 0, 1)).filter(Boolean), Q23 = [], fit = (p, o) => {
+    const [w, d] = half(p), z1 = p.z - d, z2 = p.z + d; if (p.s - w < 26 && z1 < 0 || p.s - w < 20 && p.k !== 'lamp' && z1 < HALF - .4 && z2 > 0) return 2;   // вокзал, малярное депо и перрон: здесь ничего лишнего
+    if (o < 2 && !/^(cliff)/.test(p.k) && (p.s - w < s0 - (p.v ? 0 : 3) || p.s + w > s0 + BLOCK + (p.v ? 0 : 3))) { if (p.v) return 2; }
+    if (o === 2 && !/^(cliff|rail|wall|p_zabor|manhole|drift|garage|boat|stack|z_truby)/.test(p.k) && (p.s - w * .8 < s0 || p.s + w * .8 > s0 + BLOCK)) return 2;   // на стыке кварталов соседа не видно, поэтому за край не вылезаем
+    if (mk.some(n => p.s + w > n.s - 31 && p.s - w < n.s + 13 && z2 > -11.7 && z1 < 0) || mk.some(n => p.s + w > n.s - 18 && p.s - w < n.s + 7 && z2 > 0 && z1 < 11.2)) return 2;
+    if (fk.some(n => { const f0 = Math.ceil((n.s + 16) / 4) * 4, Z1 = Math.abs(p.z) - d, Z2 = Math.abs(p.z) + d; for (const s of [p.s - w, p.s, p.s + w]) { const q = s - f0; if (q < 0 || q > 76) continue; const o = off(q); if (Z1 < o + 1.7 && Z2 > o - 1.7 || Z1 < 2 * o + 1.7 && Z2 > 2 * o - 1.7) return true; } return false; })) return 2;
+    if (p.v && stp.some(n => p.s + w > n.s - 38 && p.s - w < n.s + 27 && (Math.abs(p.z) - d < HALF || n.o === 'tree' || n.o === 'boil'))) return 2;
+    if (Math.abs(p.z) > 4 && Math.abs(p.z) - d < 9.4 && ar.some(a => Math.abs(p.s - a) < archW(seed, a) + w + .2)) return 2;
+    if (SKIP23.test(p.k)) return 0; const T = [0, .5].map(m => quad23(p.k, p.s, p.z, p.a || 0, p.sc, m)); if (!T[0]) return 0; const ln = LINE23.test(p.k);
+    if (!ln && !p.v) for (const c of T[0]) if (c[0] < s0 - .1 || c[0] > s0 + BLOCK + .1) return 1;   // за край квартала не вылезаем: соседа отсюда не видно
+    if (z1 < 0) for (const h of HS) if (pen23(T[0], h) > .1) return 1;
+    for (const [k, q] of Q23) { if (Math.abs(k.s - p.s) > 14 || ln && LINE23.test(k.k)) continue; const m = slack23(p.k, k.k); if (pen23(m ? quad23(p.k, p.s, p.z, p.a || 0, p.sc, m) : T[0], m ? quad23(k.k, k.s, k.z, k.a || 0, k.sc, m) : q) > .08) return 1; }
+    if (!ln && keep.some(([k, a, b]) => !/^(cliff|rail|wall|p_zabor|manhole|drift|h_arkag)/.test(k.k) && Math.abs(k.s - p.s) < Math.min(a, .4) + Math.min(w, .4) - .12 && Math.abs(k.z - p.z) < Math.min(b, .4) + Math.min(d, .4) - .12)) return 1; p.T_ = T[0]; return 0;
+  };
   for (const { p, o } of L) {
-    const [w, d] = half(p), z1 = p.z - d, z2 = p.z + d; if (p.s - w < 26 && z1 < 0 || p.s - w < 20 && p.k !== 'lamp' && z1 < HALF - .4 && z2 > 0) continue;   // вокзал, малярное депо и перрон: здесь ничего лишнего
-    if (o < 2 && !/^(cliff)/.test(p.k) && (p.s - w < s0 - (p.v ? 0 : 3) || p.s + w > s0 + BLOCK + (p.v ? 0 : 3))) { if (p.v) continue; }
-    if (o === 2 && !/^(cliff|rail|wall|p_zabor|manhole|drift|garage|boat|stack|z_truby)/.test(p.k) && (p.s - w * .8 < s0 || p.s + w * .8 > s0 + BLOCK)) continue;   // на стыке кварталов соседа не видно, поэтому за край не вылезаем
-    if (mk.some(n => p.s + w > n.s - 31 && p.s - w < n.s + 13 && z2 > -11.7 && z1 < 0) || mk.some(n => p.s + w > n.s - 18 && p.s - w < n.s + 7 && z2 > 0 && z1 < 11.2)) continue;
-    if (fk.some(n => { const f0 = Math.ceil((n.s + 16) / 4) * 4, Z1 = Math.abs(p.z) - d, Z2 = Math.abs(p.z) + d; for (const s of [p.s - w, p.s, p.s + w]) { const q = s - f0; if (q < 0 || q > 76) continue; const o = off(q); if (Z1 < o + 1.7 && Z2 > o - 1.7 || Z1 < 2 * o + 1.7 && Z2 > 2 * o - 1.7) return true; } return false; })) continue;
-    if (p.v && stp.some(n => p.s + w > n.s - 38 && p.s - w < n.s + 27 && (Math.abs(p.z) - d < HALF || n.o === 'tree' || n.o === 'boil'))) continue;
-    if (Math.abs(p.z) > 4 && Math.abs(p.z) - d < 9.4 && ar.some(a => Math.abs(p.s - a) < archW(seed, a) + w + .2)) continue;
-    if (!/^(cliff|rail|wall|p_zabor|manhole|drift|h_arkag)/.test(p.k) && keep.some(([k, a, b]) => !/^(cliff|rail|wall|p_zabor|manhole|drift|h_arkag)/.test(k.k) && Math.abs(k.s - p.s) < a + w - .12 && Math.abs(k.z - p.z) < b + d - .12)) continue;
+    const S0 = p.s, Z0 = p.z, sg = Math.sign(p.z) || 1; let r = fit(p, o); if (r === 1 && !SKIP23.test(p.k)) for (const [x, z] of STEP) { p.s = S0 + x; p.z = Z0 + z * sg; if (Math.abs(p.z) - half(p)[1] < Math.min(8, Math.abs(Z0) - half(p)[1])) continue; if (!(r = fit(p, o)) || r === 2 && x === 0) break; r = 1; }
+    if (r) continue; if (p.T_) { Q23.push([p, p.T_]); delete p.T_; } const [w, d] = half(p);
     keep.push([p, w, d]);
   }
   out.p = keep.map(k => k[0]); out.c = [];
