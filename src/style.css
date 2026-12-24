@@ -218,4 +218,14 @@ table{border-collapse:collapse;font-size:20px}td,th{padding:8px 20px;text-align:
 .slot[hidden]{display:none}
 @media(max-width:1500px){.inv{gap:14px}.inv:has(.v15:not([hidden])) .slot{width:54px;height:54px}.inv:has(.v15:not([hidden])) .slot .pi{width:44px;height:44px}.inv:has(.v15:not([hidden])) .slot:not(.f){width:40px;height:40px}}
 
-.cr15 { grid-column: 1 / -1; margin: 2px 0 0; font-size: 12px; opacity: .55; text-align: right; }
+
+/* 9.3.1: плашки прилавка и находки компактнее, скидка: старая цена зачёркнута, новая крупная */
+.pr.shop{padding:6px 10px 6px 7px;gap:9px;font-size:26px;box-shadow:0 0 0 1.5px var(--brass2)}
+.pr.shop .pc,.pr.shop .pc .pi{width:44px;height:44px}.pr.shop .pc{font-size:32px}
+.pr.shop>div:not(.l2){max-width:236px;white-space:normal}.pr.shop>div:not(.l2) b{display:block;font-size:17px;line-height:1.15}.pr.shop>div:not(.l2) span{display:block;font-size:14px;line-height:1.22;margin-top:2px;text-wrap:pretty}
+.pr.shop .gz{zoom:.8;vertical-align:-3px}
+.pr.shop em{font-size:22px}.pr.shop em.sale{gap:5px;color:#8ff0a4}.pr.shop em.sale u{font-size:27px;font-weight:700}.pr.shop em.sale.no{color:#ff9a86}
+.pr em s{position:relative;margin-right:3px;font-size:19px;font-weight:600;color:#d8c9ae;text-decoration:none}.pr em s::after{content:'';position:absolute;left:-3px;right:-3px;top:48%;height:2px;background:#ff5a44;rotate:-9deg}
+.pr.shop .key{scale:.86}
+.wr13{gap:11px;padding:9px 14px 9px 9px;max-width:min(490px,92vw)}.wr13>img{width:58px;height:58px}.wr13 small{font-size:13px}.wr13 b{font-size:20px}.wr13 span{font-size:15px;line-height:1.25}.wr13 .bfs{margin:4px 0}.wr13.set small{font-size:15px}
+.pi.bad,img.bad{visibility:hidden}
