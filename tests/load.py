@@ -11,10 +11,10 @@ try:
             def h(r):
                 n = r.request.url.split('/')[-1].split('?')[0]; seen[n] = seen.get(n, 0) + 1
                 if name == 'срывы' and len(n) % 3 == 0 and seen[n] < 3: return r.abort()
-                if name == 'зависание' and n in ('deco.glb', 'wolf_c.webp') and seen[n] == 1: held.append(r); return
-                if name == 'файла нет' and n == 'stalls.glb': return r.fulfill(status=404, body='')
+                if name == 'зависание' and n in ('deco.m', 'wolf_c.webp') and seen[n] == 1: held.append(r); return
+                if name == 'файла нет' and n == 'stalls.m': return r.fulfill(status=404, body='')
                 r.continue_()
-            pg.route('**/assets/*.glb*', h); pg.route('**/assets/*.webp*', h); t = time.time(); pg.goto('http://localhost:4197/')
+            pg.route('**/assets/*.m?*', h); pg.route('**/assets/*.webp*', h); t = time.time(); pg.goto('http://localhost:4197/')
             try: pg.wait_for_selector('#go, .lf', timeout=90000); print(name, round(time.time() - t, 1), 'с:', 'открылась' if pg.query_selector('#go') else pg.inner_text('.lf'), '| повторов', sum(v - 1 for v in seen.values()))
             except Exception as e: print(name, 'НЕ ОТКРЫЛАСЬ', str(e)[:80])
             pg.screenshot(path='/tmp/s/load.png'); pg.context.close()

@@ -1,3 +1,4 @@
+import { grab, buf } from './store.js';
 // Звуки синтезируются в браузере. Музыка: свои аранжировки из assets_src/music, у темы спокойный слой и боевой.
 export class Audio {
   constructor() { this.sfx = +(ls('sfx') ?? .8); this.mus = +(ls('mus3') ?? .3); this.vo = +(ls('vo') ?? .8); this.last = {}; this.int = 0; this.step = 0; }
@@ -88,7 +89,7 @@ export class Audio {
   }
   train(v) { const c = this.c; if (!c || c.state !== 'running' || v < .3) return; const t = c.currentTime; if (t < (this.ch || 0)) return; this.ch = t + Math.max(.11, .95 / v); this.cb = ((this.cb || 0) + 1) % 4; this.n(t, .1, this.cb ? 620 : 900, 160, (this.cb ? .07 : .12), 'lowpass', 1, .008); if (this.cb % 2 === 0) this.o(t, .05, 78, 52, .1); }
   // ---- музыка: плавная смена тем, боевой слой по напряжению, приглушение в паузе
-  async load(n) { const M = this.idx ||= await (await fetch(BASE + 'music.json')).json(); if (!M[n]) return null; if (this.bufs.has(n)) return this.bufs.get(n); const get = async f => this.mc.decodeAudioData(await (await fetch(BASE + f + '.mp3')).arrayBuffer()), p = Promise.all([get('m_' + n), M[n].b ? get('m_' + n + '_b') : null]).then(b => ({ b, m: M[n] })); this.bufs.set(n, p); p.catch(() => this.bufs.delete(n)); for (const k of this.bufs.keys()) if (this.bufs.size > 5 && k !== n && k !== this.want && k !== this.cur?.n) this.bufs.delete(k); return p; }
+  async load(n) { const M = this.idx ||= JSON.parse(await (await grab('music.json', 'raw', 1)).text()); if (!M[n]) return null; if (this.bufs.has(n)) return this.bufs.get(n); const get = async f => this.mc.decodeAudioData(await buf(f + '.mp3')), p = Promise.all([get('m_' + n), M[n].b ? get('m_' + n + '_b') : null]).then(b => ({ b, m: M[n] })); this.bufs.set(n, p); p.catch(() => this.bufs.delete(n)); for (const k of this.bufs.keys()) if (this.bufs.size > 5 && k !== n && k !== this.want && k !== this.cur?.n) this.bufs.delete(k); return p; }
   async music(n, force) {
     if (this.want === n && !force) return; this.want = n; if (!this.c) return; const c = this.mc; let q; try { q = await this.load(n); } catch { setTimeout(() => { if (this.want === n) this.want = null; }, 3000); return; } if (!q || this.want !== n || this.cur?.n === n) return; const old = this.cur, t = c.currentTime + .12, fd = old ? 1.1 : .5;
     if (old) { old.g.gain.cancelScheduledValues(t); old.g.gain.setTargetAtTime(0, t, fd / 3); for (const s of old.s) s.stop(t + fd * 2); } const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(1, t + (old ? .25 : 0), fd / 3); g.connect(this.lp); const gb = c.createGain(), ga = c.createGain(); gb.gain.value = 0; ga.connect(g); gb.connect(g);
@@ -98,5 +99,5 @@ export class Audio {
 }
 const VOG = .7;   // голос лежит под ударами, а не поверх них
 const loud = v => v * v / (1 + .7 * v * v);   // запас, чтобы два слоя вместе не упирались в потолок
-const BASE = import.meta.env.BASE_URL + 'assets/';
+
 function ls(k) { try { return localStorage.getItem('sani_' + k); } catch { return null; } }

@@ -1,5 +1,5 @@
 // Картинка к shared/skills22.js: прыжок на ракете, упряжка с оленями, бросок мешка, чудо-мешок Крампуса, танцы врагов, раскалённая турель, горящая отрыжка
-import { Matrix4, Vector3 } from 'three'; import { U } from './gfx.js'; import { mk, rig } from './rig.js'; import { T, E, BOSS, HEROES } from '../shared/data.js'; import { W, LOCO, rear, carX, roofFrom, moveIn, pushOut } from '../shared/train.js'; import { bound, collide, pushSite } from '../shared/route.js'; import { RJ, UPR, MK, DANCE, HOTT } from '../shared/skills22.js'; import { BURP } from '../shared/mihal.js';
+import { Matrix4, Vector3 } from 'three'; import { U } from './gfx.js'; import { mk, rig } from './rig.js'; import { T, E, BOSS, HEROES } from '../shared/data.js'; import { W, LOCO, rear, carX, roofFrom, moveIn, pushOut } from '../shared/train.js'; import { bound, collide, pushSite } from '../shared/route.js'; import { RJ, UPR, MK, DANCE, HOTT } from '../shared/skills22.js'; import { BURP } from '../shared/mihal.js'; import { PES } from '../shared/pes24.js';
 const M = new Matrix4(), A = new Matrix4(), B0 = new Matrix4(), D0 = new Matrix4(), X = new Vector3(), Y = new Vector3(), Z = new Vector3(), P1 = new Vector3(), P2 = new Vector3(), R = Math.random, S = Math.sin, C = Math.cos, PI = Math.PI, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), rr = (a, b) => a + R() * (b - a), sm = x => { x = cl(x, 0, 1); return x * x * (3 - 2 * x); }, back = x => { x = cl(x, 0, 1) - 1; return 1 + 2.4 * x * x * x + 1.4 * x * x; }, angd = (a, b) => Math.atan2(S(a - b), C(a - b)), pick = a => a[R() * a.length | 0];
 const GOLD = [3, 2.2, .8], SNOWC = [.86, .92, 1], VIO = [1.9, .5, 3], ROOF = 4.02, LEGS = [[.46, 1.13, .2, 0, 'ol_ber'], [.46, 1.13, -.2, .55, 'ol_ber'], [-.56, 1.16, .2, 3.3, 'ol_bed'], [-.56, 1.16, -.2, 3.85, 'ol_bed']];
 export const VS22 = {
@@ -15,7 +15,7 @@ export const VS22 = {
   },
   // свой полёт: настоящая баллистика. Ниже крыши поезд не пропускает, выше — перелетаем и садимся на него
   rjStep22(dt, ix, iz, cars, mv, s0) {
-    const L = this.L, q = L.rj, n = cars.length, inn = L.lv === 1; q.t += dt; q.vy -= RJ.g * dt; q.y += q.vy * dt; const k = 1 - Math.exp(-1.9 * dt), sp = inn ? RJ.iv : RJ.v; if (ix || iz) { q.vx += (ix * sp - q.vx) * k; q.vz += (iz * sp - q.vz) * k; }
+    const L = this.L, q = L.rj, n = cars.length, inn = L.lv === 1; q.t += dt; q.vy -= (q.rm && q.vy < 0 ? PES.gd : RJ.g) * dt; q.y += q.vy * dt; const k = 1 - Math.exp(-1.9 * dt), sp = q.rm ? inn ? PES.iv : PES.v : inn ? RJ.iv : RJ.v; if (ix || iz) { q.vx += (ix * sp - q.vx) * k; q.vz += (iz * sp - q.vz) * k; }
     const st = Math.ceil(hyp(q.vx, q.vz) * dt / .25) || 1, hi = carX(roofFrom(cars)).x1 - .15, lo = rear(n) + .15; for (let i = 0; i < st; i++) {
       let nx = L.x + q.vx * dt / st, nz = L.z + q.vz * dt / st;
       if (L.lv === 1) { L.lv = moveIn(L, nx, nz, cars, mv); if (L.lv !== 1) q.y = Math.max(q.y, 0); }
@@ -28,10 +28,10 @@ export const VS22 = {
   // сбили, схватили, сменилась сцена — полёт обрывается сразу, без зависания в воздухе
   rjGuard22(dt) { const L = this.L, me = this.me; L.rjc = Math.max(0, (L.rjc || 0) - dt); if (L.rj && (!me || this.warp || !this.alive() || me.grb || me.jk || me.cn || me.mg || me.hid || me.rid !== undefined || this.cut || this.dock || this.in10 || this.fl18 || !this.fight)) L.rj = null; },
   rjY22(p, v, dt, me, ty) {   // высота героя в кадре: у себя из физики, у друзей та же дуга от события
-    const f = v.fj; if (!f) return; f.t += dt; if (me) { const q = this.L.rj; if (q) { f.y = q.y; f.vy = q.vy; } else return this.rjLand22(p, v, f, me); } else { f.vy -= RJ.g * dt; f.y += f.vy * dt; if (f.vy < 0 && f.y <= ty || f.t > 2.4 || p.down) return this.rjLand22(p, v, f, me); } v.y = f.y;
+    const f = v.fj; if (!f) return; f.t += dt; if (me) { const q = this.L.rj; if (q) { f.y = q.y; f.vy = q.vy; } else return this.rjLand22(p, v, f, me); } else { f.vy -= (f.rm && f.vy < 0 ? PES.gd : RJ.g) * dt; f.y += f.vy * dt; if (f.vy < 0 && f.y <= ty || f.t > 2.4 || p.down) return this.rjLand22(p, v, f, me); } v.y = f.y;
     const g = this.g, u = f.t / f.T; if (u < .45 && R() < dt * 90) g.parts.add({ x: p.x + rr(-.15, .15), y: v.y + .1, z: p.z + rr(-.15, .15), vx: rr(-.6, .6), vy: rr(-3, -1), vz: rr(-.6, .6), s: rr(.2, .34), gs: 1, life: rr(.5, .9), cell: 15, col: [.55, .5, .55], a: .45, rot: R() * 6, tr: 1 }); if (u < .4) for (const s of [-.14, .14]) g.fire.jet(p.x - S(p.a) * s, v.y + .12, p.z + C(p.a) * s, 0, -1, 0, 1.15 * (1 - u * 1.8), .17, p.n * 3 + s * 20, 1.3, undefined, 2.2); if (R() < dt * 45) this.spark(p.x, v.y + .2, p.z, 1, [3, 1.7, .5], p.lv); g.light(p.x, v.y + .6, p.z, 4.5, [2.6 * (1 - u * .6), 1.2 * (1 - u * .6), .4]);
   },
-  rjLand22(p, v, f, me) { v.fj = null; v.ld22 = .28; const l = p.lv; this.puff(p.x, p.z, 12, l ? [.55, .48, .42] : [.86, .9, 1], l); this.g.slash(p.x, p.z, 0, 1.9, 3.14, [1.7, 1.3, .8], 1, .24, 1, this.Y(l) + .2); this.au.play('thud', me ? .8 : .3); if (me) this.shake(.16); },
+  rjLand22(p, v, f, me) { v.fj = null; v.ld22 = .28; const l = p.lv; if (f.rm) v.ld22 = .42; this.puff(p.x, p.z, 12, l ? [.55, .48, .42] : [.86, .9, 1], l); if (!f.rm) this.g.slash(p.x, p.z, 0, 1.9, 3.14, [1.7, 1.3, .8], 1, .24, 1, this.Y(l) + .2); this.au.play('thud', me ? .8 : .3); if (me) this.shake(.16); },
   // поза: толчок, сальто вперёд вокруг пояса, приземление в присед
   rjPose22(p, v, q) {
     const f = v.fj; if (!f) { if (v.ld22 > 0) { v.ld22 -= this.dt; const e = S(cl(v.ld22 / .28, 0, 1) * PI * .5); q.y -= .22 * e; q.l = [.75 * e + (q.l?.[0] || 0) * (1 - e), .55 * e]; q.kl = -1.35 * e; q.kr = -1.2 * e; q.tp = -.35 * e; q.aL = [0, -.6 * e, .5 * e]; } return; }

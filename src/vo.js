@@ -1,7 +1,7 @@
 // Голоса героев. Каждый герой лежит одним файлом, реплики вырезаются по таблице vo.json.
 // Правило тишины: у реплики есть важность, шанс и свой перерыв, а герой после фразы молчит несколько секунд.
-import { TALK } from './vo_lines.js'; import { T, BOSS } from '../shared/data.js';
-const BASE = import.meta.env.BASE_URL + 'assets/vo/', R = Math.random;
+import { buf } from './store.js'; import { TALK } from './vo_lines.js'; import { T, BOSS } from '../shared/data.js';
+const R = Math.random;
 //        важность, шанс, перерыв этой реплики, сколько потом молчать, громкость от и до: кряхтение тихое, разговор обычный, крик громкий
 const K = {
   swing: [0, 1, 14, 0, .26, .5], hurt: [1, .3, 11, 3, .34, .6], streak: [2, .3, 60, 12, .85, 1.05], abl: [2, .22, 32, 9, .6, .85], ult: [5, 1, 3, 10, 1.3, 1.45], low: [3, .9, 110, 10, .6, .75], down: [5, 1, 4, 6, 1, 1.15], up: [4, .8, 12, 9, .7, .85], help: [3, .5, 25, 9, .7, .85],
@@ -16,8 +16,8 @@ export class Vo {
   list() { return this.g.cur?.players || []; }
   has(k) { return !!this.ix?.[k]; }
   crew() { return this.list().filter(p => this.has(p.hero) && !p.down && !p.dead); }
-  async index() { if (this.ip) return this.ip; return this.ip = fetch(BASE + 'vo.json').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => this.ix = j); }
-  load(k) { const A = this.g.au; if (!A.c || !this.ix?.[k] || this.buf[k]) return; this.buf[k] = 1; fetch(BASE + k + '.mp3?' + this.ix[k].v).then(r => r.arrayBuffer()).then(b => (window.OfflineAudioContext ? new OfflineAudioContext(1, 1, 24000) : A.c).decodeAudioData(b)).then(b => this.buf[k] = b).catch(() => { this.buf[k] = 0; this.ip2 = this.t; }); }
+  async index() { if (this.ip) return this.ip; return this.ip = buf('vo/vo.json').then(b => JSON.parse(new TextDecoder().decode(b))).catch(() => ({})).then(j => this.ix = j); }
+  load(k) { const A = this.g.au; if (!A.c || !this.ix?.[k] || this.buf[k]) return; this.buf[k] = 1; buf('vo/' + k + '.mp3').then(b => (window.OfflineAudioContext ? new OfflineAudioContext(1, 1, 24000) : A.c).decodeAudioData(b)).then(b => this.buf[k] = b).catch(() => { this.buf[k] = 0; this.ip2 = this.t; }); }
   // сказать: p игрок, k ключ, o: s зерно одинакового выбора у всех, d задержка
   say(p, k, o = {}) {
     if (!p || !this.has(p.hero) || this.g.au.vo <= 0) return 0; const c = K[k.split('_')[0]], r = o.s === undefined ? R() : hash(o.s), h = this.h(p.hero); if (k === 'swing' && this.t < this.sw) return 0; if (r > (k === 'swing' ? p.hero === 'sneg' ? .02 : .07 : c[1]) || this.t < (h.cd[k] || 0)) return 0;
