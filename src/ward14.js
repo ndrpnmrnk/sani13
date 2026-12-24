@@ -72,9 +72,10 @@ export const UW14 = {
   jackF14(g, me) {
     const e = me?.jk ? g.v.get(me.jk) : null, h = this.h, k = e ? JK20[e.t] : null, r = q => $(q, h.jl20); this.set('j20', k ? me.jk + ':' + e.t : '', v => {
       h.jl20.hidden = h.jr20.hidden = !v; h.jr20.previousElementSibling?.classList.toggle('dim', !!v); if (!v) return; const n = e.t === T.head ? 'snowman' : KEYS[e.t];
-      h.jl20.innerHTML = `<img src="${import.meta.env.BASE_URL}assets/p_${n}.webp" alt=""><div><p class="hp">${I.heart}<i><u></u></i><b></b></p><p class="tm20">${I.sand20}<i><u></u></i><b></b></p></div>`;
+      h.jl20.innerHTML = `<img src="${import.meta.env.BASE_URL}assets/p_${n}.webp" alt=""><div><div class="hearts"></div><p class="tm20">${I.sand20}<i><u></u></i><b></b></p></div>`;
       h.jr20.innerHTML = k.map((q, i) => `<div class="ab" data-j="${i}" title="${JN20[q]}"><div>${I['j_' + q]}</div>${i ? 'ПКМ' : 'ЛКМ'}</div>`).join('') + `<div class="ab" data-j="x" title="Вернуться к медведю"><div>${I.j_back}</div>Пробел</div>`; }); if (!k) return;
-    this.set('j20h', me.jh + '/' + me.jm, v => { r('.hp u').style.width = 100 * me.jh / me.jm + '%'; r('.hp b').textContent = me.jh; r('.hp').classList.toggle('low', me.jh < me.jm * .35); }); this.set('j20t', me.jl.toFixed(1), () => { r('.tm20 u').style.width = 100 * me.jl / JT + '%'; r('.tm20 b').textContent = Math.ceil(me.jl); r('.tm20').classList.toggle('low', me.jl < 3); });
+    { const n = cl(me.jm, 1, 10), q = Math.ceil(me.jh * n * 4 - .01) / 4; this.set('j20h', me.jk + ':' + q + '/' + n, () => { r('.hearts').innerHTML = this.hearts({ hp: q, maxhp: n }); }); }   // те же сердца, что у героя; у громил больше десяти не рисуем, каждое просто весит больше
+    this.set('j20t', me.jl.toFixed(1), () => { r('.tm20 u').style.width = 100 * me.jl / JT + '%'; r('.tm20 b').textContent = Math.ceil(me.jl); r('.tm20').classList.toggle('low', me.jl < 3); });
     const t = (i, x) => this.set('j20' + i, x.toFixed(2), () => { const d = $(`[data-j="${i}"]`, h.jr20); d.style.setProperty('--k', x); d.classList.toggle('r', x >= .99); }); t(0, me.cT); if (k[1]) t(1, me.bT); t('x', 1 - me.jl / JT);
   },
   // подпись над ближайшей лежащей вещью
