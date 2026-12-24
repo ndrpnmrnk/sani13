@@ -93,6 +93,10 @@ npm run dev
 
 Пересобрать модели: `pip install bpy==5.1.2 opencv-python scipy`, затем нужный скрипт из `assets_src`, например `python assets_src/heroes.py`, и в конце `python assets_src/pack.py`.
 
+## Голоса
+
+Клаус, Снегурка и Щелкунчик озвучены в [ElevenLabs](https://elevenlabs.io) (модель Eleven v4, бесплатный план: некоммерческое использование с указанием автора). Тексты лежат в `src/vo_lines.js`, пачки для записи даёт `node assets_src/vo_text.mjs`, нарезку и обработку делает `assets_src/vo.py`, а когда и как часто герой говорит, решает `src/vo.js`.
+
 ## Музыка
 
 Аранжировки собраны скриптом `assets_src/music/songs.py`. Темы в общественном достоянии: «Щедрик» Николая Леонтовича, God Rest Ye Merry Gentlemen, «Танец феи Драже» Чайковского, «В пещере горного короля» Грига, Jingle Bells, Dies irae, Coventry Carol, «Зима» Вивальди (по мотивам), Joy to the World, «Тихая ночь» Грубера, We Three Kings, Veni Emmanuel, Pat-a-pan, «Турецкое рондо» Моцарта, We Wish You a Merry Christmas, траурный марш Шопена, Greensleeves, «Полёт шмеля» Римского-Корсакова, канкан Оффенбаха, Пятая симфония Бетховена. Инструменты: банк сэмплов GeneralUser GS (S. Christian Collins), лицензия разрешает использование в музыке без ограничений.

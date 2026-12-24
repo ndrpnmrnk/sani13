@@ -217,3 +217,5 @@ table{border-collapse:collapse;font-size:20px}td,th{padding:8px 20px;text-align:
 .ar15{margin-left:0;translate:-50% 0;display:grid;justify-items:center;gap:10px;animation:none;white-space:nowrap}.ar15 svg{animation:bl .16s infinite alternate}.ar15 b{display:flex;align-items:center;gap:8px;font:600 24px/1 var(--f);color:var(--bone);text-shadow:0 2px 6px #000}.ar15 .key{height:28px;padding:0 9px}
 .slot[hidden]{display:none}
 @media(max-width:1500px){.inv{gap:14px}.inv:has(.v15:not([hidden])) .slot{width:54px;height:54px}.inv:has(.v15:not([hidden])) .slot .pi{width:44px;height:44px}.inv:has(.v15:not([hidden])) .slot:not(.f){width:40px;height:40px}}
+
+.cr15 { grid-column: 1 / -1; margin: 2px 0 0; font-size: 12px; opacity: .55; text-align: right; }
