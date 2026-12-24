@@ -32,7 +32,7 @@ export const EQ13 = {
   // ---------- вещи на земле ----------
   dropG13(w, x, z, l, fx = x, fz = z, from = null) {
     if (!l) { z = fitZ(this.zn, x, z); if (Math.abs(z) < W + .7 && x > rear(this.train.cars.length) - 1 && x < 8) z = (z < 0 ? -1 : 1) * (W + 1.1); z = cl(z, -HALF, HALF); } else { z = cl(z, -1.7, 1.7); x = Math.min(x, 5.4); }
-    const L = this.pr.filter(q => q.k === 36); if (L.length > 9) this.pr.splice(this.pr.indexOf(L[0]), 1); const q = { id: this.id(), k: 36, g: w, a: gA(w), x, z, v: 0, T: 90, lv: l, nw: .8, by: from ? from.n : -1 }; this.pr.push(q); this.ev({ t: 'drop13', id: q.id, x: r1(x), z: r1(z), y: l, fx: r1(fx), fz: r1(fz), r: EQ[w.k].r }); return q;
+    const L = this.pr.filter(q => q.k === 36); if (L.length > 9) this.pr.splice(this.pr.indexOf(L[0]), 1); const q = { id: this.id(), k: 36, g: w, a: gA(w), x, z, v: 0, T: 20, lv: l, nw: .8, by: from ? from.n : -1 }; this.pr.push(q); this.ev({ t: 'drop13', id: q.id, x: r1(x), z: r1(z), y: l, fx: r1(fx), fz: r1(fz), r: EQ[w.k].r }); return q;
   },
   // награда: n вещей рядом с игроками. На ходу враг остаётся позади, поэтому кладём в поезд
   giftG13(n, q, x, z, l) { const U = this.up(); if (!U.length) return; for (let i = 0; i < n; i++) { const p = U[i % U.length], on = this.moving || x === undefined || Math.abs(x - p.x) > 9, X = on ? p.x + (i % 2 ? 1.2 : -1.2) : x + (i - (n - 1) / 2) * 1.3, Z = on ? p.z : z; this.dropG13(this.find13(q, p), X, Z, on ? p.lv : l || 0, x ?? X, z ?? Z); } },

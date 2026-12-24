@@ -1,2 +1,2 @@
 // Собрано scripts/rules.mjs
-export const RULES = '8ce8fa18';
+export const RULES = '4a37af27';

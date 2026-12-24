@@ -7,7 +7,7 @@ export const I10 = {
   luck(k0) { const L = IL.filter(k => openAt('item', k, this.lvl) && k !== k0); return pick(L); },
   drop10(k, x, z, l, fx = x, fz = z) {
     if (!l) { const o = fitZ(this.zn, x, z); z = o; if (Math.abs(z) < W + .7 && x > rear(this.train.cars.length) - 1 && x < 8) z = (z < 0 ? -1 : 1) * (W + 1.1); z = cl(z, -HALF, HALF); } else { z = cl(z, -1.7, 1.7); x = Math.min(x, 5.4); }
-    const L = this.pr.filter(q => q.k === 21); if (L.length > 7) this.pr.splice(this.pr.indexOf(L[0]), 1); const q = { id: this.id(), k: 21, it: k, a: itA(k), x, z, v: 0, T: 75, lv: l, nw: .7 }; this.pr.push(q); this.ev({ t: 'drop10', id: q.id, k, x: r1(x), z: r1(z), y: l, fx: r1(fx), fz: r1(fz) }); return q;
+    const L = this.pr.filter(q => q.k === 21); if (L.length > 7) this.pr.splice(this.pr.indexOf(L[0]), 1); const q = { id: this.id(), k: 21, it: k, a: itA(k), x, z, v: 0, T: 10, lv: l, nw: .7 }; this.pr.push(q); this.ev({ t: 'drop10', id: q.id, k, x: r1(x), z: r1(z), y: l, fx: r1(fx), fz: r1(fz) }); return q;
   },
   // награда: по вещи на каждого, рядом с игроками, а не сразу в карман
   gift10(n, x, z, l) { const U = this.up(), p = U[0]; for (let i = 0; i < n; i++) { const q = U[i % Math.max(1, U.length)] || p, on = q && (this.moving || x === undefined || Math.abs(x - q.x) > 9), X = on ? q.x + (i % 2 ? 1 : -1) * 1.1 : x + (i - (n - 1) / 2) * 1.1, Z = on ? q.z : z; if (X === undefined) return; this.drop10(this.luck(), X, Z ?? 0, on ? q.lv : l || 0, x ?? X, z ?? Z); } },
