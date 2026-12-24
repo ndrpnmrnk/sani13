@@ -20,7 +20,7 @@ export const G13 = {
     if (p.kom > 0 || p.jk) return false; const a = +m.a || 0, d = cl(+m.d || 5, .5, 11), X = p.x + Math.cos(a) * d, Z = p.z + Math.sin(a) * d; let b = null, bd = 4.6; for (const e of this.en) { if (BOSS.has(e.t) || MINI.has(e.t) || FLY.has(e.t) || NOJ.has(e.t) || e.st === 12 || e.st === 8 || e.st === 5 || e.st === 11 || e.hp <= 0 || e.wt || e.fake || e.ctl || e.lv === 3) continue; const x = ex(e, X), q = hyp(x - X, e.z - Z); if (q < bd && hyp(x - p.x, e.z - p.z) < 13) { bd = q; b = e; } } if (!b) return false;
     this.ev({ t: 'jack13', n: p.n, i: b.id, x0: r1(p.x), z0: r1(p.z), l0: p.lv }); this.later(.34, () => { if (b.hp <= 0 || !this.en.includes(b) || p.down || p.dead) { this.ev({ t: 'back13', n: p.n }); return; } if (b.hg) this.unhug(b.hg); if (b.st === 7 || b.st === 9 || b.st === 10) b.lv = 0; this.jon20(p, b); }); return true;
   },
-  free13(e) { const p = e.ctl; e.ctl = null; this.joff20(e); if (p && lv(p, 'x_rmine') && e.hp > 0 && !e.rm18) { e.rm18 = 1; const x = e.x, z = e.z, l = e.lv; this.later(.25, () => { this.ev({ t: 'boom', x: r1(x), z: r1(z), r: 3, y: l, c: 1, s: 2, n: p.n }); this.quiet9(() => { this.pn = null; this.area(x, z, 3.2, 7 * (1 + .2 * lv(p, 'dmg')), p, 2.4, 3, l); }); if (e.hp > 0) this.hurt(e, 1e3, p, 0, 2, 3); }); } if (p?.jk === e) { p.jk = null; p.aT = Math.max(p.aT, JBACK); } if (e.hp > 0) { e.st = 4; e.stun = 1.1; } this.ev({ t: 'back13', n: p.n, x: r1(e.x), z: r1(e.z), l: e.lv }); },
+  free13(e) { const p = e.ctl; e.ctl = null; this.joff20(e); if (p && lv(p, 'x_rmine') && e.hp > 0 && !e.rm18) { e.rm18 = 1; const x = e.x, z = e.z, l = e.lv; this.later(.25, () => { this.ev({ t: 'boom', x: r1(x), z: r1(z), r: 3, y: l, c: 1, s: 2, n: p.n }); this.quiet9(() => { this.pn = null; this.area(x, z, 3.2, 7 * (1 + .2 * lv(p, 'dmg')), p, 2.4, 3, l); }); if (e.hp > 0) this.hurt(e, 1e3, p, 0, 2, 3); }); } if (p?.jk === e) { p.jk = null; p.aT = Math.max(p.aT, JBACK * this.ST(p).cdK); } if (e.hp > 0) { e.st = 4; e.stun = 1.1; } this.ev({ t: 'back13', n: p.n, x: r1(e.x), z: r1(e.z), l: e.lv }); },
   // Q: медведь скатывается в ком, мелочь налипает, в конце всё разлетается
   komGo(p) { p.kom = KOM; p.kmL = []; p.kmH = new Map(); p.inv = Math.max(p.inv, .4); if (p.clb) this.hurl13(p, p.a, 4); if (p.jk) this.free13(p.jk); for (const q of this.players.values()) if (q.rid === p.n) this.off13(q); },
   kom13(p, dt) {
@@ -34,7 +34,7 @@ export const G13 = {
   bear13(p, s, dt) {
     if (p.rid !== undefined) { const b = this.act().find(q => q.n === p.rid); if (!b || !b.on || b.down || b.dead || b.kom > 0 || b.hero !== 'topt' || p.mg || p.hid > 0) this.off13(p); else { p.x = b.x; p.z = b.z; p.lv = b.lv; } } if (p.hero !== 'topt') { if (p.kom > 0) p.kom = 0; if (p.clb) this.drop13(p); if (p.jk) this.free13(p.jk); return; }
     if (p.kom > 0) return this.kom13(p, dt); if (p.clb && ((p.clb.T -= dt) <= 0 || this.phase === 'station' || this.phase === 'lobby')) this.hurl13(p, p.a, 5);
-    if (p.jk) { if (p.jk.hp <= 0 || !this.en.includes(p.jk)) { p.jk = null; p.aT = Math.max(p.aT, JBACK); this.ev({ t: 'back13', n: p.n }); } else this.bot20(p, s, dt); }
+    if (p.jk) { if (p.jk.hp <= 0 || !this.en.includes(p.jk)) { p.jk = null; p.aT = Math.max(p.aT, JBACK * this.ST(p).cdK); this.ev({ t: 'back13', n: p.n }); } else this.bot20(p, s, dt); }
   },
   drop13(p) { const c = p.clb; if (!c) return; p.clb = null; const e = c.e; e.x = p.x; e.z = p.z; e.lv = p.lv; e.st = 4; e.stun = 1.5; this.en.push(e); },
 };

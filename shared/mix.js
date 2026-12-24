@@ -15,7 +15,7 @@ export const C9 = {
     if (e.hp > 0 && u.exec && !big(e) && e.hp < e.mhp * [0, .15, .25][u.exec]) { e.hp = 0; e.ex9 = 1; this.ev({ t: 'exec', i: e.id, x: r1(e.x), z: r1(e.z), y: e.lv }); }
     if (u.ice && e.hp > 0 && R() < [0, .1, .18][u.ice] * K) this.freeze(e, p, 2); if (u.burn && e.hp > 0 && R() < [0, .22, .38][u.burn] * K) this.ignite(e, p);
     if (u.zap) { p.zpC = (p.zpC || 0) + K; if (p.zpC >= [0, 8, 5][u.zap]) { p.zpC = 0; this.arc(e, p, 2, dmg * .7 + .6); } }
-    this.proc18(p, e, dmg, a, K); if (crit) { if (u.x_storm) this.arc(e, p, 4, dmg * .5 + .5); if (u.x_luck) { p.aT = Math.max(0, p.aT - .5 * Math.min(1, K * 2)); p.sT = Math.max(0, (p.sT || 0) - .5 * Math.min(1, K * 2)); } }
+    this.proc18(p, e, dmg, a, K); if (crit) { if (u.x_storm) this.arc(e, p, 4, dmg * .5 + .5); if (u.x_luck) this.haste22(p, .5); }
   },
   // шансы новых карт считаются здесь же, в perks18.js
   freeze(e, p, t) { if (e.t === T.lampa) return; e.frz = Math.max(e.frz, BOSS.has(e.t) ? t * .3 : t); this.mark(e, 'ice', p); },

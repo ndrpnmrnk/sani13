@@ -1,0 +1,10 @@
+// Как часто в забеге выходят ульты и умения: боты проходят забег, считаем секунды боя между нажатиями. node tests/charge.mjs [игроков] [повторов]
+import { Sim } from '../shared/sim.js'; import { HERO_IDS, stats, HEROES } from '../shared/data.js'; import { run } from './bots.mjs';
+const S = {}, P = Sim.prototype, tick = P.tick, ultimate = P.ultimate, n = +process.argv[2] || 2, K = +process.argv[3] || 2;
+const g = (h, l) => (S[h] ||= {})[l] ||= { f: 0, u: 0, a: 0, k: 0, t: 0 };
+const ability = P.ability; P.ability = function (p, m) { const a = p.aT; ability.call(this, p, m); if (p.aT > a + 1.5) g(p.hero, this.leg < 4 ? 0 : this.leg < 8 ? 1 : 2).a++; };
+P.tick = function (dt) { const o = this.act().map(p => [p, p.aT, p.st.k]); tick.call(this, dt); for (const [p, a, k] of o) { const q = g(p.hero, this.leg < 4 ? 0 : this.leg < 8 ? 1 : 2); q.t += dt; const N = this.en.some(e => e.hp > 0 && Math.abs(e.x - p.x) < 14); if (N) q.f += dt; if (N && p.ult < 100) p._w = (p._w || 0) + dt; if (p.ult >= 100 && p._w) { (q.L ||= []).push(p._w); p._w = 0; }  q.k += p.st.k - k; if (p.ult < (p._o || 0) - 60) q.u++; p._o = p.ult; } };
+for (let r = 0; r < K; r++) for (let i = 0; i < HERO_IDS.length; i += n) run(n, { god: 1, h: Array.from({ length: n }, (_, j) => HERO_IDS[(i + j) % HERO_IDS.length]) });
+for (const h of HERO_IDS) console.log(h.padEnd(6), [0, 1, 2].map(l => { const q = S[h]?.[l]; return q ? `ульта за ${q.L ? q.L.map(v => v | 0).sort((a, b) => a - b).filter((_, i, a) => !i || i === a.length - 1 || i === a.length >> 1).join('/') : '-'}с, умение ${(q.f / Math.max(1, q.a)).toFixed(1).padStart(5)}с, уб/мин ${(q.k / q.f * 60).toFixed(0).padStart(3)}` : '-'; }).join(' | '));
+// границы: без единого удара и в непрерывной рубке, с картами и без
+import { fight22 } from './charge_lim.mjs'; for (const h of HERO_IDS) console.log(h.padEnd(6), 'без ударов', fight22(h, 0, {}), 'с | в гуще', fight22(h, 1, {}), 'с | в гуще с Куражом', fight22(h, 1, { ult: 2 }), 'с | умение', +stats({ hero: h, up: {}, eq: [] }).aCd.toFixed(1), '→', +stats({ hero: h, up: { cd: 3 }, eq: [] }).aCd.toFixed(1), 'с');

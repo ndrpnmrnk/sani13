@@ -1,7 +1,7 @@
 // Шпилька верхом на враге: десять секунд, вдвое больше здоровья, атаки ровно такие, как у самого врага. Медведь в это время ходит и дерётся сам. Подмешивается в Sim.
 import { BOSS, MINI, T, E, lv } from './data.js'; import { canHit, lvR, wall, W, rear, pushOut, moveIn, moveRoof, carX, carC, roofX, roofFrom, nearGap, gapX, panelsOf, TREE } from './train.js'; import { ex } from './use.js'; import { HALF, bound, collide, pushSite, outZ } from './route.js';
 const R = Math.random, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100, angd = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)), big = q => BOSS.has(q.t) || MINI.has(q.t);
-export const JT = 10, JBACK = 6;   // сколько секунд сидит на враге и сколько потом отдыхает
+export const JT = 10, JBACK = 8;   // сколько секунд сидит на враге и сколько потом отдыхает
 // первая атака на ЛКМ, вторая, если она есть у самого врага, на ПКМ
 export const JK20 = { [T.elf]: ['hit'], [T.snowman]: ['snow'], [T.ginger]: ['slam'], [T.mimic]: ['hit'], [T.deer]: ['ram'], [T.head]: ['hit'], [T.wolf]: ['hit'], [T.jack]: ['hit'], [T.treem]: ['slam'], [T.frost]: ['hit'], [T.fuse]: ['blow'], [T.mishka]: ['hug'], [T.fokus]: ['swap', 'blink'], [T.kolya]: ['song'], [T.pauk]: ['hit', 'web'] };
 export const R20 = {
