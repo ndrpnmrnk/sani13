@@ -1,6 +1,6 @@
 // Развилка: две расписные вывески у путей, камера на них, короткие плашки с голосами. И подпись следующей остановки
 import { Matrix4 } from 'three'; import { U } from './gfx.js'; import { mk } from './rig.js'; import { SIG } from '../shared/use.js'; import { I } from './icons.js'; import { WAYS } from '../shared/data.js'; import { COND } from '../shared/run14.js';
-export const off = d => d <= 0 ? 0 : .147 * (Math.min(d, 60) - 7.003 * Math.sin(Math.min(d, 44) / 7.003));   // как расходятся пути
+export { off } from '../shared/route.js'; import { off } from '../shared/route.js';
 const M = new Matrix4(), S = Math.sin, C = Math.cos, R = Math.random, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x));
 const HU = { calm: ['#8fb4ff', [.9, 1.3, 2.4]], rich: ['#7ee0a4', [1, 2.2, 1.2]], dark: ['#ff6a5e', [2.6, .7, .5]], coal: ['#ffab52', [2.4, 1.3, .5]], frost: ['#8fe0ff', [.8, 1.9, 2.6]], med: ['#6fe8cc', [.7, 2.3, 1.8]], bag: ['#c49bff', [1.6, 1, 2.6]], hunt: ['#9fb4e8', [1.1, 1.4, 2.4]], event: ['#ff8f4a', [2.8, 1.1, .4]] };
 // что даёт дорога: now — сразу, way — действует до следующей развилки. Последнее число: 1 хорошо, 0 плохо
