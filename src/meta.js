@@ -1,5 +1,5 @@
 // Прогресс игрока между забегами: бубенцы, герои, костюмы, раскраски.
-import { FREE, HERO_IDS, BOX, OUTFITS, PAINTS, levelOf } from '../shared/data.js'; import { st, SERVER } from './net.js';
+import { FREE, HERO_IDS, BOX, OUTFITS, PAINTS, levelOf } from '../shared/data.js'; import { EQ, EK, CELLS } from '../shared/eq13.js'; import { st, SERVER } from './net.js';
 const D = () => ({ bells: 60, own: [], out: {}, sk: {}, pnt: [0], pt: 0, hero: 'klaus', pity: 0, tut: 0, xp: 0, tro: {}, trd: null, v: 1 });
 export const meta = { d: D() };
 // раскраски до версии 8.6 сняты: за каждую полученную возвращаем бубенцы, один раз
@@ -9,8 +9,19 @@ let tm = 0; export function save() { st.set('meta', JSON.stringify(meta.d)); con
 export async function pull() { const t = st.get('token'); if (!t || !SERVER) return; try { const r = await fetch(SERVER + '/save', { headers: { Authorization: 'Bearer ' + t }, signal: AbortSignal.timeout(6000) }); if (!r.ok) return; let q = await r.json(); if (q && q.v === 1) { q = fresh(q); const m = meta.d, o = {}; for (const k of HERO_IDS) o[k] = [...new Set([...(m.out[k] || []), ...(q.out?.[k] || [])])]; meta.d = { ...D(), ...m, ...q, bells: Math.max(m.bells, q.bells | 0), own: [...new Set([...m.own, ...(q.own || [])])], out: o, pnt: [...new Set([0, ...m.pnt, ...(q.pnt || [])])], tro: Object.fromEntries([...new Set([...Object.keys(m.tro || {}), ...Object.keys(q.tro || {})])].map(k => [k, Math.max(m.tro?.[k] | 0, q.tro?.[k] | 0)])), wd: (m.wd?.t || 0) > (q.wd?.t || 0) ? m.wd : q.wd || m.wd, trd: m.trd && (!q.trd || m.trd.d === new Date().toDateString()) ? m.trd : q.trd || null, tut: m.tut || q.tut, xp: Math.max(m.xp | 0, q.xp | 0) }; if (!owned(meta.d.hero)) meta.d.hero = 'klaus'; } save(); } catch { } }
 export const owned = k => FREE.includes(k) || meta.d.own.includes(k);
 export const pack = () => ({ own: meta.d.own, sk: meta.d.sk, pt: meta.d.pt, hero: meta.d.hero, eq: meta.d.wd?.w || null, lvl: levelOf(meta.d.xp)[0] });
+// склад вещей в сохранении: w надето дома, c ячейки, run с чем сейчас в пути, ret что вернули из брошенного забега
+export const wd = () => { const d = meta.d; let q = d.wd; if (!q || !Array.isArray(q.c)) q = d.wd = { w: [null, null, null], c: [], run: null, ret: null, t: 0 }; if (q.c.length !== CELLS) q.c = Array.from({ length: CELLS }, (_, i) => q.c[i] || null); return q; };
+// ---------- подарок ----------
+// Повторов нет: облик и раскраска выпадают только новые. Когда в разделе всё собрано, его доля делится между остальными.
+// Экипировка только редкая и легендарная, с полным запасом заездов: обычную и так находят в пути
+const W = { hero: .08, outfit: .38, paint: .2, rare: .25, leg: .09 }, KINDS = Object.keys(W);
+const pool = () => { const m = meta.d, room = wd().c.includes(null), gear = r => { const L = EK.filter(k => EQ[k].r === r), n = L.filter(k => !wd().c.concat(wd().w).some(w => w?.k === k)); return n.length ? n : L; };
+  return { hero: HERO_IDS.filter(k => !owned(k)), outfit: HERO_IDS.filter(owned).flatMap(k => [1, 2].filter(i => !(m.out[k] || []).includes(i)).map(i => [k, i])), paint: PAINTS.map((_, i) => i).filter(i => i && !m.pnt.includes(i)), rare: room ? gear(1) : [], leg: room ? gear(2) : [] }; };
+// честные шансы следующего подарка: их же видит игрок
+export function odds(P = pool()) { if (P.hero.length && meta.d.pity + 1 >= BOX.pity) return { hero: 1, outfit: 0, paint: 0, rare: 0, leg: 0 }; const n = KINDS.reduce((a, k) => a + (P[k].length ? W[k] : 0), 0); return Object.fromEntries(KINDS.map(k => [k, n && P[k].length ? W[k] / n : 0])); }
 export function openBox(rnd = Math.random) {
-  const m = meta.d; if (m.bells < BOX.price) return null; m.bells -= BOX.price; m.pity++; const left = HERO_IDS.filter(k => !owned(k)); let r = rnd(), t = r < BOX.odds.hero || m.pity >= BOX.pity ? 'hero' : r < BOX.odds.hero + BOX.odds.outfit ? 'outfit' : 'paint'; let out;
-  if (t === 'hero') { m.pity = 0; if (left.length) { const k = left[rnd() * left.length | 0]; m.own.push(k); out = { t, k }; } else t = 'outfit'; }
-  if (t === 'outfit') { const a = HERO_IDS.filter(owned).flatMap(k => [1, 2].map(i => [k, i])), [k, i] = a[rnd() * a.length | 0], dup = (m.out[k] || []).includes(i); if (!dup) m.out[k] = [...(m.out[k] || []), i]; out = { t, k, i, n: OUTFITS[k][i - 1], dup }; } if (t === 'paint') { const i = 1 + (rnd() * (PAINTS.length - 1) | 0), dup = m.pnt.includes(i); if (!dup) m.pnt.push(i); out = { t, i, dup }; } if (out.dup) m.bells += BOX.dup; save(); return out;
+  const m = meta.d, P = pool(), O = odds(P); if (m.bells < BOX.price || !KINDS.some(k => O[k])) return null; m.bells -= BOX.price; m.pity++;
+  let r = rnd(), t; for (const k of KINDS) if (O[k]) { t = k; if ((r -= O[k]) < 0) break; } const q = P[t][rnd() * P[t].length | 0]; let out;
+  if (t === 'hero') { m.pity = 0; m.own.push(q); out = { t, k: q }; } else if (t === 'outfit') { const [k, i] = q; m.out[k] = [...(m.out[k] || []), i]; out = { t, k, i, n: OUTFITS[k][i - 1] }; } else if (t === 'paint') { m.pnt.push(q); out = { t, i: q }; }
+  else { const c = wd(), l = EQ[q].l[1]; c.c[c.c.indexOf(null)] = { k: q, l, m: l }; c.t = Date.now(); out = { t: 'gear', k: q, l, r: EQ[q].r }; } save(); return out;
 }

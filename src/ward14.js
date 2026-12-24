@@ -1,6 +1,6 @@
 // Гардероб: личный склад на 15 ячеек. В нём только то, что привезли из забегов. Вещи надевают перетаскиванием, на герое их видно сразу.
 // Здесь же находки на земле, перетаскивание для книги на Tab, стеллаж в гримёрке и что остаётся после забега
-import { Matrix4 } from 'three'; import { U } from './gfx.js'; import { mk } from './rig.js'; import { I } from './icons.js'; import { EQ, EK, CELLS, gK, good13 } from '../shared/eq13.js'; import { GB } from '../shared/data.js'; import { trk14, TK14 } from '../shared/hero13.js'; import { meta, save, pack } from './meta.js'; import { HUB } from './world6.js';
+import { Matrix4 } from 'three'; import { U } from './gfx.js'; import { mk } from './rig.js'; import { I } from './icons.js'; import { EQ, EK, CELLS, gK, good13 } from '../shared/eq13.js'; import { GB } from '../shared/data.js'; import { trk14, TK14 } from '../shared/hero13.js'; import { meta, save, pack, wd } from './meta.js'; import { HUB } from './world6.js';
 const A_ = import.meta.env.BASE_URL + 'assets/', M = new Matrix4(), R = Math.random, S = Math.sin, C = Math.cos, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), rr = (a, b) => a + R() * (b - a), $ = (s, r) => r.querySelector(s);
 export const RN = ['Обычная', 'Редкая', 'Легендарная'], RC = ['#cbb894', '#7fc4ff', '#ffc53d'], SN14 = ['Спина', 'Ноги', 'Пояс'], SELL = [3, 6, 12]; const GLOW = [[1.7, 1.5, 1.1], [.6, 1.5, 3], [3.2, 2.1, .5]];
 export const eqPic = k => `<img class="pi" src="${A_}i_e_${k}.webp" alt="" draggable="false">`, legs = n => `${n} ${n === 1 ? 'заезд' : 'заезда'}`, pips = w => `<i class="stc">${Array.from({ length: w.m }, (_, i) => `<s class="${i < w.l ? 'f' : ''}"></s>`).join('')}</i>`;
@@ -9,8 +9,6 @@ export const buffs = k => Object.entries(GB[k] || {}).map(([a, v]) => { const [i
 // карточка вещи: имя, редкость, прибавка, что умеет, сколько осталось
 export const card14 = (w, foot = '') => { const E = EQ[w.k]; return `<div class="th14" style="--r:${RC[E.r]}">${eqPic(w.k)}<div><b>${E.n}</b><small>${RN[E.r]}, ${SN14[E.s].toLowerCase()}</small></div></div><div class="bfs">${buffs(w.k)}</div><span>${E.d}</span><small class="lf14">${pips(w)}Хватит на ${legs(w.l)}</small>${foot ? `<small class="ft14">${foot}</small>` : ''}`; };
 export const tile14 = (w, q, n = '') => `<button class="c14 ${w ? w.l === 1 ? 'last' : '' : 'no'}" data-q="${q}" ${w ? `style="--r:${RC[EQ[w.k].r]}"` : ''} aria-label="${w ? EQ[w.k].n : n || 'Пусто'}">${w ? eqPic(w.k) + pips(w) : ''}</button>`;
-// склад в сохранении: w надето дома, c ячейки, run с чем сейчас в пути, ret что вернули из брошенного забега
-export const wd = () => { const d = meta.d; let q = d.wd; if (!q || !Array.isArray(q.c)) q = d.wd = { w: [null, null, null], c: [], run: null, ret: null, t: 0 }; if (q.c.length !== CELLS) q.c = Array.from({ length: CELLS }, (_, i) => q.c[i] || null); return q; };
 const keep = () => { wd().t = Date.now(); save(); }, put = (q, w) => { const i = q.c.indexOf(null); if (i < 0) { meta.d.bells += SELL[EQ[w.k].r]; return false; } q.c[i] = w; return true; }, sig = L => JSON.stringify((L || []).map(w => w && [w.k, w.l, w.m]));
 export const G14 = {
   // ---------- что едет с нами и что остаётся после забега ----------

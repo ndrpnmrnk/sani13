@@ -229,3 +229,7 @@ table{border-collapse:collapse;font-size:20px}td,th{padding:8px 20px;text-align:
 .pr.shop .key{scale:.86}
 .wr13{gap:11px;padding:9px 14px 9px 9px;max-width:min(490px,92vw)}.wr13>img{width:58px;height:58px}.wr13 small{font-size:13px}.wr13 b{font-size:20px}.wr13 span{font-size:15px;line-height:1.25}.wr13 .bfs{margin:4px 0}.wr13.set small{font-size:15px}
 .pi.bad,img.bad{visibility:hidden}
+
+/* подарок: пять строк шансов и карточка экипировки */
+.od{gap:11px;width:min(360px,34vw)}.od div{font-size:18px;padding-bottom:10px}.od div svg{font-size:30px}.od div b{font-size:23px}.od div b svg{font-size:24px;display:block}.od div em{font-style:normal;font-size:15px;color:#a89a83}.od .nil{opacity:.55}
+.rs.gear{max-width:min(430px,38vw)}.rs.gear b{color:var(--c);font-size:clamp(38px,4.6vw,64px)}.rs.gear .rr{color:var(--c)}.rs.gear p{margin:4px 0;font-size:19px;line-height:1.35;color:var(--bone)}.rs.gear small{display:flex;align-items:center;gap:10px;font-size:16px;color:#cfc3ae}.rs.gear .bfs{margin:6px 0 2px}
