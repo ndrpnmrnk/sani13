@@ -79,6 +79,7 @@ export function hero(h, v, q, p, me, dt, G) {
   if (v.pick > 0) { v.pick -= dt; const e = env(1 - v.pick / .3); P.tp -= .5 * e; P.rz -= .5 * e; P.lz -= .5 * e; P.kl -= .6 * e; P.kr -= .6 * e; P.up -= .14 * e; K = 420; }
   if (p.shield) { P.el = P.er = 1.05; P.ly = .55; P.ry = -.55; P.tp = -.16; P.kl = P.kr = -.35; P.up = -.08; K = 360; }
   if (p.spin) { v.spin += dt * 21; q.a = p.a + v.spin; P.tw = P.hy = 0; P.tp = .06; P.rz = P.lz = .15; P.ry = -.35; P.er = P.el = -.1; P.l0 = .35; P.l1 = -.35; P.kl = P.kr = -.3; }
+  if (!p.spin && !p.mid && !(v.wh > 0) && v.spin) { const r = 6.2832 - v.spin % 6.2832; if (r < .06 || r > 6.22) v.spin = 0; else { v.spin = v.spin % 6.2832 + Math.min(r, dt * (5 + r * 5)); q.a = p.a + v.spin; } }   // докручивается до прицела, а не прыгает
   if (v.wh > 0) { v.wh -= dt; v.spin += dt * 30; q.a = p.a + v.spin; P.lz = P.rz = .5; P.el = P.er = -.1; P.ly = -.9; P.ry = .9; P.up = .1; }
   if (v.ut > 0) { v.ut -= dt; const e = env(cl(1 - v.ut / .5, 0, 1) * .85 + .1); P.lz = P.rz = 1.35 * e; P.el = P.er = .5 * e; P.ly = .5 * e; P.ry = -.5 * e; P.tp = .2 * e; P.hz = .35 * e; P.up = .12 * e; K = 420; D = 20; }
   if (me && G.L.dash > 0 || v.dsh > 0) { v.dsh -= dt; P.tp = -.42 * f; P.tr = .3 * side; P.l0 = .8; P.l1 = -.8; P.kl = -.7; P.kr = -.7; P.up = -.1; K = 520; }

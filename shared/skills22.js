@@ -31,7 +31,8 @@ export const S22 = {
   },
   // ---------- Клаус: раскрутил мешок и отпустил ----------
   sackT22(p, m) {
-    const s = this.ST(p), t = s.spin - p.spin; if (t < .28) return; const a = +m.a || 0, k = Math.min(1, t / 1.25), D = cl(+m.d || 6, 3.5, 11), q = this.path22(p.x, p.z, p.lv, a, D), b = q.hit ? Math.min(1.8, .5 + (D - q.d) * .3) : 0, B = b ? this.path22(q.x, q.z, q.l, a + PI, b) : q; p.spin = 0; p.inv = Math.max(p.inv, .35);
+    const s = this.ST(p), t = s.spin - p.spin; if (t < .28) { p.sq22 = +m.d || 6; return; } p.sq22 = 0;   // нажали рано: мешок вылетит, как только раскрутится. Сам он вылетает в конце кружения
+    const a = +m.a || 0, k = Math.min(1, t / 1.25), D = cl(+m.d || 6, 3.5, 11), q = this.path22(p.x, p.z, p.lv, a, D), b = q.hit ? Math.min(1.8, .5 + (D - q.d) * .3) : 0, B = b ? this.path22(q.x, q.z, q.l, a + PI, b) : q; p.spin = 0; p.inv = Math.max(p.inv, .35);
     const d1 = q.d / 16, d2 = b ? .26 : 0; this.ev({ t: 'sak22', n: p.n, x0: r2(p.x), z0: r2(p.z), x1: r2(q.x), z1: r2(q.z), x2: r2(B.x), z2: r2(B.z), l0: p.lv, l1: q.l, d1: r2(d1), d2, a: r2(a), k: r1(k) }); this.fx.push({ k: 'sak22', T: d1 + d2 + .3, t: 0, p, x0: p.x, z0: p.z, x1: q.x, z1: q.z, x2: B.x, z2: B.z, l0: p.lv, l: q.l, d1, d2, a, w: k, hs: new Set() });
   },
   sakF22(f, dt) {

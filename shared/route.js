@@ -15,7 +15,7 @@ export function setZone(seed, k, s) { route(seed).zs.push({ k, s }); bc.clear();
 export const BELT = { x0: -27, x1: 12.5, z: -8.6 }, TIR = [[-25, -7.6], [-18, 7.4], [-11.5, -8.2], [-4, 7.8], [2.6, -8], [9.5, 7.2], [14.2, -5.6], [-30, 4], [16.5, 3.4], [-19, -8.4]];
 const belts = (seed, s) => route(seed).nodes.some(n => n.o === 'belt' && s > n.s - 34 && s < n.s + 19);
 const c1 = (x, a, b) => Math.max(a, Math.min(b, x));
-let HZ = HALF; export const wide29 = v => { HZ = v ? 21 : HALF; };   // хаб шире дороги: на арене снаряды и прыжки не упираются в край
+let HZ = HALF; export const wide29 = v => { HZ = v ? 28 : HALF; };   // хаб шире дороги: на арене снаряды и прыжки не упираются в край
 export function fitZ(zn, x, z, m = 0) { if (z > HZ - m) return HZ - m; if (z >= -HALF + m) return z; return zn && x > ZX0 && x < ZX1 ? Math.max(ZZ, z) : -HALF + m; }
 export function bound(zn, o, m = 0) { if (o.z >= -HALF + m || !zn || o.x < ZX0 - .8 || o.x > ZX1 + .8) { o.z = c1(o.z, -HALF + m, HZ - m); return; } o.x = c1(o.x, ZX0 + .4, ZX1 - .4); o.z = Math.max(ZZ, o.z); }
 export const outZ = (zn, x, z, m) => z > HZ + m || z < (zn && x > ZX0 - m && x < ZX1 + m ? ZZ : -HALF) - m;
@@ -159,7 +159,7 @@ function tidy(seed, s0, bk, R, out, st) {
   for (const [p, w, d] of keep) { if (Math.abs(p.z) - d > HALF + .5) continue; if (p.k === 'car') out.c.push([p.s - 1.2, p.z, .8], [p.s, p.z, .85], [p.s + 1.2, p.z, .8]); else if (p.k === 'h_arkag') out.c.push([p.s - 3.2, p.z, .2], [p.s + 3.2, p.z, .2]); else if (p.v && p.k !== 'l_most') { const r = Math.min(w, d), m = Math.max(1, Math.ceil(w / r)); for (let j = 0; j < m; j++) out.c.push([p.s + (m > 1 ? (j / (m - 1) * 2 - 1) * (w - r) : 0), p.z, r]); } else if (RAD[p.k]) out.c.push([p.s, p.z, RAD[p.k] * p.sc]); }
 }
 const bc = new Map(); export function getBlock(seed, i) { const k = seed + ':' + i; let b = bc.get(k); if (!b) { b = block(seed, i); bc.set(k, b); if (bc.size > 60) bc.delete(bc.keys().next().value); } return b; }
-export function collide(seed, S, o, r) { if (HZ > HALF && o.z > 4 && o.x < -29) return; const s = S + o.x, i = Math.floor(s / BLOCK); for (let j = i - 1; j <= i + 1; j++) for (const c of getBlock(seed, j).c) { const dx = s - c[0], dz = o.z - c[1], R = r + c[2], q = dx * dx + dz * dz; if (q < R * R && q > 1e-6) { const d = Math.sqrt(q), k = (R - d) / d; o.x += dx * k; o.z += dz * k; } } }
+export function collide(seed, S, o, r) { if (HZ > HALF && (o.z > 4 && o.x < -29 || Math.abs(o.z) > 11)) return; const s = S + o.x, i = Math.floor(s / BLOCK); for (let j = i - 1; j <= i + 1; j++) for (const c of getBlock(seed, j).c) { const dx = s - c[0], dz = o.z - c[1], R = r + c[2], q = dx * dx + dz * dz; if (q < R * R && q > 1e-6) { const d = Math.sqrt(q), k = (R - d) / d; o.x += dx * k; o.z += dz * k; } } }
 // изгибы и холмы: только для картинки, на правила не влияют
 const hd = new Map();
 export function heading(seed) { let h = hd.get(seed); if (h) return h; const R = rng(seed * 131 + 5), a = Array.from({ length: 5 }, (_, i) => [.0075 + i * .0062 + R() * .004, R() * 6.28, (.0074 - i * .001) * (.7 + R() * .6)]), b = Array.from({ length: 3 }, (_, i) => [.011 + i * .009 + R() * .004, R() * 6.28, 2.1 / (1 + i)]);

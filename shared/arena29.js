@@ -5,12 +5,11 @@ export const AR = { x: -40.8, z: 13, a: 8.4, b: 8.4 };
 const R = Math.random, PI = Math.PI, C = Math.cos, S = Math.sin, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100, pick = a => a[R() * a.length | 0];
 export const GT = (() => { const t = PI / 6, n = [C(t) / AR.a, S(t) / AR.b], l = hyp(...n); return { t, x: AR.x + C(t) * AR.a, z: AR.z + S(t) * AR.b, n: [n[0] / l, n[1] / l] }; })(), POST29 = [1, -1].map(s => [GT.x - GT.n[1] * 2 * s, GT.z + GT.n[0] * 2 * s]);
 export const ell29 = (x, z) => hyp((x - AR.x) / AR.a, (z - AR.z) / AR.b), inAr = (x, z, k = 1) => ell29(x, z) < k;
-// ограда по кругу: внутрь и наружу только через арку, вокруг неё глубокий снег. o сдвигается, если зашёл в брёвна
+// ограда по кругу: внутрь и наружу только через ворота. o сдвигается, если зашёл в брёвна
 export function walkAr(o, r = .42) {
   if (o.x > -31.5 || o.x < -57.5 || o.z < 4.3) return; const dx = o.x - GT.x, dz = o.z - GT.z, u = dx * GT.n[0] + dz * GT.n[1], w = -dx * GT.n[1] + dz * GT.n[0], gate = Math.abs(w) < 2 && Math.abs(u) < 1.3;
   for (const [x, z] of POST29) { const a = o.x - x, b = o.z - z, d = hyp(a, b), q = .42 + r; if (d < q && d > 1e-6) { o.x += a * (q - d) / d; o.z += b * (q - d) / d; } }
   if (gate) return; const a = (o.x - AR.x) / AR.a, b = (o.z - AR.z) / AR.b, d = hyp(a, b) || 1e-6, t = Math.atan2(b, a), m = (.2 + r) * hyp(AR.b * C(t), AR.a * S(t)) / (AR.a * AR.b); if (Math.abs(d - 1) < m) { const k = (d < 1 ? 1 - m : 1 + m) / d; o.x = AR.x + a * k * AR.a; o.z = AR.z + b * k * AR.b; }
-  if (d >= 1 && o.x < -32.4 && o.z > 4.4) { const k = cl(u, 0, 4), cx = GT.x + GT.n[0] * k, cz = GT.z + GT.n[1] * k, e = hyp(o.x - cx, o.z - cz), c = e - 1.9; if (c <= 0) return; const p = -32.4 - o.x, q = o.z - 4.4; if (c < p && c < q) { o.x += (cx - o.x) * c / e; o.z += (cz - o.z) * c / e; } else if (q < p) o.z = 4.4; else o.x = -32.4; }
 }
 // расстановки: точки в долях радиуса, m — как двигаются, b — где большой
 const ring = (n, r, o = 0) => Array.from({ length: n }, (_, i) => [C(o + i / n * 2 * PI) * r, S(o + i / n * 2 * PI) * r]);
