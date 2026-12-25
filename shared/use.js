@@ -1,7 +1,7 @@
 // Что сделает клавиша E. Одна функция для сервера и подсказок на экране.
-import { pick24 } from './split24.js'; import { canLift } from './eq13.js'; import { TREE, W, FURN, COALBOX, DEP, nearGap, panelsOf, carC, carX, carAt, closed, gapX, fuRect, TL, tailX } from './train.js'; import { ELKA, RUB, MOUNT, CEH } from './route.js'; import { capOf, FURN_UP, BUNK_UP, FU, lv } from './data.js';
+import { pick24 } from './split24.js'; import { pick26, lift26 } from './npc26u.js'; import { canLift } from './eq13.js'; import { TREE, W, FURN, COALBOX, DEP, nearGap, panelsOf, carC, carX, carAt, closed, gapX, fuRect, TL, tailX } from './train.js'; import { ELKA, RUB, MOUNT, CEH } from './route.js'; import { capOf, FURN_UP, BUNK_UP, FU, lv } from './data.js';
 // кучи угля: на угольной вылазке три, каждая кончается; на остальных одна запасная. [x, z, сколько осталось, номер]
-export const piles = o => !o || o.k === 'clean' ? [] : o.k === 'coal' || o.k === 'gnt' ? (o.nests || []).map((q, i) => [q.x, q.z, q.hp, i]).filter(q => q[2] > .001) : [o.k === 'belt' || o.k === 'tir' ? [-13.4, 6.6, 1, -1] : [-9.2, -7.9, 1, -1]];
+export const piles = o => !o || o.k === 'clean' ? [] : o.k === 'coal' || o.k === 'gnt' ? (o.nests || []).map((q, i) => [q.x, q.z, q.hp, i]).filter(q => q[2] > .001) : [o.k === 'belt' || o.k === 'tir' ? [-13.4, 6.6, 1, -1] : o.k === 'budka' ? [-9.2, -5.7, 1, -1] : [-9.2, -7.9, 1, -1]];
 export const pileAt = (o, p) => piles(o).sort((a, b) => hyp(a[0] - p.x, a[1] - p.z) - hyp(b[0] - p.x, b[1] - p.z))[0] || null;
 export const CARRY = 4, hyp = Math.hypot, carryOf = p => CARRY + 2 * lv(p, 'back');
 export const SIG = [[33.4, -7.9], [33.4, 7.9]];   // вывески развилки: у левого и правого пути, впереди паровоза
@@ -16,17 +16,17 @@ const lant13 = (w, p) => { const o = w.obj; if (o?.k !== 'tun' || o.done || !o.h
 const ride = (w, p) => { if (p.mg || p.carry || p.hold || p.hero === 'topt' || p.down || !/^(ride|stop|boss|tut)$/.test(w.phase)) return null; for (const q of w.players) if (q.hero === 'topt' && q.n !== p.n && !q.down && !q.dead && !(q.kom > 0) && !q.hid && q.lv === p.lv && hyp(q.x - p.x, q.z - p.z) < 1.7 && !w.players.some(o => o.rid === q.n)) return { k: 'ride', q }; return null; };   // сесть к медведю на спину
 // подвязать ветки ёлки: нужен «Садовый набор», TRIM гаек из кассы за единицу прочности
 export const TRIM = 10;
-const trim14 = (w, p) => p.lv === 1 && !p.mg && !p.down && w.hp !== undefined && w.mods?.u_trim && w.hp < w.max - 1 && w.bank >= TRIM && hyp(p.x - TREE.x, p.z - TREE.z) < 2.3 ? { k: 'trim' } : null;
+const trim14 = (w, p) => p.lv === 1 && !p.mg && !p.down && w.hp !== undefined && w.mods?.u_trim && w.hp < w.max - 1 && w.bank >= TRIM && TREE.q && hyp(p.x - TREE.x, p.z - TREE.z) < 2.3 ? { k: 'trim' } : null;
 // уголь из рук в турель-самовар: чью угодно, если она ещё не раскалена
 const stoke22 = (w, p) => { if (!(p.coal > 0) || p.mg || p.hold || p.carry || p.down) return null; let b = null, bd = 1.7; for (const q of w.tur || w.pr || []) { if (w.tur ? q.sn || q.ht > 1.5 : q.k !== 5 || q.fd) continue; const d = hyp(q.x - p.x, q.z - p.z); if (q.lv === p.lv && d < bd) { bd = d; b = q; } } return b ? { k: 'stoke', q: b } : null; };
-export function pickUse(w, p) { if (p.cn) return p.cn === 1 ? { k: 'coff' } : null; const u = pick24(w, p) || pas13(w, p) || pick0(w, p) || stoke22(w, p) || cann13(w, p) || lant13(w, p) || ride(w, p) || (canLift(w, p) ? { k: 'lift' } : null) || trim14(w, p); if (u || p.mg || !p.item || !w.pr) return u; let b = null, bd = 1.5; for (const q of w.pr) if (q.k === 21 && q.lv === p.lv) { const d = hyp(q.x - p.x, q.z - p.z); if (d < bd) { bd = d; b = q; } } return b ? { k: 'swap', q: b } : u; }
+export function pickUse(w, p) { if (p.cn) return p.cn === 1 ? { k: 'coff' } : null; const u = pick24(w, p) || pas13(w, p) || pick26(w, p) || pick0(w, p) || stoke22(w, p) || cann13(w, p) || lant13(w, p) || ride(w, p) || (canLift(w, p) ? { k: 'lift' } : null) || trim14(w, p) || lift26(w, p); if (u || p.mg || !p.item || !w.pr) return u; let b = null, bd = 1.5; for (const q of w.pr) if (q.k === 21 && q.lv === p.lv) { const d = hyp(q.x - p.x, q.z - p.z); if (d < bd) { bd = d; b = q; } } return b ? { k: 'swap', q: b } : u; }
 function pick0(w, p) {   // w: phase, cars, pan[], mods, stock, players, obj, stalls
   const n = w.cars.length, P = panelsOf(w.cars), CR = carryOf(p); if (p.mg) return fixAt(w, p, P);   // за пулемётом E чинит стену рядом, встать — F
   if (p.rid !== undefined) return { k: 'offr' }; for (const q of w.players) if (q.down && q !== p && q.n !== p.n && q.lv === p.lv && hyp(q.x - p.x, q.z - p.z) < 1.9) return { k: 'revive', q };
   if (p.lv === 0 && w.obj?.k === 'belt' && !w.obj.done) { let b = -1, bd = 1.75; w.obj.nests.forEach((q, i) => { const d = hyp(q.x - p.x, q.z - p.z); if (q.hp > 0 && (q.max ?? (q.hp > .9 ? 1 : 2.5)) === 1 && d < bd) { bd = d; b = i; } }); if (b >= 0) return { k: 'grab', i: b }; }
   const m = w.obj && !w.obj.done ? w.obj : null, tl = TL.o > .8;
   if (m && p.lv === 0 && m.parts) {
-    if (m.k === 'boil' && p.hold) { for (const q of MOUNT) if (hyp(p.x - q[0], p.z - q[1]) < 2) return { k: 'mount' }; } if (m.k === 'boil' && m.st === 2 && hyp(p.x - MOUNT[1][0], p.z - MOUNT[1][1]) < 2.4) return { k: 'crank' };
+    if ((m.k === 'boil' || m.k === 'klad') && p.hold) { for (const q of MOUNT) if (hyp(p.x - q[0], p.z - q[1]) < 2) return { k: 'mount' }; } if (m.k === 'boil' && m.st === 2 && hyp(p.x - MOUNT[1][0], p.z - MOUNT[1][1]) < 2.4) return { k: 'crank' };
     if (m.k === 'tree') { if (p.hold && hyp(p.x - ELKA[0], p.z - ELKA[1]) < 4) return { k: 'mount' }; if (m.st === 0 && hyp(p.x - 1.2, p.z + 12.8) < 2.6) return { k: 'talk' }; if (m.st === 2 && hyp(p.x - RUB[0], p.z - RUB[1]) < 2.1) return { k: 'rub' }; }
     if (!p.hold && m.st === 1) for (let i = 0; i < m.parts.length; i++) { const q = m.parts[i]; if (!q.s && hyp(q.x - p.x, q.z - p.z) < 2 && !(m.k === 'boil' && !m.hot && q.x < CEH.gate[0] && q.x > -8 && q.z < -18.5 && p.x > CEH.gate[2] - .1)) return { k: 'ptake', i }; }
   }

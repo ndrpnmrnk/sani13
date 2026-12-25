@@ -1,22 +1,25 @@
 // Вокзал с комнатами, депо и сцепка вагона, трофеи на поезде, новые эффекты героев
-import { Matrix4 } from 'three'; import { U } from './gfx.js'; import { mk } from './rig.js'; import { W, DEP, carC, carX, rear } from '../shared/train.js'; import { T, TROPHY } from '../shared/data.js'; import { meta } from './meta.js';
+import { Matrix4 } from 'three'; import { U } from './gfx.js'; import { mk } from './rig.js'; import { W, DEP, carC, carX, rear } from '../shared/train.js'; import { T, TROPHY } from '../shared/data.js'; import { meta } from './meta.js'; import { HOME, OPN, in26, lim26, floor26, walk26 } from './dvor26.js';
 const R = Math.random, rr = (a, b) => a + R() * (b - a), hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), M = new Matrix4(), S25 = Math.sin, sm = x => { x = cl(x, 0, 1); return x * x * (3 - 2 * x); };
 export const HUB = { x: -3, z: -9.4, dress: -7.6, tele: 7.6, mid: 6, stage: 6.6 };   // середина порога; комнаты слева и справа, вглубь -z
-export const DEPOT = { hero: [HUB.x + HUB.dress, HUB.z - 5.6], phone: [HUB.x + HUB.tele, HUB.z - 7.2], eq: [HUB.x - 8.9, HUB.z - 2.35], box: [-18, -5.6], paint: [13.9, -8.2], news: [HUB.x + 8.75, HUB.z - 2.45], go: [5.7, -5.1] };
-export const HI = { hero: 'mask', phone: 'group', eq: 'coat', box: 'gift', paint: 'brush', news: 'news', go: 'train', cards: 'shop' };
+export const DEPOT = { hero: [HUB.x + HUB.dress, HUB.z - 5.6], phone: [HUB.x + HUB.tele, HUB.z - 7.2], eq: [HUB.x - 8.9, HUB.z - 2.35], box: [-18, -5.6], paint: [-27.3, -8.2], news: [HUB.x + 8.75, HUB.z - 2.45], go: [5.7, -5.1] };
+export const HI = { hero: 'mask', phone: 'group', eq: 'coat', box: 'gift', paint: 'brush', news: 'news', go: 'train', cards: 'shop', mash: 'train', sad: 'elka', str: 'lever' };
+// стойки жителей появляются вместе с ними: место у стола перед хозяином
+export const TALK26 = { mash: [HOME.mash.x - 5, HOME.mash.z - 2.35], sad: [HOME.sad.x, HOME.sad.z - 4], str: [HOME.str.x, HOME.str.z - 1.1] };
+export const spots26 = () => { for (const k in TALK26) if (OPN[k]) DEPOT[k] = TALK26[k]; else delete DEPOT[k]; return DEPOT; };
 export const TRO = [[12, 's_stag', -2.55, 9.35], [5, 's_boss', -.85, 9.35], [14, 's_table', .85, 9.35], [15, 's_clock', 2.55, 9.35], [28, 'hlop', -3.18, 8.2], [29, 'pups', 3.18, 8.2], [30, 'kukl', -3.18, 7.05], [31, 'metel', 3.18, 7.05], [33, 'vagon', -3.18, 5.9], [13, 's_rival', 3.18, 5.9]];   // маленькая комната трофеев за аркой
 export const SLOT = k => [HUB.x + HUB.tele - 1.86 + 1.24 * k, 2.3, HUB.z - HUB.mid - 3.5];   // рамки игроков на доске телеграфа
 const SEG = [[-11.7, 0, -1.55, 0], [1.55, 0, 11.7, 0], [-11.3, 0, -11.3, 10.2], [11.3, 0, 11.3, 10.2], [-11.3, 9.95, 11.3, 9.95], [-3.9, 4.6, -3.9, 10], [3.9, 4.6, 3.9, 10], [-3.9, 4.95, -1.55, 4.95], [1.55, 4.95, 3.9, 4.95], [HUB.dress - 2.3, 9.5, HUB.dress + 2.3, 9.5], [HUB.dress + 3.1, 4.6, HUB.dress + 3.1, 8.6], [-9.95, .35, -9.95, 4.25], [-10.65, 4.6, -10.65, 6.2], [-10.65, 7.3, -10.65, 8.9], [HUB.tele - 2.1, 8.55, HUB.tele + 2.1, 8.55], [9.85, 1.15, 9.85, 3.75], [10.9, 4.6, 10.9, 8.2]];
 const CIR = [[HUB.dress - 2.38, 8.1, .28], [HUB.dress - 2.38, 5.4, .28], [HUB.tele - 2.7, 4.8, .5], [HUB.tele - 2.7, 7.4, .5], [HUB.tele - 2.75, 6.1, .4], [-2.75, 4, .34], [2.75, 4, .34],  ...TRO.map(q => [q[2], q[3], .5])];
-export const PD = { x: 13.9, z: -6.6, t: -12.3, w: 4.6, d: 10.4 };   // малярное депо: ворота к перрону, внутри поворотный круг
+export const PD = { x: -27.3, z: -6.6, t: -12.3, w: 4.6, d: 10.4 };   // малярное депо: ворота к перрону, внутри поворотный круг
 export const inDep = (x, z) => z < PD.z + .1 && z > PD.z - PD.d && Math.abs(x - PD.x) < PD.w;
 const PSEG = [[-4.6, 0, -1.95, 0], [1.95, 0, 4.6, 0], [-4.6, 0, -4.6, 10.4], [4.6, 0, 4.6, 10.4], [-4.6, 9.6, 4.6, 9.6], [3.95, 1.6, 3.95, 3.5], [-3.95, 1.6, -3.95, 3.5]];
 export function hubWalk(o, r = .42) {
-  o.x = cl(o.x, -22.4, 18.4); const X = o.x - HUB.x, inB = Math.abs(X) < 11.4; const inP = inDep(o.x, o.z); if (!inB && !inP && o.z < -10.4) o.z = -10.4; if (o.z > -5) return;
+  { const [a, b] = lim26(); o.x = cl(o.x, a, b); } walk26(o, r); const X = o.x - HUB.x, inB = Math.abs(X) < 11.4; const inP = inDep(o.x, o.z); const k26 = in26(o.x, o.z); if (!inB && !inP && !k26 && o.z < -10.4) o.z = -10.4; if (o.z > -5 || k26) return;
   const cir = (x, z, q) => { const dx = o.x - x, dz = o.z - z, d = hyp(dx, dz); if (d < q + r && d > 1e-6) { o.x += dx * (q + r - d) / d; o.z += dz * (q + r - d) / d; } }; cir(-18, -9, 2.5); cir(PD.x, PD.t, 3.1); cir(5.7, -6.7, 1);
   for (const [Q, ox, oz] of [[SEG, HUB.x, HUB.z], [PSEG, PD.x, PD.z]]) for (const [a, b, c, d] of Q) { const x0 = ox + a, z0 = oz - b, dx = c - a, dz = -(d - b), k = cl(((o.x - x0) * dx + (o.z - z0) * dz) / (dx * dx + dz * dz), 0, 1), px = o.x - x0 - dx * k, pz = o.z - z0 - dz * k, q = hyp(px, pz); if (q < r + .14 && q > 1e-6) { const m = (r + .14 - q) / q; o.x += px * m; o.z += pz * m; } } for (const c of CIR) cir(HUB.x + c[0], HUB.z - c[1], c[2]); o.z = Math.max(o.z, -19.4);
 }
-export const inHub = (x, z) => z < HUB.z + .1 && Math.abs(x - HUB.x) < 11.4, inRoom = (x, z) => inHub(x, z) || inDep(x, z);
+export const inHub = (x, z) => z < HUB.z + .1 && Math.abs(x - HUB.x) < 11.4, inRoom = (x, z) => inHub(x, z) || inDep(x, z) || !!in26(x, z); export { floor26, in26 };
 const GOLD = [2.8, 2, .6]; export const PCOL = [[.7, .16, .16], [.95, .5, .6], [.35, .7, 1], [.9, .65, .2], [.75, .2, .1], [.25, .4, .9], [.6, .25, .1]];
 export const W6 = {
   // ---------- вокзал ----------
@@ -25,7 +28,7 @@ hub(o, L) {
     H.add('h_low', mk(M, X, 0, Z)); F.add('h_floor', mk(M, X, -.025, Z)); F.add('h_wall', mk(M, X, 0, Z)); if (!op) { H.add('h_front', M); H.add('h_roof', mk(M, X, this.hubO * 4, Z)); }
     if (op || Math.abs(this.g.fx - X) < 28) { if (view !== 'hero') I.add('r_dress', mk(M, X + HUB.dress, 0, Z - HUB.mid)); I.add('r_tele', mk(M, X + HUB.tele, 0, Z - HUB.mid)); I.add('r_hall', mk(M, X, 0, Z)); if (view !== 'hero') this.wardr13(o, L); const won = meta.d.tro || {}; for (const [k, p, x, y] of TRO) { I.add('plinth', mk(M, X + x, 0, Z - y)); const w = won[k]; if (w && this.tro13x(k, X + x, Z - y, t)) continue; B.trophy.add(w ? p : 's_veil', mk(M, X + x, 1.14, Z - y, 0, w ? Math.sin(t * .5 + k) * .5 : 0, 0, w ? .92 : .8), 0); if (w && op && R() < this.dt * 2) this.g.parts.add({ x: X + x + rr(-.4, .4), y: rr(1.2, 2.2), z: Z - y + .2, vx: 0, vy: .3, vz: 0, s: .05, life: 1, cell: 10, col: GOLD, a: .9, add: 1 }); }
       if (op && this.roster) for (let k = 0; k < Math.min(4, this.roster.list.length); k++) { const q = SLOT(k); this.g.parts.now({ x: o + q[0], y: 2.98, z: q[2] + .06, s: .2 + .015 * Math.sin(t * 4 + k), cell: 10, col: [.6, 2.6, 1.1], a: .9, add: 1 }); } }
-    if (view !== 'box') I.add('shop_g', mk(M, o - 18, .0, -8.4)); this.paintDep(o, view, dep, lob, L);
+    if (view !== 'box') I.add('shop_g', mk(M, o - 18, .0, -8.4)); this.paintDep(o, view, dep, lob, L); if (view !== 'hero' && view !== 'box') this.yard26(o, L);
     this.post25(o, lob, L); if (op) B.hub25.add('vesti', mk(M, X + 10.2, .2, Z - 2.45, 0, -Math.PI / 2)); if (!op) for (const x of [-10, -3, 4]) L.push([X + x + 3, 3, Z + 1.6, 7.5, [1.6, 1.05, .55]]); else L.push([X + HUB.dress, 3.4, Z - 6, 8, [2.1, 1.5, .95]], [X, 3.4, Z - 3.6, 7.5, [1.9, 1.45, .9]], [X + HUB.tele, 3.4, Z - 6, 8, [1.75, 1.6, 1.15]], [X, 3, Z - 8.6, 5.5, [1.5, 1.5, 1.0]], [X + HUB.dress, 2.4, Z - 9, 4, [2, 1.4, .7]], [X + HUB.tele - 1.6, 2, Z - 8.7, 3.2, [.6, 1.8, .9]]);
     if (view !== 'box') L.push([o - 18, 2.6, -6.2, 6, [1.9, .8, 1.9]]);  if (!dep && R() < this.dt * 3) this.g.parts.add({ x: X + 8, y: 6.8, z: Z - 6, vx: rr(-.2, .3), vy: 1.1, vz: 0, s: .3, gs: .9, life: 2.4, cell: 15, col: [.35, .36, .44], a: .35, rot: R() * 6, vr: .3 });
   },
@@ -38,7 +41,7 @@ hub(o, L) {
   // малярное депо: сам дом, круг с поездом, лампы; крыша и ворота уходят, когда кто-то внутри
   paintDep(o, view, dep, lob, L) {
     const B = this.g.B, D = B.pdep, X = o + PD.x, t = U.uTime.value, dt = this.dt, see = view === 'paint' || !dep && lob && this.mode === 'play' && (inDep(this.L.x, this.L.z) || Math.abs(this.L.x - PD.x) < 9 && this.cur?.players.some(p => p.n !== this.mn && inDep(p.x, p.z))) ? 1 : 0; this.pdO = (this.pdO || 0) + (see - (this.pdO || 0)) * Math.min(1, dt * 10); if (view === 'paint') this.pdO = 1; const op = this.pdO > .5;
-    for (const p of ['d_floor', 'd_wall', 'd_in']) D.add(p, mk(M, X, p === 'd_floor' ? -.02 : 0, PD.z)); if (!op) { D.add('d_front', mk(M, X, 0, PD.z)); D.add('d_roof', mk(M, X, this.pdO * 4, PD.z)); L.push([X, 3, PD.z + 1.6, 7, [1.7, 1.1, .55]]); if (o <= -60) return; }
+    for (const p of ['d_floor', 'd_wall', 'd_in']) D.add(p, mk(M, X, p === 'd_floor' ? -.02 : 0, PD.z)); if (!op) { D.add('d_front', mk(M, X, 0, PD.z)); D.add('d_roof', mk(M, X, this.pdO * 4, PD.z)); L.push([X, 3, PD.z + 1.6, 7, [1.7, 1.1, .55]]); if (o <= -30) return; }
     const v = view === 'paint' ? .32 : .16; this.pdA = (this.pdA ?? .5) + dt * v * (this.pdV ?? 1); const a = this.pdA; D.add('d_turn', mk(M, X, .02, PD.t, 0, a, 0)); this.miniTrain(X, .33, PD.t, a, .238, 4.4); if (op) { L.push([X, 4.4, PD.t + 2.4, 8, [2.3, 1.9, 1.35]], [X - 3.2, 2.6, PD.t - 2, 5.5, [1.3, 1.05, .8]], [X + 3.2, 2.6, PD.t - 2, 5.5, [1.2, 1.1, 1]], [X, 3.2, PD.z - 1.6, 5.5, [1.6, 1.1, .6]]); if (R() < dt * 2.2) { const s = R() < .5 ? 1 : -1; this.g.parts.add({ x: X + 3.1 * s, y: 2.35, z: PD.t + 1.5, vx: -s * rr(.6, 1.2), vy: rr(-.3, .1), vz: -rr(.1, .5), s: .08, gs: .5, life: .9, cell: 15, col: PCOL[this.g.pt || 0], a: .3, drag: 1.5, rot: R() * 6 }); } }
   },
   // поезд-игрушка: паровоз и один вагон в текущей раскраске, off — где его середина

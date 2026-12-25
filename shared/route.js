@@ -1,4 +1,4 @@
-import { TIER } from './boss13.js';
+import { TIER } from './boss13.js'; import { SITE26, opt, REG, BRK, EVK } from './mest26.js';
 // Маршрут забега и окружение: строится из seed, одинаков у всех.
 import { KIND, kindOf, GAP, PLAN, WOOD, SZ } from './dist17.js'; import { live, deck, FREE18 } from './road18.js';
 export { SZ }; import { quad23, pen23, rel23, LINE23, SKIP23 } from './plant23.js';
@@ -6,7 +6,7 @@ export function rng(s) { let a = (s >>> 0) || 1; return () => { a |= 0; a = a + 
 export const RIDE = 340, WAVE = 240, HALF = 11.4, NARR = 9.6, DEEP = 1.8, PLAT = -6.4;
 // площадка севернее путей: посёлок с ёлкой или двор мастерской. Поезд стоит, и туда можно выйти
 export const ZX0 = -30, ZX1 = 25, ZZ = -29.4, EL = [1.2, -12.8], ELKA = [-3, -17.6], RUB = [3.4, -15.2], MOUNT = [[-3.6, -3.2], [-.4, -3.2], [2.9, -3.2]];
-const zones = seed => { const r = route(seed); return r.zs.length ? r.nodes.filter(n => n.o === 'tree').map(n => ({ k: 'tree', s: n.s })).concat(r.zs) : r.nodes.filter(n => n.o === 'tree').map(n => ({ k: 'tree', s: n.s })); };
+const zones = seed => { const r = route(seed), L = r.nodes.filter(n => n.o === 'tree' || n.o in SITE26).map(n => ({ k: n.o, s: n.s })); return r.zs.length ? L.concat(r.zs) : L; };
 export const zoneAt = (seed, S) => zones(seed).find(q => Math.abs(q.s - S) < 1.5) || null;
 export const inZone = (seed, s) => zones(seed).some(q => s > q.s + ZX0 - 4 && s < q.s + ZX1 + 4);
 export const zonesNear = (seed, S, d = 70) => zones(seed).filter(q => Math.abs(q.s - S) < d);
@@ -28,7 +28,7 @@ export const SITE = {
     box: [[-16.8, -21.6], [10.6, -21.6], [-18.2, -13]] },
   boil: { m: 'yard', p: [['sarai', -13.4, -23.6, 0], ['mertv', 6.6, -22.4, .06], ['kran', 13.2, -18.8, .5], ['ceh', -3.2, -17.8, 0], ['grud', 14, -25, 1.2], ['bak', 13.6, -26.8, 0], ['bak', -21, -26, 0], ['kol', 8.6, -14.2, .4], ['bochki', 10.8, -12.4, 0], ['bochki', -19.8, -14.8, 1], ['kol', -18.4, -13.4, 0], ...[-19, -15, -11, 11.4, 15.4].map(x => ['zabor', x, x < 0 ? -11.2 : -11.4, 0]), ...[-7, -3, 1, 5, 9].map(x => ['zabor', x, -26.8, 0])],
     cr: [[13.2, -18.8, 1.2], [13.6, -26.8, 1.3], [8.6, -14.2, .6], [10.8, -12.4, .85], [-19.8, -14.8, .85], [-18.4, -13.4, .6], [-13.8, -22.6, .5]], rc: [[-18.4, -26, -8.4, -23.4], [-18.4, -25.6, -17.9, -21.6], [-8.9, -25.6, -8.4, -21.6], [2.8, -23.6, 10.4, -21.1], ...CEH.rc, [-21, -11.5, -9, -11], [9.4, -11.7, 17, -11.2]],
-    box: [[-11.8, -20.6], [10.6, -20.2], [-15.6, -16.2], [14.2, -14.6], [5.6, -17.2], [-20.4, -20.2], [4.6, -13], [-11.2, -13.4]] } };
+    box: [[-11.8, -20.6], [10.6, -20.2], [-15.6, -16.2], [14.2, -14.6], [5.6, -17.2], [-20.4, -20.2], [4.6, -13], [-11.2, -13.4]] }, ...SITE26 };
 export function pushSite(zn, o, r) {
   if (!zn || o.z > -10.4) return; const q = SITE[zn.k]; for (const c of q.cr) { const dx = o.x - c[0], dz = o.z - c[1], R = r + c[2], d = dx * dx + dz * dz; if (d < R * R && d > 1e-6) { const s = Math.sqrt(d), k = (R - s) / s; o.x += dx * k; o.z += dz * k; } }
   for (const c of zn.k === 'boil' && !zn.g ? [...q.rc, CEH.gate] : q.rc) { const a = o.x - c[0] + r, b = c[2] + r - o.x, e = o.z - c[1] + r, f = c[3] + r - o.z; if (a <= 0 || b <= 0 || e <= 0 || f <= 0) continue; const m = Math.min(a, b, e, f); if (m === a) o.x = c[0] - r; else if (m === b) o.x = c[2] + r; else if (m === e) o.z = c[1] - r; else o.z = c[3] + r; }
@@ -50,9 +50,9 @@ export function spots(n) {
 const busy = (seed, s, z) => route(seed).nodes.some(n => n.t === 'stop' && Math.abs(n.s - s) < 38 && (n.o === 'cart' ? z > 2.4 && s < n.s + 20 : spots(n).p.some((q, i) => { const B = n.o === 'gnt' || n.o === 'pas' && !i; return Math.abs(n.s + q[0] - s) < (B ? 6 : 2.8) && Math.abs(q[1] - z) < (B ? 4 : 2.8); })));
 const cache = new Map();
 export function route(seed) {
-  let r = cache.get(seed); if (r) return r; const R = rng(seed * 31 + 7), sh = a => { a = a.slice(); for (let i = a.length; i-- > 1;) { const j = R() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }, nodes = [], bio = []; let s = 60;
+  let r = cache.get(seed); if (r) return r; const O = opt(seed), R = rng(O.s * 31 + 7), sh = a => { a = a.slice(); for (let i = a.length; i-- > 1;) { const j = R() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }, nodes = [], bio = []; let s = 60;
   // пять краёв: город первый, остальные в случайном порядке. Боссы идут по тирам: один лёгкий, два средних, два сильных
-  const b = ['city', ...sh(['forest', 'ice', 'zavod', 'park'])], t2 = sh(TIER[1]), t3 = sh(TIER[2]), BK = [sh(TIER[0])[0], t2[0], t2[1], t3[0], t3[1]];
+  const b0 = sh(['forest', 'ice', 'zavod', 'park']), b = ['city', ...(O.r ? [REG[O.r], ...b0.filter(k => k !== REG[O.r])] : b0)], t2 = sh(TIER[1]), t3 = sh(TIER[2]), BK = [sh(TIER[0])[0], t2[0], t2[1], t3[0], t3[1]];
   // вылазки идут без повторов подряд; у фабрики и парка своё событие, ёлка ждёт один раз за забег
   let q = [], last = 'coal', tree = 0; const ev = (k, i, own) => { if (own && (k === 'zavod' || k === 'park')) return last = k === 'zavod' ? 'belt' : 'tir'; if (i && !tree) { tree = 1; return last = 'tree'; } if (!q.length) q = sh(['coal', 'switch', 'nest', 'barr', 'cart', 'pas', 'gnt']); let o = q.pop(); if (o === last) { q.unshift(o); o = q.pop(); } return last = o; };
   // чем дальше, тем длиннее перегон: от 340 до 510 метров
@@ -62,7 +62,10 @@ export function route(seed) {
   let was = ''; const take = L => L.splice(Math.max(0, L.findIndex(q => !(was.endsWith('fM') && q[0] === 'f'))), 1)[0];   // две развилки подряд не нужны
   b.forEach((k, i) => { const s0 = s, P = !i ? T1[0] : i === 4 ? hf.has(4) ? take(FE) : PL.find(q => q.endsWith('bM')).slice(0, 4) : hf.has(i) ? take(FK) : PL.find(q => q !== T1[0]); if (!hf.has(i) && i) PL.splice(PL.indexOf(P), 1); was = P; let ls = 0, own = 0, pr = '';
     for (const c of P) { if (pr === 'b' && 'mM'.includes(c)) s += 120; else go(c === 'f' ? .75 : pr && P.indexOf('b') < 3 && P.indexOf('b') >= 0 && P.length > 4 ? .86 : 1); if (c === 's') { put('stop', { o: !i && !own ? 'coal' : ev(k, i, !own && i), ...(ls < 2 && !(P.indexOf('m') < P.indexOf('b') && own) ? { L: 1 } : {}) }); own = 1; ls++; } if (c === 'm') { const f = P.indexOf('b') > P.indexOf('m'); put('station', f ? { L: 1 } : {}); } if (c === 'f') put('fork', { m: 0 }); if (c === 'b') put('boss', { k: BK[i], L: 1 }); if (c === 'M') put('station', { big: 1 }); pr = c; }
+    if (O.b && i === 1) { go(.9); put('stop', { o: BRK[O.b] }); }   // тайная ветка: в конце второго края
     if (i === 4) { s += 120 + 560; put('win'); } bio.push({ k, s0: i ? s0 + 30 : -400, s1: s + 30 }); });
+  // житель в беде: вместо одной из обычных вылазок второго или третьего края
+  if (O.n) { const L = nodes.filter(n => n.t === 'stop' && n.s > bio[1].s0 && n.s < bio[3].s1 && !['tree', 'belt', 'tir', ...BRK].includes(n.o)), q = L[rng(O.s * 53 + 3)() * Math.min(2, L.length) | 0] || nodes.find(n => n.t === 'stop' && n.s > bio[1].s0); if (q) q.o = EVK[O.n]; }
   bio.at(-1).s1 = 1e9; const arch = []; nodes.forEach((n, i) => { const a = i ? nodes[i - 1].s : 0; if (i && n.s - a > 200) { const k = 1 + (R() * 2 | 0) + (i > 5 ? 1 : 0); for (let j = 0; j < k; j++) arch.push(a + 110 + (j + .2 + R() * .5) * (n.s - a - 190) / k); } }); r = { nodes, bio, arch, len: s, ext: [], zs: [] }; cache.set(seed, r); if (cache.size > 6) cache.delete(cache.keys().next().value); return r;
 }
 export function extend(seed, ni, S, d = 60) { const r = route(seed); for (let i = ni; i < r.nodes.length; i++) r.nodes[i].s += d; for (const b of r.bio) { if (b.s0 > S + 60) b.s0 += d; if (b.s1 > S && b.s1 < 1e8) b.s1 += d; } r.arch = r.arch.map(a => a > S + 60 ? a + d : a); r.len += d; for (const q of r.zs) if (q.s > S + 60) q.s += d; bc.clear(); }
@@ -133,12 +136,12 @@ function tidy(seed, s0, bk, R, out, st) {
   const mk = N.filter(n => n.t === 'station' && Math.abs(n.s - s0 - 30) < 90), stp = N.filter(n => n.t === 'stop' && Math.abs(n.s - s0 - 30) < 80), ar = A.filter(a => a > s0 - 8 && a < s0 + BLOCK + 8), keep = [], L = out.p.map((p, i) => ({ p, i, o: p.v ? 0 : BIGP.test(p.k) ? 1 : 2, e: LINE23.test(p.k) ? 1 : 0 })).sort((a, b) => a.o - b.o || b.e - a.e || a.i - b.i);
   // годится ли место: 0 — да, 1 — занято, можно сдвинуться, 2 — здесь вещи не место
   const HS = out.b.map(h => quad23(h.k, h.s, h.z ?? -12.8, 0, 1)).filter(Boolean), Q23 = [], fit = (p, o) => {
-    const [w, d] = half(p), z1 = p.z - d, z2 = p.z + d; if (p.s - w < 26 && z1 < 0 || p.s - w < 20 && p.k !== 'lamp' && z1 < HALF - .4 && z2 > 0) return 2;   // вокзал, малярное депо и перрон: здесь ничего лишнего
+    const [w, d] = half(p), z1 = p.z - d, z2 = p.z + d; if (p.s - w < 42 && z1 < 0 || p.s - w < 20 && p.k !== 'lamp' && z1 < HALF - .4 && z2 > 0) return 2;   // вокзал, малярное депо и перрон: здесь ничего лишнего
     if (o < 2 && !/^(cliff)/.test(p.k) && (p.s - w < s0 - (p.v ? 0 : 3) || p.s + w > s0 + BLOCK + (p.v ? 0 : 3))) { if (p.v) return 2; }
     if (o === 2 && !/^(cliff|rail|wall|p_zabor|manhole|drift|garage|boat|stack|z_truby)/.test(p.k) && (p.s - w * .8 < s0 || p.s + w * .8 > s0 + BLOCK)) return 2;   // на стыке кварталов соседа не видно, поэтому за край не вылезаем
     if (mk.some(n => p.s + w > n.s - 31 && p.s - w < n.s + 13 && z2 > -11.7 && z1 < 0) || mk.some(n => p.s + w > n.s - 18 && p.s - w < n.s + 7 && z2 > 0 && z1 < 11.2)) return 2;
     if (fk.some(n => { const f0 = Math.ceil((n.s + 16) / 4) * 4, Z1 = Math.abs(p.z) - d, Z2 = Math.abs(p.z) + d; for (const s of [p.s - w, p.s, p.s + w]) { const q = s - f0; if (q < 0 || q > 76) continue; const o = off(q); if (Z1 < o + 1.7 && Z2 > o - 1.7 || Z1 < 2 * o + 1.7 && Z2 > 2 * o - 1.7) return true; } return false; })) return 2;
-    if (p.v && stp.some(n => p.s + w > n.s - 38 && p.s - w < n.s + 27 && (Math.abs(p.z) - d < HALF || n.o === 'tree' || n.o === 'boil'))) return 2;
+    if (p.v && stp.some(n => p.s + w > n.s - 38 && p.s - w < n.s + 27 && (Math.abs(p.z) - d < HALF || n.o === 'tree' || n.o === 'boil' || n.o in SITE26))) return 2;
     if (Math.abs(p.z) > 4 && Math.abs(p.z) - d < 9.4 && ar.some(a => Math.abs(p.s - a) < archW(seed, a) + w + .2)) return 2;
     if (SKIP23.test(p.k)) return 0; const T = [quad23(p.k, p.s, p.z, p.a || 0, p.sc)]; if (!T[0]) return 0; const ln = LINE23.test(p.k);
     if (!ln && !p.v) for (const c of T[0]) if (c[0] < s0 - .1 || c[0] > s0 + BLOCK + .1) return 1;   // за край квартала не вылезаем: соседа отсюда не видно

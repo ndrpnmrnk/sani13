@@ -28,21 +28,21 @@ export const X14 = {
   },
   cd14(k) { return this.phase !== 'lobby' && !!this.cond?.includes(k); },
   // crs: [{ k, n, f }]: какая, сколько станций осталось (99 — до конца), f — началась на этой станции, её не считаем
-  curse14(k, n) { if (!COND[k]) return; const t = this.train, L = this.crs ||= [], q = L.find(z => z.k === k), f = this.phase === 'stop' || this.phase === 'station' ? 1 : 0; if (q) { q.n = Math.max(q.n, n); q.f = f; } else { this.crs = [...L, { k, n, f }]; if (k === 'frag') { t.max = 50; t.hp = Math.max(1, t.hp / 2); } } this.cond = this.crs.map(z => z.k); this.ev({ t: 'crs14', k, n, on: 1 }); this.roster(); },
-  worn14() { const t = this.train, off = []; this.crs = (this.crs || []).filter(q => { if (q.f) { q.f = 0; return true; } if (q.n > 90 || --q.n > 0) return true; off.push(q.k); return false; }); this.cond = this.crs.map(z => z.k); for (const k of off) { if (k === 'frag') { t.max = 100; t.hp = Math.min(100, t.hp * 2); } this.ev({ t: 'crs14', k, n: 0, on: 0 }); } },
+  curse14(k, n) { if (!COND[k]) return; const t = this.train, L = this.crs ||= [], q = L.find(z => z.k === k), f = this.phase === 'stop' || this.phase === 'station' ? 1 : 0; if (q) { q.n = Math.max(q.n, n); q.f = f; } else { this.crs = [...L, { k, n, f }]; if (k === 'frag') { t.max = this.max26() / 2; t.hp = Math.max(1, t.hp / 2); } } this.cond = this.crs.map(z => z.k); this.ev({ t: 'crs14', k, n, on: 1 }); this.roster(); },
+  worn14() { const t = this.train, off = []; this.crs = (this.crs || []).filter(q => { if (q.f) { q.f = 0; return true; } if (q.n > 90 || --q.n > 0) return true; off.push(q.k); return false; }); this.cond = this.crs.map(z => z.k); for (const k of off) { if (k === 'frag') { t.max = this.max26(); t.hp = Math.min(t.max, t.hp * 2); } this.ev({ t: 'crs14', k, n: 0, on: 0 }); } },
   // какая напасть ещё не висит; bad — что не подходит этой дороге
   luck14(bad = []) { const L = CK.filter(k => !this.cond?.includes(k) && !bad.includes(k)); return L[R() * L.length | 0]; },
   jinx14(n) { if (this.phase === 'tut' || (this.crs || []).length > 2) return; const k = this.luck14(); if (k) this.later(1.6, () => this.curse14(k, n)); },
   // дороги на развилке: первая развилка — одна дорога с напастью, вторая — одна, но дольше, третья — обе. За напасть сразу дают вещь каждому
   forkC14(op) { const f = this.log.filter(q => q[0] === 'c').length, w = R() < .5 ? 0 : 1; op.forEach((q, i) => { const n = f < 2 ? i === w ? 2 + f : 0 : i === w ? 99 : 2; if (!n) return; const k = this.luck14([...(q.w === 'frost' ? ['bur'] : []), ...(q.w === 'hunt' ? ['elit'] : []), ...op.map(z => z.c?.k)]); if (k) q.c = { k, n }; }); },
-  begin14() { const t = this.train; this.crs = []; this.cond = []; t.max = 100; t.hp = Math.min(t.hp, 100); this.gn = null; this.gsT = 16; for (const p of this.act()) { p.bag14 = []; p.cldT = 0; } },
+  begin14() { const t = this.train; this.crs = []; this.cond = []; t.max = t.hp = this.max26(); this.gn = null; this.gsT = 16; for (const p of this.act()) { p.bag14 = []; p.cldT = 0; } },
   // ---------- ёлка ----------
   // удар рядом с ёлкой целиком достаётся ей, удар по дальнему вагону только трясёт
   tree14(d, x, z, l, at) { const t = this.train; if (this.dome18(x, z, l)) return; if (!at && !nearT(x)) d *= .5; if (t.mods.u_tree) d *= .8; t.hp -= d; this.ev({ t: 'thit', x: r1(x), z: r1(z), y: l, d: r1(d), e: at || nearT(x) ? 1 : 0 }); if (t.hp <= 0) this.over('tree'); },
   // чинить за гайки можно только с «Садовым набором»
   trim14(p, step) { const t = this.train; if (!t.mods.u_trim || !step(.55)) return; if (t.hp >= t.max - .5 || !this.pay(TRIM)) { p.act = false; return; } t.hp = Math.min(t.max, t.hp + 1); this.ev({ t: 'trim14', n: p.n }); },
   // куда лезть тому, кто пришёл за ёлкой: ближняя стенка её вагона
-  side14(e) { const P = panelsOf(this.train.cars), s = Math.sign(e.z || 1); let b = -1, bd = 1e9; P.forEach((q, i) => { if (q.c !== 1 || q.s === 0) return; const d = Math.abs(q.x - e.x) + (q.s === s ? 0 : 20) + (e.id * 7 % 5) * .8; if (d < bd) { bd = d; b = i; } }); return b; },
+  side14(e) { const P = panelsOf(this.train.cars), tc = Math.max(1, carAt(TREE.x, this.train.cars.length)), s = Math.sign(e.z || 1); let b = -1, bd = 1e9; P.forEach((q, i) => { if (q.c !== tc || q.s === 0) return; const d = Math.abs(q.x - e.x) + (q.s === s ? 0 : 20) + (e.id * 7 % 5) * .8; if (d < bd) { bd = d; b = i; } }); return b; },
   // ---------- каждый тик ----------
   run14(dt) {
     const t = this.train, m = t.cars, n = m.length, ph = this.phase; if (ph === 'lobby' || ph === 'tut') return; this.guns14(dt);

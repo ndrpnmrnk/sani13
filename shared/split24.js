@@ -1,15 +1,15 @@
 // Миссии, где команда делится. Появляются только вдвоём и больше. Подмешивается в Sim.
 // «Застава»: один уезжает на аэросанях далеко вперёд к закрытому шлагбауму, остальные ведут поезд. Разведчик крутит ворот и видит цвет лампы, поезд дёргает рычаг того же цвета.
 // «Гудок в метели»: поезд встал, вдали заблудились люди. Одни уходят за ними в темень, другие держат поезд и гудят: на гудок потерявшиеся отзываются огнём, а волки цепенеют.
-import { T, E, MINI, BOSS, nutK } from './data.js'; import { TREE, FURN, W, rear, carC } from './train.js'; import { route, HALF, extend } from './route.js'; import { SLED } from './way10.js'; import { ex } from './use.js';
+import { T, E, MINI, BOSS, nutK } from './data.js'; import { TRX, FURN, W, rear, carC } from './train.js'; import { route, HALF, extend } from './route.js'; import { SLED } from './way10.js'; import { ex } from './use.js';
 const R = Math.random, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100, angd = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 export const ZS = { go: 152, v: 2.7, cr: [-1.6, 6.2], lit: 1.1, hint: 6, steps: 3 }, LEV = [[-2.55, -1.65], [2.45, -1.65], [4.25, -1.55]], GD24 = { cd: 9, near: 20, show: 5, T: 130, v: 4.3 };
 // рычаги стоят на открытой площадке с ёлкой; ворот — у будки рядом со шлагбаумом
-export const levAt = i => [TREE.x + LEV[i][0], LEV[i][1]], outS = o => o && (o.k === 'zast' || o.k === 'gud');
+export const levAt = i => [TRX + LEV[i][0], LEV[i][1]], outS = o => o && (o.k === 'zast' || o.k === 'gud');
 export const pick24 = (w, p) => {
   const o = w.obj; if (!outS(o) || o.done || p.mg || p.down || p.carry || p.hold) return null;
   if (o.k === 'zast') {
-    if (o.st === 0 && p.lv === 1 && Math.abs(p.x - o.x) < 2.2 && p.z > .3 && Math.abs(o.x - TREE.x) < 2.5) return { k: 'sled24' };
+    if (o.st === 0 && p.lv === 1 && Math.abs(p.x - o.x) < 2.2 && p.z > .3 && Math.abs(o.x - TRX) < 2.5) return { k: 'sled24' };
     if (p.out === 2 && o.st === 2 && hyp(p.x - o.parts[0].x - ZS.cr[0], p.z - ZS.cr[1]) < 1.9) return { k: 'vorot' };
     if (p.lv === 1 && !p.out && o.st === 2) for (let i = 0; i < 3; i++) { const [x, z] = levAt(i); if (hyp(p.x - x, p.z - z) < 1.15) return { k: 'lev24', i }; }
   }
@@ -18,7 +18,7 @@ export const pick24 = (w, p) => {
 };
 export const S24 = {
   crew24() { return this.up().filter(p => !p.out); }, scouts24() { return this.act().filter(p => p.out); },
-  back24(p, far) { p.out = 0; p.lv = 1; p.x = TREE.x + (R() - .5) * 3; p.z = 1; p.vx = p.vz = 0; p.bkT = this.time + .4; if (!p.down) p.inv = Math.max(p.inv, 1.2); this.ev({ t: 'lv', n: p.n, l: 1, x: r2(p.x), z: r2(p.z), bk: 1 }); if (far) this.ev({ t: 'back24', n: p.n }); },
+  back24(p, far) { p.out = 0; p.lv = 1; p.x = TRX + (R() - .5) * 3; p.z = 1; p.vx = p.vz = 0; p.bkT = this.time + .4; if (!p.down) p.inv = Math.max(p.inv, 1.2); this.ev({ t: 'lv', n: p.n, l: 1, x: r2(p.x), z: r2(p.z), bk: 1 }); if (far) this.ev({ t: 'back24', n: p.n }); },
   // ---------- застава ----------
   zastGo() {
     let G = ZS.go; const S = this.train.S, A = route(this.seed).arch; for (let i = 0; i < 12 && A.some(a => Math.abs(a - S - G) < 13); i++) G -= 4; while (this.node.s - S < G + 45) { extend(this.seed, this.ni, S, 60); this.log.push(['x', this.ni, S]); this.ev({ t: 'ext', i: this.ni, S, q: this.log.length }); }
@@ -35,7 +35,7 @@ export const S24 = {
     const v = this.train.v, S = this.scouts24(), n = this.train.cars.length; o.G -= v * dt; o.parts[0].x = o.G; if (o.pl > 0 && (o.pl -= dt) <= 0) for (let i = 1; i < 4; i++) o.parts[i].s = 0; if (o.bad > 0) o.bad -= dt;
     if (o.done) { for (const p of S) if (p.x < 5.5 || p.down || p.dead) this.back24(p); if (o.st === 8) o.x -= v * dt; if ((o.T -= dt) <= 0 && !this.scouts24().length) { this.obj = null; for (const e of this.en) if (e.gz) e.gz = 0; } return; }
     o.v = cl(1 - o.G / o.G0, 0, 1);
-    if (!o.st) { o.x += cl(TREE.x + .6 - o.x, -7 * dt, 7 * dt); }
+    if (!o.st) { o.x += cl(TRX + .6 - o.x, -7 * dt, 7 * dt); }
     else {
       const p = S.find(q => q.n === o.hot - 1); if (!p || p.down || p.dead) { if ((o.lost = (o.lost || 0) + dt) > (p ? 2.5 : .5)) { o.lost = 0; if (p) this.back24(p, 1); o.st = 0; o.hot = 0; o.lt = 0; o.p = 0; o.x = rear(n) - 9; o.z = SLED.z; } }
       else if (o.st === 1) { o.x = p.x; o.z = p.z; if ((o.wT -= dt) <= 0 && o.G - p.x > 24) { o.wT = 3.4; for (let i = 0; i < 2; i++) { const e = this.spawn(T.wolf, p.x - 13 - i * 2, cl(p.z + (i ? 2.4 : -2.4), 4, 10.5), 0); e.gz = 1; e.st = 0; } this.ev({ t: 'howl' }); } if (p.x > o.G - 8) { o.st = 2; p.out = 2; o.sx = o.G - p.x; this.ev({ t: 'foot24', n: p.n }); this.ev({ t: 'miss', k: 'zast', st: 2 }); } }
