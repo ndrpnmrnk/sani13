@@ -1,7 +1,7 @@
 // Топтыгин и Шпилька: враг вместо дубины, крыса за рулём у врага, снежный ком, друг верхом на спине.
 import { BOSS, MINI, FLY, T, E, lv } from './data.js'; import { lvR, canHit, W, rear, pushOut, moveIn, carX, roofX, roofFrom } from './train.js'; import { ex } from './use.js'; import { JBACK } from './rat20.js'; import { HALF } from './route.js';
 const R = Math.random, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100, angd = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
-export const SMALL = new Set([T.elf, T.snowman, T.mimic, T.head, T.wolf, T.jack, T.frost, T.fuse, T.fokus, T.kolya, T.pauk]), KOM = 5, komR = n => .95 + .1 * Math.min(n, 13), CLUB = { r: 1.05, arc: 1.75 }, HOP = 1.62, NOJ = new Set([T.lampa, T.sled, T.ruka, T.naryv, T.vagon, T.gold]);
+export const SMALL = new Set([T.elf, T.snowman, T.mimic, T.head, T.wolf, T.jack, T.frost, T.fuse, T.fokus, T.kolya, T.pauk, T.man]), KOM = 5, komR = n => .95 + .1 * Math.min(n, 13), CLUB = { r: 1.05, arc: 1.75 }, HOP = 1.62, NOJ = new Set([T.lampa, T.sled, T.ruka, T.naryv, T.vagon, T.gold]);
 export const G13 = {
   // ЛКМ: лапой по дуге; мелкого, кто ближе всех, хватает за ноги. Дальше бьёт им самим и швыряет в прицел
   bearA(p, m) {
@@ -33,7 +33,7 @@ export const G13 = {
   off13(p) { if (p.rid === undefined) return; const b = this.act().find(q => q.n === p.rid), a = p.a; p.rid = undefined; p.noE = 1; p.act = false; if (b) { p.lv = b.lv; p.x = b.x - Math.cos(a) * .9; p.z = b.z - Math.sin(a) * .9; if (p.lv) p.z = cl(p.z, -1.9, 1.9); else pushOut(p, .5, this.train.cars.length); } p.swT = this.time + .4; p.inv = Math.max(p.inv, .5); this.ev({ t: 'ride13', n: p.n, b: -1, x: r2(p.x), z: r2(p.z), l: p.lv }); },
   bear13(p, s, dt) {
     if (p.rid !== undefined) { const b = this.act().find(q => q.n === p.rid); if (!b || !b.on || b.down || b.dead || b.kom > 0 || b.hero !== 'topt' || p.mg || p.hid > 0) this.off13(p); else { p.x = b.x; p.z = b.z; p.lv = b.lv; } } if (p.hero !== 'topt') { if (p.kom > 0) p.kom = 0; if (p.clb) this.drop13(p); if (p.jk) this.free13(p.jk); return; }
-    if (p.kom > 0) return this.kom13(p, dt); if (p.clb && ((p.clb.T -= dt) <= 0 || this.phase === 'station' || this.phase === 'lobby')) this.hurl13(p, p.a, 5);
+    if (p.kom > 0) return this.kom13(p, dt); if (p.clb && ((p.clb.T -= dt) <= 0 || this.phase === 'station' || this.phase === 'lobby' && !p.ar)) this.hurl13(p, p.a, 5);
     if (p.jk) { if (p.jk.hp <= 0 || !this.en.includes(p.jk)) { p.jk = null; p.aT = Math.max(p.aT, JBACK * this.ST(p).cdK); this.ev({ t: 'back13', n: p.n }); } else this.bot20(p, s, dt); }
   },
   drop13(p) { const c = p.clb; if (!c) return; p.clb = null; const e = c.e; e.x = p.x; e.z = p.z; e.lv = p.lv; e.st = 4; e.stun = 1.5; this.en.push(e); },

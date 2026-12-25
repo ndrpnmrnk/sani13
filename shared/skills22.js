@@ -2,7 +2,7 @@
 import { BOSS, MINI, E, T, HEROES, lv } from './data.js'; import { W, IN, LOCO, rear, moveIn, pushOut, lvR, closed, carAt, carX, roofFrom } from './train.js'; import { ex } from './use.js'; import { bound, collide, pushSite } from './route.js'; import { SMALL } from './hero13.js';
 const R = Math.random, hyp = Math.hypot, C = Math.cos, S = Math.sin, PI = Math.PI, cl = (x, a, b) => Math.max(a, Math.min(b, x)), r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100, angd = (a, b) => Math.atan2(S(a - b), C(a - b)), K_ = p => 1 + .2 * lv(p, 'dmg'), big = e => BOSS.has(e.t) || MINI.has(e.t);
 // прыжок на ракете: начальная скорость вверх, тяжесть, скорость вбок; внутри вагона ниже и короче из-за потолка
-export const RJ = { near: 1.35, vy: 15.4, g: 25, v: 7.8, ivy: 6.4, iv: 6.6, cd: 2.4 };
+export const RJ = { near: 1.6, vy: 15.4, g: 25, v: 7.8, ivy: 6.4, iv: 6.6, cd: 2.4 };
 export const SNACK = 6, UPR = { v: 17, w: 2.05, d: .55, back: 10, fwd: 14 }, MK = { suck: 2.7, r: 11, cap: 12, gap: .15, wait: .5 }, DANCE = 5.4, BEAT = .72, HOTT = 6.5;
 export const mouth22 = p => { const d = p.lv === 1 ? 1.8 : 2.5, z = p.z + S(p.a) * d; return [p.x + C(p.a) * d, p.lv ? cl(z, -1.7, 1.7) : z]; };
 export const S22 = {

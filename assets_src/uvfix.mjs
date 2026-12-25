@@ -1,0 +1,8 @@
+// Осколки развёртки меньше пары точек текстуры остаются незакрашенными и видны чёрными крапинками. Берём для них цвет с соседнего большого куска в той же точке модели
+export function uvfix(P, U, X, size = 1536, least = 5) {
+  const n = P.length / 3, up = Int32Array.from({ length: n }, (_, i) => i), f = a => { while (up[a] !== a) a = up[a] = up[up[a]]; return a; }; for (let i = 0; i < X.length; i += 3) { const a = f(X[i]); up[f(X[i + 1])] = a; up[f(X[i + 2])] = a; }
+  const A = new Float64Array(n), k = (size / 65535) ** 2 / 2; for (let i = 0; i < X.length; i += 3) { const [a, b, c] = [X[i] * 2, X[i + 1] * 2, X[i + 2] * 2]; A[f(X[i])] += Math.abs((U[b] - U[a]) * (U[c + 1] - U[a + 1]) - (U[b + 1] - U[a + 1]) * (U[c] - U[a])) * k; }
+  const K = new Map(), key = i => `${P[i * 3]},${P[i * 3 + 1]},${P[i * 3 + 2]}`; for (let i = 0; i < n; i++) { const a = A[f(i)]; if (a < least) continue; const q = key(i), o = K.get(q); if (o === undefined || A[f(o)] < a) K.set(q, i); }
+  // весь осколок получает одну точку соседа: разным вершинам нельзя брать цвет с разных кусков, между ними на картинке чужие детали
+  const T = new Map(); for (let i = 0; i < X.length; i += 3) T.set(f(X[i]), (T.get(f(X[i])) || 0) + 1); const small = r => A[r] < least || T.get(r) <= 2 && A[r] < least * 3, got = new Map(); let m = 0; const R = Array.from(U); for (let i = 0; i < n; i++) { const r = f(i); if (!small(r)) continue; const d = K.get(key(i)); if (d === undefined || f(d) === r || small(f(d))) continue; const o = got.get(r); if (o === undefined || A[f(d)] > A[f(o)]) got.set(r, d); } for (let i = 0; i < n; i++) { const d = got.get(f(i)); if (d === undefined) continue; R[i * 2] = U[d * 2]; R[i * 2 + 1] = U[d * 2 + 1]; m++; } return [R, m];
+}

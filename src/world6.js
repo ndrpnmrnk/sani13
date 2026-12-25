@@ -2,8 +2,8 @@
 import { Matrix4 } from 'three'; import { U } from './gfx.js'; import { mk } from './rig.js'; import { W, DEP, carC, carX, rear } from '../shared/train.js'; import { T, TROPHY } from '../shared/data.js'; import { meta } from './meta.js'; import { HOME, OPN, in26, lim26, floor26, walk26, wild } from './dvor26.js';
 const R = Math.random, rr = (a, b) => a + R() * (b - a), hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), M = new Matrix4(), S25 = Math.sin, sm = x => { x = cl(x, 0, 1); return x * x * (3 - 2 * x); };
 export const HUB = { x: -3, z: -9.4, dress: -7.6, tele: 7.6, mid: 6, stage: 6.6 };   // середина порога; комнаты слева и справа, вглубь -z
-export const DEPOT = { hero: [HUB.x + HUB.dress, HUB.z - 5.6], phone: [HUB.x + HUB.tele, HUB.z - 7.2], eq: [HUB.x - 8.9, HUB.z - 2.35], box: [-18, -5.6], paint: [-27.3, -8.2], news: [HUB.x + 8.75, HUB.z - 2.45], go: [5.7, -5.1] };
-export const HI = { hero: 'mask', phone: 'group', eq: 'coat', box: 'gift', paint: 'brush', news: 'news', go: 'train', cards: 'shop', mash: 'train', sad: 'elka', str: 'lever' };
+export const DEPOT = { hero: [HUB.x + HUB.dress, HUB.z - 5.6], phone: [HUB.x + HUB.tele, HUB.z - 7.2], eq: [HUB.x - 8.9, HUB.z - 2.35], box: [-18, -5.6], paint: [-27.3, -8.2], news: [HUB.x + 8.75, HUB.z - 2.45], go: [5.7, -5.1], ar: [-30.6, 16.4] };
+export const HI = { ar: 'mask', hero: 'mask', phone: 'group', eq: 'coat', box: 'gift', paint: 'brush', news: 'news', go: 'train', cards: 'shop', mash: 'train', sad: 'elka', str: 'lever' };
 // стойки жителей появляются вместе с ними: место у стола перед хозяином
 export const TALK26 = { mash: [HOME.mash.x + 5, HOME.mash.z - 2.35], sad: [HOME.sad.x, HOME.sad.z - 4], str: [HOME.str.x, HOME.str.z - 1.1] };
 export const spots26 = () => { for (const k in TALK26) if (OPN[k]) DEPOT[k] = TALK26[k]; else delete DEPOT[k]; return DEPOT; };

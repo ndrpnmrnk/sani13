@@ -1,0 +1,29 @@
+// Распад врага на кубики: модель врага один раз раскладывается на клетки, цвет клетки берётся с её же текстуры. Потом кубики стоят на местах, разгораются с той стороны, куда ударил луч, и улетают
+import * as THREE from 'three'; import { U, BEND, LIT } from './gfx.js'; import { E } from '../shared/data.js';
+const CAP = 1400, R = Math.random, S = Math.sin, C = Math.cos, rr = (a, b) => a + R() * (b - a), cl = (x, a, b) => Math.max(a, Math.min(b, x));
+const vs = BEND + `attribute vec4 iP,iR,iC; varying vec3 vN,vP,vL; varying vec4 vC; uniform vec3 uCam; void main(){ float a=iR.x,b=iR.y; mat3 X=mat3(1.,0.,0.,0.,cos(a),sin(a),0.,-sin(a),cos(a)), Y=mat3(cos(b),0.,-sin(b),0.,1.,0.,sin(b),0.,cos(b)); mat3 M=Y*X; vec3 w=iP.xyz+M*position*iP.w; vP=w; vN=M*normal; vL=position*2.; vC=iC; gl_Position=projectionMatrix*viewMatrix*vec4(bendW(w,onT(iP.xyz)),1.); }`;
+const fs = LIT + `uniform vec3 uCam; varying vec3 vN,vP,vL; varying vec4 vC; void main(){ vec3 V=normalize(uCam-vP),N=normalize(vN); vec3 q=abs(vL); float m1=max(q.x,max(q.y,q.z)), m3=min(q.x,min(q.y,q.z)), e=smoothstep(.62,.95,q.x+q.y+q.z-m1-m3); vec3 g=vec3(.16,.95,.86); vec3 c=lighting(vC.rgb*1.15,N,vP,V,0.,.3,.4); c=mix(c,g*.8,vC.w*vC.w*.75); c+=g*e*vC.w*.8; gl_FragColor=vec4(c,1.); }`;
+const bins = {};
+// клетки модели: [x, y, z, r, g, b]…
+function cells(g, name, k) {
+  if (bins[name]) return bins[name]; const B = g.B[name]; if (!B?.p || B.stub) return null; let D = null, W = 0, H = 0; try { const im = B.mat.uniforms.uMap.value.image, c = document.createElement('canvas'); W = c.width = 256; H = c.height = 256; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, W, H); D = x.getImageData(0, 0, W, H).data; } catch { D = null; }
+  const names = Object.keys(B.p).filter(n => /^(torso|body|head|leg|arm|weapon|base|lid|shield|tail)/.test(n)), use = names.length ? names : Object.keys(B.p); let hi = .5; for (const n of use) { const p = B.p[n]; hi = Math.max(hi, p.piv.y + p.hi[1]); } const sz = cl(hi / 11, .1, .34), G = new Map();
+  for (const n of use) { const p = B.p[n], a = p.m.geometry.attributes, P = a.position.array, ix = p.m.geometry.index.array, put = (x, y, z, u, v) => { const X = Math.round((x + p.piv.x) / sz), Y = Math.round((y + p.piv.y) / sz), Z = Math.round((z + p.piv.z) / sz), key = X + ',' + Y + ',' + Z; let q = G.get(key); if (!q) G.set(key, q = [X * sz, Y * sz, Z * sz, 0, 0, 0, 0]); if (q[6] > 8) return; q[6]++; if (D) { const i = (cl(v * H | 0, 0, H - 1) * W + cl(u * W | 0, 0, W - 1)) * 4; q[3] += (D[i] / 255) ** 2.2; q[4] += (D[i + 1] / 255) ** 2.2; q[5] += (D[i + 2] / 255) ** 2.2; } else { q[3] += .3; q[4] += .3; q[5] += .35; } };
+    for (let i = 0; i < ix.length; i += 3) { let x = 0, y = 0, z = 0, u = 0, v = 0; for (let j = 0; j < 3; j++) { const w = ix[i + j]; x += P[w * 3]; y += P[w * 3 + 1]; z += P[w * 3 + 2]; u += a.uv.getX(w); v += a.uv.getY(w); } put(x / 3, y / 3, z / 3, u / 3, v / 3); } }
+  let L = [...G.values()].map(q => [q[0], q[1], q[2], q[3] / q[6], q[4] / q[6], q[5] / q[6]]); const mx = 170; if (L.length > mx) { const st = L.length / mx, o = []; for (let i = 0; i < mx; i++) o.push(L[Math.floor(i * st)]); L = o; } return bins[name] = { L, sz: sz * (G.size > mx ? Math.min(1.25, Math.cbrt(G.size / mx)) : 1) };
+}
+export class Cubes {
+  constructor(g) {
+    this.g = g; this.L = []; const b = new THREE.BoxGeometry(1, 1, 1), q = new THREE.InstancedBufferGeometry(); q.index = b.index; q.setAttribute('position', b.attributes.position); q.setAttribute('normal', b.attributes.normal); this.at = ['iP', 'iR', 'iC'].map(k => { const a = new THREE.InstancedBufferAttribute(new Float32Array(CAP * 4), 4).setUsage(THREE.DynamicDrawUsage); q.setAttribute(k, a); return a; }); q.instanceCount = 0; this.q = q;
+    this.m = new THREE.Mesh(q, new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, uniforms: U })); this.m.frustumCulled = false; this.m.visible = false; this.m.renderOrder = 5; g.scene.add(this.m);
+  }
+  // враг вида name стоял в (x,y,z) лицом в ya; луч шёл под углом a
+  burst(name, x, y, z, ya, a, tr) {
+    const b = cells(this.g, name); if (!b) return 0; const c = C(ya), s = S(ya), ca = C(a), sa = S(a), k = this.L.length > 900 ? 2 : 1; for (let i = 0; i < b.L.length; i += k) { if (this.L.length >= CAP) this.L.shift(); const q = b.L[i], X = q[0] * c - q[2] * s, Z = q[0] * s + q[2] * c, f = X * ca + Z * sa, v = rr(1.6, 6.5), w = rr(-2.2, 2.2); this.L.push({ x: x + X, y: y + q[1], z: z + Z, s: b.sz * Math.cbrt(k), a: 0, b: -ya, t: -(f + .7) * .1 - R() * .1 - (1 - Math.min(1, q[1] / 2)) * .05, T: rr(.55, 1.15), vx: ca * v - sa * w, vy: rr(.6, 4.4), vz: sa * v + ca * w, wa: rr(-9, 9), wb: rr(-9, 9), c: [q[3], q[4], q[5]], ph: R() * 6.28, tr }); } return b.L.length;
+  }
+  update(dt, wind) {
+    const [P, Q, K] = this.at.map(a => a.array); let n = 0, w = 0; for (const o of this.L) {
+      o.t += dt; if (o.t >= o.T) continue; let s = o.s, g; if (o.t < 0) { g = cl(1 + o.t / .2, 0, 1); if (!o.tr) o.x -= wind * dt; } else { const u = o.t / o.T, d = Math.exp(-1.9 * dt); o.vx *= d; o.vz *= d; o.vy = o.vy * d + (1.1 + S(o.ph + o.t * 7) * 2.4) * dt; o.x += (o.vx + S(o.ph + o.t * 6) * .5 - (o.tr ? 0 : wind)) * dt; o.y += o.vy * dt; o.z += (o.vz + C(o.ph + o.t * 5) * .5) * dt; o.a += o.wa * dt; o.b += o.wb * dt; s *= (1 - u * u * u) * (u < .12 ? 1 - u * 2.6 : .69); g = u < .1 ? 1 : Math.max(.22, 1 - (u - .1) * 2.6); }
+      if (n < CAP) { const i = n++ * 4; P[i] = o.x; P[i + 1] = o.y; P[i + 2] = o.z; P[i + 3] = s; Q[i] = o.a; Q[i + 1] = o.b; K[i] = o.c[0]; K[i + 1] = o.c[1]; K[i + 2] = o.c[2]; K[i + 3] = g; } this.L[w++] = o; } this.L.length = w; this.q.instanceCount = n; this.m.visible = n > 0; if (n) for (const a of this.at) { a.clearUpdateRanges(); a.addUpdateRange(0, n * 4); a.needsUpdate = true; }
+  }
+}

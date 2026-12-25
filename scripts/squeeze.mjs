@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync, writeFileSync, unlinkSync, statSync } from 'node:fs'; import { deflateSync } from 'node:zlib'; import { createHash } from 'node:crypto';
 const zz = d => d << 1 ^ d >> 31;
 // куски каждой детали: [где лежит, сколько чисел, байт на число, шаг разности, знаковые]
-export const parts = h => [[h.p, h.v * 3, 2, 3], [h.m, h.v * 3, 1, 3], [h.u, h.v * 2, 2, 2], [h.x, h.i, h.w, 1], [h.y, h.j, h.w, 1]];
+export const parts = h => [[h.p, h.v * 3, 2, 3], [h.m, h.v * 3, 1, 3], [h.u, h.v * 2, 2, 2], [h.x, h.i, h.w, 1], [h.y, h.j, h.w, 1], ...(h.sf ? [[h.s, h.v * 4, 1, 4]] : [])];
 export function pack(b) {
   const l = b.readUInt32LE(12), js = b.subarray(20, 20 + l), H = JSON.parse(js).extras, o = 28 + l, n = b.length - o, out = Buffer.alloc(n); let k = 0; const seen = new Uint8Array(n);
   for (const h of H) for (const [at, c, w, st] of parts(h)) { const s = o + at, rd = i => w === 1 ? b.readUInt8(s + i) : w === 2 ? b.readUInt16LE(s + i * 2) : b.readUInt32LE(s + i * 4), M = w === 1 ? 255 : w === 2 ? 65535 : -1, half = w === 1 ? 128 : 32768; for (let q = 0; q < w; q++) for (let r = 0; r < st; r++) for (let i = r; i < c; i += st) { let d = rd(i) - (i >= st ? rd(i - st) : 0); if (w < 4) { d &= M; if (d >= half) d -= M + 1; d = zz(d) & M; } else d = zz(d); out[k++] = d >>> q * 8 & 255; } seen.fill(1, at, at + c * w); }

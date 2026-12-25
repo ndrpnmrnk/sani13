@@ -21,7 +21,7 @@ export function glide12(g, [lv, x, z], v, dt, n, zn) {
 }
 export const G12 = {
   court(p, s, dt) {
-    const L = p.gd ||= [], N = gdN(p), n = this.train.cars.length, act = this.phase !== 'lobby' && this.phase !== 'station', fast = p.can > 0; if (p.tsT > 0 && (p.tsT -= dt) <= 0) p.tsT = 0; if (p.can > 0) this.cannon(p, s, dt);
+    const L = p.gd ||= [], N = gdN(p), n = this.train.cars.length, act = (this.phase !== 'lobby' || p.ar) && this.phase !== 'station', fast = p.can > 0; if (p.tsT > 0 && (p.tsT -= dt) <= 0) p.tsT = 0; if (p.can > 0) this.cannon(p, s, dt);
     while (L.length < N) { const i = L.length; L.push({ x: p.x - 1, z: p.z + (i ? .8 : -.8), a: p.a, hp: gdHp(p, i), lv: p.lv, cd: i * .3, dt: 0, ok: 9, back: 0, vx: 0, vz: 0, jt: 0, k: 0 }); } L.length = N; if (!act) L.forEach((g, i) => { g.hp = gdHp(p, i); g.back = 0; });
     const c = Math.cos(p.a), sn = Math.sin(p.a); let axe = 0; const taken = new Set(), top = this.top12(p, s, dt, L, act);
     for (let i = 0; i < N; i++) {

@@ -1,9 +1,9 @@
-# Звуки 9.18: живые записи из открытой библиотеки CC0 (github.com/robj1925/free-sfx-library), собранные в один файл public/assets/sfx.mp3 и таблицу sfx.json
+# Звуки 9.18–9.19: живые записи из открытой библиотеки CC0 (github.com/robj1925/free-sfx-library), собранные в один файл public/assets/sfx.mp3 и таблицу sfx.json
 # python3 -I assets_src/sfx/make.py <папка sounds библиотеки> <json с громкостью прежних звуков>
 import subprocess,sys,os,json,numpy as np
 from scipy.signal import butter,sosfilt,resample_poly,bilinear
 R=sys.argv[1]; SYN=json.load(open(sys.argv[2])); SR=44100; L='lavender-cc0-sounds/'
-D={'A':L+'100-CC0-SFX/','B':L+'100-cc0-sfx-2/sfx100v2_','WM':L+'100-CC0-wood-metal-SFX/','H':L+'75-cc0-breaking-falling-hit-sfx/bfh1_','W':L+'40-cc0-water-splash-slime-sfx/','KI':L+'kenney_impactsounds/Audio/impact','KF':L+'kenney_impactsounds/Audio/','KR':L+'kenney_rpgaudio/Audio/','OW':L+'Micro Pack - Organic Wooshes/','RPG':L+'80-CC0-RPG-SFX/','G':L+'25-CC0-bang-sfx/','M':L+'25-CC0-mud-sfx/','C':L+'80-CC0-creature-SFX/','C2':L+'80-CC0-creature-sfx-2/','LP':L+'30-cc0-sfx-loops/','CM':L+'Micro Pack - Cat Meows/Cat Meows - ','ML':L+'Micro Pack - CaptSubtle - Melon/','MI':L+'metal_interactions/','RE':'redeclipse-ambience/','J':'jinglescript-sfx/','SG':'stargate-sample-pack/sgossner/'}
+D={'A':L+'100-CC0-SFX/','B':L+'100-cc0-sfx-2/sfx100v2_','WM':L+'100-CC0-wood-metal-SFX/','H':L+'75-cc0-breaking-falling-hit-sfx/bfh1_','W':L+'40-cc0-water-splash-slime-sfx/','KI':L+'kenney_impactsounds/Audio/impact','KF':L+'kenney_impactsounds/Audio/','KR':L+'kenney_rpgaudio/Audio/','OW':L+'Micro Pack - Organic Wooshes/','RPG':L+'80-CC0-RPG-SFX/','G':L+'25-CC0-bang-sfx/','M':L+'25-CC0-mud-sfx/','C':L+'80-CC0-creature-SFX/','C2':L+'80-CC0-creature-sfx-2/','LP':L+'30-cc0-sfx-loops/','CM':L+'Micro Pack - Cat Meows/Cat Meows - ','ML':L+'Micro Pack - CaptSubtle - Melon/','MI':L+'metal_interactions/','RE':'redeclipse-ambience/','J':'jinglescript-sfx/','SG':'stargate-sample-pack/sgossner/','SF':L+'sci-fi-sounds/','SY':L+'50-CC0-retro-synth-SFX/','S5':L+'50-cc0-sci-fi-sfx/','UI':L+'kenney_interfacesounds/','MJ':L+'kenney_musicjingles/','CA':L+'kenney_casinoaudio/','SM':L+'bb - Smol Mechanisms (May 2021)/','BP':L+'bb - Bottle Plops (Apr 2021)/'}
 IDX={}
 for d,_,F in os.walk(R):
     for n in F:
@@ -11,7 +11,7 @@ for d,_,F in os.walk(R):
 C={}
 def raw(k):
     if k in C: return C[k]
-    p,n=k.split(':',1); f=IDX.get(D[p]+n)
+    p,n=k.split(':',1); f=IDX.get(D[p]+n) or next((v for q,v in IDX.items() if q.startswith(D[p]) and q.endswith('/'+n)),None)
     if not f: f=next((v for q,v in IDX.items() if q.startswith('stargate') and q.endswith('/'+n)),None) if p=='SG' else None
     if not f: raise SystemExit('нет записи '+k)
     x=np.frombuffer(subprocess.run(['ffmpeg','-v','quiet','-i',f,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32).astype(np.float64); x=x/(np.abs(x).max()+1e-9); C[k]=x; return x
@@ -91,24 +91,65 @@ put('whistle',[l('B:air_01',1,1,s=.1,d=.9,hp=1500,fi=.05,fo=.4)],.5,.2,1.)
 put('brake',[mixd(l('KR:creak2',.5,1.5,s=0,d=.5,hp=900,fi=.08,fo=.2),l('B:air_01',1,.8,s=.2,d=.9,hp=900,fi=.02,fo=.5),l('H:metal_falling_01',.3,.8,at=.1,fo=.3))],1.3,.2,.6)
 put('switch8',[mixd(l('A:door_close_04',1,.9),l('MI:metal_interaction2',.6,.9,at=.05),l('WM:metal_slam_01',.7,.9,at=.02))],.8,.2,.6)
 put('comet',[mixd(l('G:fw_02',.5,.7,d=1.2,fi=.3,fo=.4),l('B:air_01',1,.6,s=.1,d=1.2,hp=500,fi=.35,fo=.4),l('OW:Twirl Smol 6',.8,.7,d=1.1,fi=.3,fo=.3))],1.1,.3,.5)
+# 9.19: то, что раньше пищало синтезом: кнопки, находки, музыкальные отбивки, удары боссов, и звуки Лучезара
+pz=lambda n,p=1.,**k: l(f'MJ:jingles_PIZZI{n}',1,p,**k); stl=lambda n,p=1.,**k: l(f'MJ:jingles_STEEL{n}',1,p,**k); drum=lambda v,g=1.,p=1.,**k: l(f'SG:BDrumNew_hit_v{v}_rr1_Sum',g,p,**k)
+put('ui',[mixd(l('CA:chipLay1',1,p,d=.09,fo=.04),l('UI:drop_002',.35,1.5,d=.08,fo=.05)) for p in(.9,.97,1.04)],1)
+put('ok',[mixd(pz('10',1.26,d=.5,fo=.2),l('A:bell_01',.12,1.1,d=.4,fo=.3)),mixd(pz('12',1.26,d=.5,fo=.2),l('A:bell_02',.12,1.1,d=.4,fo=.3))],1,.25)
+put('pick',[mixd(l('BP:Plop - Airy 1',.8,p,d=.16,fo=.08),l('CA:chipLay2',.5,p,d=.1,fo=.05)) for p in(1.05,1.18,.95)],1)
+put('open',[mixd(l('CA:cardFan1',.6,.8),l('KR:doorOpen_1',.5,.9,d=.5,fo=.2),pz('02',1.0,at=.1,d=.9,fo=.3))],1,.25)
+put('box',[mixd(l('KR:cloth1',.6,.8),l('KR:bookFlip1',.5,.7,at=.08),stl('10',1.0,at=.16,fo=.4))],1,.3)
+put('fixed',[mixd(l('WM:wood_hammer_01',.6,1),pz('10',1.0,at=.08,fo=.3),stl('10',1.0,at=.08,lp=3000,fo=.4))],1,.25)
+put('rise',[mixd(pz('02',1.12,fo=.3),stl('02',1.12,fo=.6),l('SG:BellTree_Stroke1_v1_Sum',.18,1,at=.3,d=1.6,fo=1.2))],1,.35)
+put('relic',[mixd(stl('02',1.0,fo=.6),pz('02',2.0,at=.22,lp=5000,fo=.3),l('SG:BellTree_Stroke2_v1_Sum',.25,1,at=.35,d=2.2,fo=1.6))],1,.45)
+put('lose',[mixd(stl('01',.75,fo=.7),pz('01',.5,fo=.4),drum(3,.6,.9,at=.02,d=1.2,fo=.8))],1,.35)
+put('boss',[mixd(drum(7,1,.85,d=2.4,fo=1.6),l('SG:gongHit_f',.5,.62,d=3,fo=2.2),l('MJ:jingles_HIT12',.5,.7,lp=2600),drum(5,.6,.8,at=.42,d=2,fo=1.4))],1,.4)
+put('ult',[mixd(l('OW:Gentle Swish',.8,.45,fi=.05,fo=.15),drum(5,1,1.05,at=.16,d=1.2,fo=.8),l('SG:BellTree_Stroke1_v1_Sum',.16,1.2,at=.1,d=1.2,fo=.9),l('MJ:jingles_HIT08',.4,.75,at=.16,lp=3200))],1,.3)
+put('down',[mixd(drum(5,1,.8,d=1.2,fo=.8),l('KI:Soft_heavy_001',.8,.7),l('KR:cloth2',.3,.8,at=.05))],1,.2)
+put('zap9',[mixd(l('H:glass_breaking_01',.35,1.5,d=.12,fo=.08),l('RPG:spell_fire_07',.4,1.7,d=.22,hp=700,fo=.1),l('S5:retro_laser_01',.6,.6,d=.3,lp=3600,fo=.15),l('G:shot_03',.5,1.5,d=.12,lp=5000,fo=.08)),mixd(l('H:glass_hit_02',.35,1.4,d=.12,fo=.08),l('RPG:spell_fire_04',.4,1.8,d=.2,hp=700,fo=.1),l('S5:retro_laser_01',.6,.68,d=.26,lp=3600,fo=.15),l('G:shot_01',.5,1.6,d=.12,lp=5000,fo=.08))],1,.2)
+put('abl_nut',[mixd(l('KI:Plate_heavy_002',.8,.8,lp=5000),l('KI:Plank_medium_000',.8,.8),drum(5,.7,1.1,d=.8,fo=.5),l('MJ:jingles_HIT08',.3,.8,lp=2600))],1,.25)
+# Лучезар: лампа, пружина и труба. Бластер — упругий щелчок с мягким тоном вниз, а не писк
+_bow=lambda p,g=1.,**k: l('S5:retro_laser_01',g,p,**k)
+put('ray',[mixd(_bow(.62*p,.9,d=.26,lp=3400,fo=.14),l('SM:Spring Loaded Plastic 2',.35,.9*p,d=.12,lp=6000,fo=.06),l('KI:Punch_medium_002',.55,1.35*p,d=.14,fo=.08),l('BP:Plop - Airy 2',.35,.8*p,d=.14,fo=.08)) for p in(1,1.06,.95,1.11,.9)],1,.12)
+put('prizm',[mixd(l('KI:Glass_light_002',.7,1.1*p,d=.5,fo=.3),l('UI:glass_001',.6,.85*p,fo=.15),l('A:bell_02',.22,1.3*p,d=.6,fo=.4)) for p in(1,1.12,1.26,.9)],1,.35)
+put('abl_luch',[mixd(l('OW:Swish 3',.9,.75),l('KI:Glass_light_000',.5,.9,at=.05),l('A:bell_01',.15,1,at=.06,d=.5,fo=.3))],1,.2)
+put('dezup',[mixd(l('SF:forceField_000',.9,.9,rev=1,fi=.1,fo=.05),l('SM:Ratchet Muted 1',.45,.8,d=.5,fo=.15),l('SF:spaceEngineLow_002',.7,1.3,d=1.1,fi=.7,fo=.12),l('MI:metal_interaction2',.5,.8,at=.55))],1,.2)
+put('dezin',[mixd(drum(7,1,1.1,d=1.0,fo=.7),l('SF:lowFrequency_explosion_001',.8,1.2,d=.8,fo=.4),_bow(.36,.7,d=.62,lp=2600,fo=.35),l('SF:thrusterFire_003',.42,.8,d=.5,lp=4200,fi=.004,fo=.35),l('G:cannon_02',.5,1,d=.4,fo=.25)),mixd(drum(5,1,1.0,d=1.0,fo=.7),l('SF:lowFrequency_explosion_001',.8,1.1,d=.8,fo=.4),_bow(.33,.7,d=.62,lp=2600,fo=.35),l('SF:thrusterFire_001',.42,.75,d=.5,lp=4200,fi=.004,fo=.35),l('G:cannon_04',.5,1,d=.4,fo=.25))],1,.3)
+put('raspad',[mixd(*[l(n,g,p,at=t) for n,g,p,t in q]) for q in((('CA:diceThrow1',.8,1.0,0),('CA:chipsHandle3',.6,1.1,.05),('KI:Glass_light_001',.25,1.2,.02),('B:air_03',.25,.8,0)),(('CA:diceThrow3',.8,1.05,0),('CA:chipsHandle5',.6,1.05,.04),('KI:Glass_light_003',.25,1.1,.03),('B:air_03',.25,.9,0)),(('CA:dieThrow2',.8,.9,0),('CA:chipsHandle1',.6,1.0,.03),('KI:Glass_light_004',.25,1.15,.05),('B:air_03',.25,.75,0)))],1,.15)
 # удары должны звучать сразу: лишняя тишина и шорохи перед пиком срезаются
-TIGHT={k:.05 for k in 'swing dash punch chop splat splat1 limb shatter glass9 mortar shot thud clang chain hurt snow8 crack wood hammer plop splash coin rozo fan claw hit jump shell boom lever fix'.split()}|{'kwhoo':.12,'kolb9':.06,'meow':.2,'vchew':.1,'tear':.08}; CAPD=dict(swing=.3,dash=.42,kwhoo=.45,rozo=.32,fan=.32,claw=.34,jump=.32,plop=.3,mortar=.7,thud=.45,coin=.3,snow8=.3,kolb9=.45,sleigh=1.0,lever=.5)
+TIGHT={k:.05 for k in 'swing dash punch chop splat splat1 limb shatter glass9 mortar shot thud clang chain hurt snow8 crack wood hammer plop splash coin rozo fan claw hit jump shell boom lever fix ui pick zap9 ray dezin raspad abl_nut down'.split()}|{'kwhoo':.12,'kolb9':.06,'meow':.2,'vchew':.1,'tear':.08}; CAPD=dict(swing=.3,dash=.42,kwhoo=.45,rozo=.32,fan=.32,claw=.34,jump=.32,plop=.3,mortar=.7,thud=.45,coin=.3,snow8=.3,kolb9=.45,sleigh=1.0,lever=.5,ui=.09,pick=.2,ray=.24,raspad=.7)
 def tight(k,x):
     if k in TIGHT:
         h=int(.008*SR); r=np.sqrt(np.convolve(x*x,np.ones(h)/h,'same')); i=int(np.argmax(r)); a=max(0,i-int(TIGHT[k]*SR)); x=x[a:].copy(); n=min(len(x),int(.012*SR)) if a else 0
         if n: x[:n]*=np.linspace(0,1,n)
     if k in CAPD and len(x)>CAPD[k]*SR: x=x[:int(CAPD[k]*SR)].copy(); n=int(min(.12,CAPD[k]*.4)*SR); x[-n:]*=np.linspace(1,0,n)**1.5
     e=np.nonzero(np.abs(x)>np.abs(x).max()*.006)[0]; return x[:e[-1]+1]
-DEF={'gate':.14,'lever':.12,'howl':.12,'splash':.12,'tear':.06,'hit':.1,'jump':.03,'fix':.05}
-out=[np.zeros(int(.06*SR))]; at=.06; T={}
+# ---------- общий характер ----------
+# Все записи проходят одну обработку: убран гул, смягчён резкий верх, немного лампового тепла, общий деревянный корпус и маленькая комната. Поэтому разные записи звучат как из одной коробки
+def rbj(x,f,g,lo):   # полка: lo — низ, иначе верх
+    A=10**(g/40); w=2*np.pi*f/SR; al=np.sin(w)/2*np.sqrt(2); c=np.cos(w); q=2*np.sqrt(A)*al; e=1 if lo else -1
+    b=np.array([A*((A+1)-e*(A-1)*c+q),e*2*A*((A-1)-e*(A+1)*c),A*((A+1)-e*(A-1)*c-q)]); a=np.array([(A+1)+e*(A-1)*c+q,-e*2*((A-1)+e*(A+1)*c),(A+1)+e*(A-1)*c-q]); return sosfilt(np.concatenate([b/a[0],a/a[0]])[None],x)
+def env(x,ms): n=max(1,int(ms*SR/1000)); return np.sqrt(np.convolve(x*x,np.ones(n)/n,'same')+1e-12)
+_t=np.arange(int(.16*SR))/SR; BODY=sum(g*np.sin(2*np.pi*f*_t)*np.exp(-_t/d) for f,g,d in((196,.7,.045),(318,1,.034),(547,.75,.024),(880,.45,.016),(1410,.22,.01))); BODY/=np.sqrt((BODY**2).sum())
+ROOM=np.zeros(int(.09*SR)); [ROOM.__setitem__(int(t*SR),g) for t,g in((.0061,.30),(.0113,-.24),(.0179,.20),(.0263,-.15),(.0371,.12),(.0497,-.09),(.0683,.06))]; ROOM=flt(ROOM,'low',4200)
+TONE=set('gong bell sleigh ok rise relic lose open box fixed boss prizm wind meow howl growl vroar burp'.split()); SOFTW={'ray':1.35,'zap9':1.3}
+def warm(k,x):
+    x=np.concatenate([x,np.zeros(int(.09*SR))]); x=flt(x,'high',42); hi=flt(flt(x,'high',2300),'low',7600); lo=x-hi; eh,el=env(hi,9),env(lo,22); r=eh/(el*.52+eh.max()*.05); hi=hi*np.minimum(1,1/np.maximum(r,1e-6))**.62   # резкая полоса не громче половины остального
+    x=lo+hi; x=rbj(x,6800,-4.5,0); x=rbj(x,210,2.2,1); x=flt(x,'low',12500); pk=np.abs(x).max()+1e-9; u=x/pk; dr=1.5*SOFTW.get(k,1); y=np.tanh(dr*u+.10)-np.tanh(.10); y=y/np.abs(y).max(); x=u*.45+y*.55; x=flt(x,'high',36)
+    b=.0 if k in TONE else .16; r_=.10 if k in TONE else .16; n=len(x); w=np.convolve(x,BODY)[:n]; w*=np.sqrt((x*x).sum()/((w*w).sum()+1e-9)); q=np.convolve(x,ROOM)[:n]; x=x+w*b+q*r_; e=np.nonzero(np.abs(x)>np.abs(x).max()*.004)[0]; x=x[:e[-1]+1]; f=min(len(x),int(.012*SR)); x[-f:]*=np.linspace(1,0,f); return x/np.abs(x).max()
+# ---------- громкость ----------
+# прежний разброс между самым громким и самым тихим был 27 дБ. Сжат вдвое вокруг середины, для новых звуков громкость задана прямо
+DEF={'gate':.14,'lever':.12,'howl':.12,'splash':.12,'tear':.06,'hit':.1,'jump':.03,'fix':.05}; MID,SQ=-19.,.5
+DB=dict(ui=-31,ok=-25,pick=-27,open=-23,box=-23,fixed=-24,rise=-21,relic=-20,lose=-20,boss=-13,ult=-17,down=-18,zap9=-21,abl_nut=-18,ray=-23,prizm=-25,abl_luch=-23,dezup=-20,dezin=-13.5,raspad=-20)
+out=[np.zeros(int(.06*SR))]; at=.06; T={}; REP=[]
 for k,(V,g,wet,syn) in B.items():
-    q=(SYN.get(k) or [0])[0] or DEF[k]; t=[]
-    V=[tight(k,x) for x in V]; B[k]=(V,g,wet,syn)
+    q=(SYN.get(k) or [0])[0] or DEF.get(k,.1); t=[]; o=20*np.log10(q*g); db=DB.get(k,MID+(o-MID)*SQ)
+    V=[warm(k,tight(k,x)) for x in V]; B[k]=(V,g,wet,syn)
     for x in V:
-        y=x*(q*g/loud(x)); p=np.abs(y).max(); 
-        if p>1.35: y=np.tanh(y/1.35*1.1)*1.35/np.tanh(1.1) 
+        y=x*(10**(db/20)/loud(x)); p=np.abs(y).max(); lim=10**((db+15)/20)   # пик не выше чем на 15 дБ над громкостью: ничего не щёлкает по ушам
+        if p>lim: y=np.tanh(y/lim*1.05)*lim/np.tanh(1.05)
         t.append((at,len(y)/SR,y)); out+=[y,np.zeros(int(.1*SR))]; at+=len(y)/SR+int(.1*SR)/SR
-    T[k]=dict(v=[[round(a,4),round(d,3)] for a,d,_ in t]); wet and T[k].update(w=wet); syn and T[k].update(s=syn)
+    T[k]=dict(v=[[round(a,4),round(d,3)] for a,d,_ in t]); wet and T[k].update(w=wet); syn and T[k].update(s=syn); REP.append((k,o,db,V))
 y=np.concatenate(out); K=float(np.abs(y).max())/.97; y=y/K; print(len(T),'ключей',sum(len(t['v']) for t in T.values()),'записей',round(at,1),'с, запас',round(K,2)); T['_']=round(K,3)
-O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../public/assets'); subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-c:a','libmp3lame','-b:a','96k',O+'/sfx.mp3'],input=y.astype(np.float32).tobytes(),check=True); json.dump(T,open(O+'/sfx.json','w'),separators=(',',':'))
-for k,(V,g,w,s) in B.items(): print(k,(SYN.get(k) or ['-'])[0],[(round(len(x)/SR,2),round(int(np.argmax(np.convolve(x*x,np.ones(350)/350,'same')))/SR,2)) for x in V],end='; ')
+O=sys.argv[3] if len(sys.argv)>3 else os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../public/assets'); subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-c:a','libmp3lame','-b:a','128k',O+'/sfx.mp3'],input=y.astype(np.float32).tobytes(),check=True); json.dump(T,open(O+'/sfx.json','w'),separators=(',',':'))
+def harsh(x): f=np.fft.rfftfreq(len(x),1/SR); P=np.abs(np.fft.rfft(x))**2; return 10*np.log10(P[(f>2500)&(f<8000)].sum()/P[f>60].sum()+1e-9)
+for k,o,db,V in REP: print(f"{k} {o:.0f}→{db:.0f} верх {np.mean([harsh(x) for x in V]):.0f} {[round(len(x)/SR,2) for x in V]}",end='; ')

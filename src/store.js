@@ -21,7 +21,7 @@ const inflate = async b => { try { return await new Response(new Blob([b]).strea
 // обратно к scripts/squeeze.mjs: получаем тот же glb, что лежал до сборки
 async function un(n, b) {
   if (!n.endsWith('.m')) return b; const h = new DataView(b), l = h.getUint32(4, true), size = h.getUint32(8, true), Z = new Uint8Array(await inflate(b.slice(12))), out = new ArrayBuffer(28 + l + size), O = new Uint8Array(out), js = Z.subarray(0, l), H = JSON.parse(new TextDecoder().decode(js)).extras; new DataView(out).setUint32(12, l, true); O.set(js, 20); let k = l; const o = 28 + l;
-  for (const q of H) for (const [at, c, w, st] of [[q.p, q.v * 3, 2, 3], [q.m, q.v * 3, 1, 3], [q.u, q.v * 2, 2, 2], [q.x, q.i, q.w, 1], [q.y, q.j, q.w, 1]]) { const T = w === 1 ? new Uint8Array(out, o + at, c) : w === 2 ? new Uint16Array(out, o + at, c) : new Uint32Array(out, o + at, c), D = new Uint32Array(c); for (let y = 0; y < w; y++) for (let r = 0; r < st; r++) for (let i = r; i < c; i += st) D[i] |= Z[k++] << y * 8; for (let i = 0; i < c; i++) { const d = D[i] >>> 1 ^ -(D[i] & 1); T[i] = i >= st ? T[i - st] + d : d; } }
+  for (const q of H) for (const [at, c, w, st] of [[q.p, q.v * 3, 2, 3], [q.m, q.v * 3, 1, 3], [q.u, q.v * 2, 2, 2], [q.x, q.i, q.w, 1], [q.y, q.j, q.w, 1], ...(q.sf ? [[q.s, q.v * 4, 1, 4]] : [])]) { const T = w === 1 ? new Uint8Array(out, o + at, c) : w === 2 ? new Uint16Array(out, o + at, c) : new Uint32Array(out, o + at, c), D = new Uint32Array(c); for (let y = 0; y < w; y++) for (let r = 0; r < st; r++) for (let i = r; i < c; i += st) D[i] |= Z[k++] << y * 8; for (let i = 0; i < c; i++) { const d = D[i] >>> 1 ^ -(D[i] & 1); T[i] = i >= st ? T[i - st] + d : d; } }
   return out;
 }
 export const buf = n => grab(n, 'raw', 1).then(b => b.arrayBuffer());

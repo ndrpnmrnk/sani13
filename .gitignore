@@ -5,3 +5,4 @@ dist/
 assets_src/preview/
 __pycache__/
 *.log
+assets_src/.hard/

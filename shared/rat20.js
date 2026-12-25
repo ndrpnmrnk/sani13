@@ -36,7 +36,7 @@ export const R20 = {
   },
   // враг под седлом бежит, куда жмёт игрок. На поезд заходит через площадку, эльф лезет и через борт, остальные через пролом
   jrun20(e, dt) {
-    const p = e.ctl, C = this.train.cars, n = C.length, D = E[e.t]; if (p.down || p.dead || !p.on || p.jk !== e || this.phase === 'station' || this.phase === 'lobby') return this.free13(e); if ((p.jl -= dt) <= 0) return this.free13(e);
+    const p = e.ctl, C = this.train.cars, n = C.length, D = E[e.t]; if (p.down || p.dead || !p.on || p.jk !== e || this.phase === 'station' || this.phase === 'lobby' && !e.dm) return this.free13(e); if ((p.jl -= dt) <= 0) return this.free13(e);
     e.cT = Math.max(0, e.cT - dt); e.bT = Math.max(0, e.bT - dt); if (e.vl) { const v = e.vl; v.t -= dt; const k = 1 - Math.max(0, v.t) / .46; e.st = 10; e.x += (v.x - e.x) * Math.min(1, dt * 9); e.z = v.s * (W + .42 + (1.5 - W - .42) * k); e.a = v.s > 0 ? -1.57 : 1.57; if (v.t <= 0) { e.vl = null; e.st = 0; } return; }
     let vx = p.jx || 0, vz = p.jz || 0, v = Math.max(4.4, D.sp * 1.5); const q = hyp(vx, vz), r = e.rm; if (q > 1) { vx /= q; vz /= q; } if (r) { vx = Math.cos(r.a); vz = Math.sin(r.a); v = 12.5; } else if (e.at) v *= e.at.k === 'hug' && e.at.t < .2 ? 1.5 : .3;
     e.vx = (e.vx || 0) + (vx * v - (e.vx || 0)) * Math.min(1, dt * (r ? 30 : 12)); e.vz = (e.vz || 0) + (vz * v - (e.vz || 0)) * Math.min(1, dt * (r ? 30 : 12)); const x = e.x + e.vx * dt, z = e.z + e.vz * dt;

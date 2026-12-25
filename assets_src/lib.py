@@ -1,6 +1,6 @@
 import bpy, bmesh, math, os, sys, random, time
 from mathutils import Vector, Matrix, Euler, noise
-OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','public','assets')
+OUT=os.environ.get('SANI_OUT') or os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','public','assets')   # SANI_OUT: собрать в стороне, не трогая файлы игры
 PREV=os.path.join(os.path.dirname(os.path.abspath(__file__)),'preview')
 os.makedirs(OUT,exist_ok=True); os.makedirs(PREV,exist_ok=True)
 def hexc(h):
