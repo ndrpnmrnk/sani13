@@ -2,7 +2,7 @@
 import { Matrix4 } from 'three'; import { U } from './gfx.js'; import { mk } from './rig.js'; import { carC, carAt, TREE, TRX, W, rear } from '../shared/train.js'; import { COND } from '../shared/run14.js';
 const M = new Matrix4(), M2 = new Matrix4(), A = new Matrix4(), R = Math.random, S = Math.sin, C = Math.cos, PI = Math.PI, rr = (a, b) => a + R() * (b - a), hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x));
 // где висит вещь на поясе: вперёд, вверх от сустава корпуса, вбок, размер
-const BT = { klaus: [.05, .05, .34, 1.05], sneg: [.03, .04, .23, .85], nut: [.04, .04, .3, 1], kramp: [.04, .06, .27, .95], samo: [.04, .04, .36, 1.05], matr: [.04, .04, .38, 1], sharm: [.03, .05, .28, .92], piro: [.04, .05, .28, .95], murka: [.02, .04, .18, .78], mihal: [.05, .06, .42, 1.1], princ: [.04, .1, .27, .85], pes: [.04, .06, .24, .95], glob: [.02, .05, .2, .95], luch: [.02, .05, .22, .95], topt: [.1, .12, .72, 1.7] };
+const BT = { klaus: [.05, .05, .34, 1.05], sneg: [.03, .04, .23, .85], nut: [.04, .04, .3, 1], kramp: [.04, .06, .27, .95], samo: [.04, .04, .36, 1.05], matr: [.04, .04, .38, 1], sharm: [.03, .05, .28, .92], piro: [.04, .05, .28, .95], murka: [.02, .04, .18, .78], mihal: [.05, .06, .42, 1.1], princ: [.04, .1, .27, .85], pes: [.04, .06, .24, .95], baron: [.02, .02, .5, .8], glob: [.02, .05, .2, .95], luch: [.02, .05, .22, .95], topt: [.1, .12, .72, 1.7] };
 export const X14C = {
   cn14(k) { return this.mode === 'play' && this.phase !== 'lobby' && !!this.roster?.cond?.includes(k); },
   // ---------- ёлка: чем слабее, тем сильнее клонится, теряет лапы, шары и свет ----------
