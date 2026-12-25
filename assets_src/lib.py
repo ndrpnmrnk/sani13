@@ -20,6 +20,7 @@ PORT=[None]
 THUMB=[None]
 Q=[88]
 CALM=[1.0]
+PACK=[0]   # доля текстуры между островками: нужна моделям с тысячами мелких деталей
 HD=[1]   # чистая краска, волокна дерева, плетение ткани, царапины металла
 def mat(col,metal=0,emit=0,style='paint',edge=.55,dark=None,light=None,k=1.0):
     if col in RC: col,light=(RC[col],None) if isinstance(RC[col],str) else RC[col]; dark=None
@@ -241,17 +242,17 @@ def build(name,res=512,scale=1.0,preview=True,ang=38,dec=0):
     bpy.context.view_layer.objects.active=objs[0]
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=math.radians(62),island_margin=.003,area_weight=0,scale_to_bounds=False)
-    bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=.004,rotate=True)
+    bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=.004,rotate=True) if not PACK[0] else bpy.ops.uv.pack_islands(margin=PACK[0],rotate=True,margin_method='FRACTION')
     bpy.ops.object.mode_set(mode='OBJECT')
     mg=max(6,res//96); sc.render.bake.margin=mg
     for kind,rs,smp in (('c',res,12),('m',max(128,res//2),1)):
-        img=bpy.data.images.new(name+kind,rs,rs,alpha=False)
+        img=bpy.data.images.new(name+kind,rs,rs,alpha=bool(PACK[0]))
         if kind=='m': img.colorspace_settings.name='Non-Color'
         for m in MATS.values():
             nt=m.node_tree; b=nt.nodes['BK']; b.image=img; nt.nodes.active=b
             nt.links.new(nt.nodes[m['_em' if kind=='c' else '_mk']].outputs[0],nt.nodes[m['_out']].inputs[0])
         sc.cycles.samples=smp
-        bpy.ops.object.bake(type='EMIT',use_clear=True,margin=mg)
+        bpy.ops.object.bake(type='EMIT',use_clear=True,margin=0 if PACK[0] else mg); PACK[0] and spread(img,rs,mg)
         img.filepath_raw=os.path.join(OUT,f'{name}_{kind}.webp'); img.file_format='WEBP'; 
         sc.render.image_settings.file_format='WEBP'; sc.render.image_settings.quality=90; img.save(quality=Q[0])
         if kind=='c': cimg=img
@@ -261,6 +262,9 @@ def build(name,res=512,scale=1.0,preview=True,ang=38,dec=0):
     if PORT[0]: portrait(name,objs,cimg)
     if preview and not TEXONLY[0]: render(name,objs,cimg)
     print(f'[{name}] parts={len(objs)} tris={tris} {time.time()-t0:.1f}s',flush=True)
+def spread(img,n,mg):   # края островков расползаются в пустоту сами: поля одной детали не залезают на другую
+    import numpy as np; from scipy import ndimage as nd
+    a=np.empty(n*n*4,np.float32); img.pixels.foreach_get(a); a=a.reshape(n,n,4); m=a[...,3]>.5; d,ix=nd.distance_transform_edt(~m,return_indices=True); a[...,:3]=np.where((d<=mg)[...,None],a[ix[0],ix[1],:3],a[...,:3]); a[...,3]=1; img.pixels.foreach_set(a.ravel()); img.update()
 def render(name,objs,img):
     sc=bpy.context.scene; m=bpy.data.materials.new('pv')
     if m.node_tree is None: m.use_nodes=True

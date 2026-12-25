@@ -20,7 +20,7 @@ export const N26 = {
   cars26() { const t = this.train; t.cars = ['loco', 'tree', this.pre.car]; t.cars.fu = []; t.pan = []; this.syncPan(); for (const p of this.act()) if (p.lv && p.x < gapX(1) + .8) { p.lv = 0; p.x = gapX(1); p.z = -4.4; p.swT = this.time + .5; this.ev({ t: 'lv', n: p.n, l: 0, x: p.x, z: p.z }); } },
   set26(p, m) {
     if (this.phase !== 'lobby' || this.tut || !(m.k in D0())) return; const v = m.k === 'car' || m.k === 'tree' ? String(m.v) : m.v | 0; if (this.pre[m.k] === v || !this.ok26(m.k, v)) return; if (m.k === 'car' && this.cs26 > this.time) return;
-    const was = this.pre[m.k]; this.pre[m.k] = v; this.pre.u = 1; if (m.k === 'car') { this.cs26 = this.time + 8; this.cars26(); } this.ev({ t: 'set26', k: m.k, v, was, n: p.n }); this.roster();
+    const was = this.pre[m.k]; this.pre[m.k] = v; this.pre.u = 1; if (m.k === 'car') { this.cs26 = this.time + 11.2; this.cars26(); } this.ev({ t: 'set26', k: m.k, v, was, n: p.n }); this.roster();
   },
   zero26() { this.pre ||= D0(); this.tr26 = null; this.gv26 = ''; this.cs26 = 0; this.at26(); },
   at26() { const q = this.tr26; q ? setTree(q.x, q.z, q.n < 0 ? ELK[q.k].r : 0) : setTree(); },

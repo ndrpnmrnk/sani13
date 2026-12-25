@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { WAVE, styOf, flair } from './waves.js'; import { grab, plan, net } from './store.js'; import { glassMat } from './glass25.js'; import { LIST, LATER, CAP, OUT, OC, KEY, NOSH, FLAT, HEROB } from './config_assets.js';
+import { WAVE, styOf, flair } from './waves.js'; import { grab, plan, net } from './store.js'; import { glassMat } from './glass25.js'; import { LIST, LATER, CAP, OUT, OC, KEY, NOSH, FLAT, HEROB } from './config_assets.js'; import { HM } from "./dvor26.js";
 const A = import.meta.env.BASE_URL + 'assets/', NL = 4, NC = 84;
 // Свет по клеткам: экран поделён на сетку, в каждой клетке список ламп, которые до неё достают. Точка считает только их,
 // поэтому на экране горят все лампы сразу, сколько бы их ни было
@@ -180,7 +180,7 @@ export class Gfx {
     this.post(); window.addEventListener('resize', () => this.size());
   }
   async load(prog) {   // всё сразу: пока полоса не дошла до конца, в меню не пускаем, зато в игре ничего не догружается
-    for (const n of [...LIST, ...LATER]) this.B[n] = stub(n); const G = ['cobble', 'slab', 'snow', 'earth', 'icefl', 'clink', 'plate', 'mosaic', 'boards'], F = n => [n + '.glb', n + '_c.webp', n + '_m.webp']; await plan([...LIST, ...LATER].flatMap(F).concat('decals.png', G.flatMap(n => [n + '_c.webp', n + '_n.webp']))); net.on = prog;
+    for (const n of [...LIST, ...LATER]) this.B[n] = stub(n); const G = ['cobble', 'slab', 'snow', 'earth', 'icefl', 'clink', 'plate', 'mosaic', 'boards', 'bruk', 'trop'], F = n => [n + '.glb', n + '_c.webp', n + '_m.webp']; await plan([...LIST, ...LATER].flatMap(F).concat('decals.png', G.flatMap(n => [n + '_c.webp', n + '_n.webp']))); net.on = prog;
     const late = this.rest(), one = Promise.all(LIST.map(async n => { const [parts, c, m] = await Promise.all([bin(n), tex(n + '_c.webp', true), tex(n + '_m.webp', false)]); this.all[n] = this.B[n] = new Batch(n, parts, c, m, this.scene); assets[n] = this.B[n]; }));
     const [dc, ...gt] = await Promise.all([tex('decals.png', true), ...G.flatMap(n => [tex(n + '_c.webp', true, 1), tex(n + '_n.webp', false, 1)])]); await one;
     this.decals = new Decals(3200, dc, this.scene); this.tdec = new Decals(170, dc, this.scene); this.parts = new Parts(3000, dc, this.scene); this.fire = new Fire(220, this.scene); this.ground(gt); this.snow(); this.slashes(); this.melting(); this.cabin(); this.size(); await late; this.link8(); net.on = null;
@@ -204,32 +204,33 @@ export class Gfx {
   deco(part, M, kk = 0) { if (this.pt) this.B['tr' + this.pt]?.add(part, M, kk); }
   // земля: у каждого края своё покрытие и свой тротуар. Рядом с границей видны оба, граница рваная. gr16 задаёт, что слева и справа и где стык
   ground(t) {
-    const T = n => [t[n * 2], t[n * 2 + 1]], K = this.gk16 = { city: [T(0), T(1), [1, 0, 0]], depot: [T(0), T(1), [1, 0, 0]], forest: [T(3), T(3), [0, 1, 0]], ice: [T(4), T(4), [0, 0, 1]], zavod: [T(5), T(6), [1, 0, 0]], park: [T(7), T(8), [1, 0, 0]] }, V = v => ({ value: v }), A = K.city;
-    const m = this.gm16 = new THREE.ShaderMaterial({ uniforms: { ...U, wC: V(t[4]), wN: V(t[5]), cA: V(A[0][0]), nA: V(A[0][1]), dA: V(A[1][0]), eA: V(A[1][1]), cB: V(A[0][0]), nB: V(A[0][1]), dB: V(A[1][0]), eB: V(A[1][1]), bA: V(new THREE.Vector3(1, 0, 0)), bB: V(new THREE.Vector3(1, 0, 0)), uGx: V(1e7) }, vertexShader: BEND + `varying vec3 vP; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*vec4(bend(w.xyz),1.); }`,
-      fragmentShader: LIT.replace('/4., .45)', '/4., .12)') + /* glsl */`uniform sampler2D wC,wN,cA,nA,dA,eA,cB,nB,dB,eB,uMelt,uTrk; uniform float uPlay,uS,uZn,uFg,uGx; uniform vec2 uCh; uniform vec3 uCam,bA,bB; varying vec3 vP;
+    const T = n => [t[n * 2], t[n * 2 + 1]], K = this.gk16 = { city: [T(0), T(1), [1, 0, 0]], depot: [T(0), T(1), [1, 0, 0]], forest: [T(3), T(3), [0, 1, 0]], ice: [T(4), T(4), [0, 0, 1]], zavod: [T(5), T(6), [1, 0, 0]], park: [T(7), T(8), [1, 0, 0]], hub: [T(9), T(10), [1, 0, 0]] }, V = v => ({ value: v }), A = K.city;
+    const m = this.gm16 = new THREE.ShaderMaterial({ uniforms: { ...U, wC: V(t[4]), wN: V(t[5]), cA: V(A[0][0]), nA: V(A[0][1]), dA: V(A[1][0]), eA: V(A[1][1]), cB: V(A[0][0]), nB: V(A[0][1]), dB: V(A[1][0]), eB: V(A[1][1]), bA: V(new THREE.Vector3(1, 0, 0)), bB: V(new THREE.Vector3(1, 0, 0)), uGx: V(1e7), uHm: V(this.hm27 = dt3(new Uint8Array(HM.n * HM.m * 4), HM.n, HM.m, THREE.UnsignedByteType, THREE.LinearFilter)), uHb: V(0) }, vertexShader: BEND + `varying vec3 vP; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*vec4(bend(w.xyz),1.); }`,
+      fragmentShader: LIT.replace('/4., .45)', '/4., .12)') + /* glsl */`uniform sampler2D wC,wN,cA,nA,dA,eA,cB,nB,dB,eB,uMelt,uTrk,uHm; uniform float uPlay,uS,uZn,uFg,uGx,uHb; uniform vec2 uCh; uniform vec3 uCam,bA,bB; varying vec3 vP;
       vec3 un(vec3 t){ vec2 n=t.xy*2.-1.; return normalize(vec3(n.x*1.3,1.,n.y*1.3)); }
       void main(){ if(vP.x>uCh.x&&vP.x<uCh.y) discard; vec2 p=vec2(vP.x+uS,vP.z); float az=abs(p.y); vec4 a=texture2D(wN,p*.021+.3),b=texture2D(wN,p*.077); float n=a.b*.65+b.b*.35;
-        float M=smoothstep(-1.2,1.2,p.x-uGx+(b.b-.5)*13.+(a.b-.5)*7.); vec3 bio=mix(bA,bB,M); float ct=bio.x, fo=bio.y, ic=bio.z, side=smoothstep(7.02,7.1,az)*ct;
+        float M=smoothstep(-1.2,1.2,p.x-uGx+(b.b-.5)*13.+(a.b-.5)*7.); vec3 bio=mix(bA,bB,M); vec3 hb=vec3(0.); float hx=0., hn=1.; if(uHb>0.){ hb=texture2D(uHm,(p-vec2(${HM.x}.,${HM.z}.))/vec2(${HM.w}.,${HM.h}.)).rgb; hx=smoothstep(66.,40.,p.x); hb*=smoothstep(44.,42.,p.x); hn=1.-min(1.,hb.r+hb.g+hb.b); } float ct=bio.x, fo=bio.y, ic=bio.z, side=smoothstep(7.02,7.1,az)*ct*hn;
         vec2 q1=p/7.4, q2=p/6.4+vec2(0.,.055), ix=dFdx(q1), iy=dFdy(q1), jx=dFdx(q2), jy=dFdy(q2); vec3 al=vec3(0.), nn=vec3(0.);
         if(M<.999){ vec3 c0=textureGrad(cA,q1,ix,iy).rgb, n0=textureGrad(nA,q1,ix,iy).rgb; if(side>0.){ c0=mix(c0,textureGrad(dA,q2,jx,jy).rgb,side); n0=mix(n0,textureGrad(eA,q2,jx,jy).rgb,side); } al+=c0*(1.-M); nn+=n0*(1.-M); }
         if(M>.001){ vec3 c0=textureGrad(cB,q1,ix,iy).rgb, n0=textureGrad(nB,q1,ix,iy).rgb; if(side>0.){ c0=mix(c0,textureGrad(dB,q2,jx,jy).rgb,side); n0=mix(n0,textureGrad(eB,q2,jx,jy).rgb,side); } al+=c0*M; nn+=n0*M; }
+        if(hb.r>.004){ vec2 q=p/9.6+vec2(.42,0.), gx=dFdx(q), gy=dFdy(q); al=mix(al,textureGrad(cB,q,gx,gy).rgb*.95,hb.r); nn=mix(nn,textureGrad(nB,q,gx,gy).rgb,hb.r); } if(hb.g+hb.b>.004){ vec2 q=p/5.4, gx=dFdx(q), gy=dFdy(q); float k=min(1.,hb.g+hb.b); al=mix(al,textureGrad(dB,q,gx,gy).rgb*.9,k); nn=mix(nn,textureGrad(eB,q,gx,gy).rgb,k); }   // площадь и район у вокзала
         vec3 wc=texture2D(wC,p/8.).rgb, wn=texture2D(wN,p/8.).rgb; float hole=nn.b; al*=1.62-ic*.45;
-        float s=.43*ct+.5*fo+.34*ic; s+=smoothstep(5.,7.,az)*(1.-side)*.3+smoothstep(8.6,11.,az)*.4; s-=smoothstep(1.2,.2,abs(az-1.75))*.36; s+=smoothstep(1.2,.3,az)*.12;
+        float s=.43*ct+.5*fo+.34*ic; s+=smoothstep(5.,7.,az)*(1.-side)*.3+smoothstep(8.6,11.,az)*.4; s-=smoothstep(1.2,.2,abs(az-1.75))*.36; s+=smoothstep(1.2,.3,az)*.12; s=mix(mix(mix(s,.34,hb.r),.3,hb.g),1.1,hb.b);
         float rz=az-4.55+(b.b-.5)*.8, rut=(smoothstep(.17,.05,abs(rz-.42))+smoothstep(.17,.05,abs(rz+.42)))*(1.-ic*.6); s-=rut*.1;   // колея от саней вдоль пути
         float ml=texture2D(uMelt,vec2(p.x/48.,(p.y+9.6)/19.2)).r*step(az,9.6); s-=ml*2.1;   // протаявшие места
         float w=smoothstep(.5,.6,n*.9+s*.62-.23+hole*.16-uPlay*.035); float edge=smoothstep(.02,.4,w)*(1.-smoothstep(.45,.95,w));
         float e1=texture2D(wN,p*.021+.3+vec2(.012,0.)).b, e2=texture2D(wN,p*.021+.3+vec2(0.,.012)).b; vec3 w2=texture2D(wN,p/2.7+.17).rgb; vec3 wN3=un(wn); wN3.xz+=(w2.xy-.5)*.5+vec2(a.b-e1,a.b-e2)*3.4;
         vec2 tq=vec2(p.x/48.,(p.y+12.)/24.); float tk=0.; if(w>.02&&az<12.){ tk=texture2D(uTrk,tq).r; vec2 tg=vec2(texture2D(uTrk,tq+vec2(.0024,0.)).r-texture2D(uTrk,tq-vec2(.0024,0.)).r,texture2D(uTrk,tq+vec2(0.,.0048)).r-texture2D(uTrk,tq-vec2(0.,.0048)).r); tg*=.75+.5*b.b; wN3.xz+=tg*2.2; }   // колея доски: край примятого снега ловит свет, дно чуть темнее
         al=mix(al,wc*1.04*(1.-rut*.2)*(1.-tk*vec3(.3,.26,.17)),w); vec3 N=normalize(mix(un(nn),normalize(wN3),w)+vec3(0.,0.,edge*.3)); al*=1.-edge*.34;
-        float curb=smoothstep(.15,.06,abs(az-7.06))*ct; al=mix(al,vec3(.17,.175,.23)*(.75+n*.55),curb*(1.-w*.65)); al*=1.-smoothstep(.34,.0,7.0-az)*step(az,7.0)*ct*(1.-w*.6)*.45;
+        ct*=hn; float curb=smoothstep(.15,.06,abs(az-7.06))*ct; al=mix(al,vec3(.17,.175,.23)*(.75+n*.55),curb*(1.-w*.65)); al*=1.-smoothstep(.34,.0,7.0-az)*step(az,7.0)*ct*(1.-w*.6)*.45;
         al*=1.-ml*(1.-w)*.3; float pud=smoothstep(.44,.3,n)*(1.-w)*ct*(1.-side*.6); float wet=(1.-w)*(.5+ic*1.1+ml*1.5+pud*1.6); al*=1.-pud*.34; N=normalize(mix(N,vec3(0.,1.,0.),pud*.72)); al*=smoothstep(3.2,2.2,az)*-.3+1.;
         al=mix(al,mix(vec3(dot(al,vec3(.33))),al,.8)*.56,uPlay); vec3 V=normalize(uCam-vP); vec3 c=lighting(al,N,vP,V,0.,0.,wet*.5+.05);
         if(ic>.01){ float d2=textureGrad(cB,q1*.62+V.xz*.05+.3,ix,iy).g*M+textureGrad(cA,q1*.62+V.xz*.05+.3,ix,iy).g*(1.-M); c+=vec3(.02,.13,.18)*d2*d2*ic*(1.-w)*uAmb; }   // второй слой трещин в глубине льда
         { vec2 q=p*10.; vec2 ce=floor(q); float h=fract(sin(dot(mod(ce,517.),vec2(12.9898,78.233)))*43758.5453); float d=length(fract(q)-.5-(vec2(fract(h*37.),fract(h*91.))-.5)*.5), f=max(fwidth(q.x),fwidth(q.y)); float tw=pow(max(0.,.5+.5*sin(h*621.+uCam.x*1.9+uCam.z*2.3+uTime*.9)),6.); c+=step(.93,h)*smoothstep(.2+f*.5,.02,d)*tw*w*smoothstep(1.1,.45,f)*(dot(c,vec3(.33))*2.2+.05)*vec3(.9,1.,1.25); }
-        float zn_=uZn*step(p.y,0.); c*=1.-.85*smoothstep(17.+zn_*12.,30.+zn_*7.,az); if(uFg>0.) c=mix(c,vec3(.016,.026,.06),uFg*smoothstep(26.,56.,length(vP.xz-uCam.xz))); gl_FragColor=vec4(c,1.); }` });
-    const g = new THREE.PlaneGeometry(150, 74, 75, 6); g.rotateX(-Math.PI / 2); this.gr = new THREE.Mesh(g, m); this.gr.renderOrder = 6; this.gr.frustumCulled = false; this.scene.add(this.gr);
+        float zn_=uZn*step(p.y,0.); c*=1.-.85*mix(smoothstep(17.+zn_*12.,30.+zn_*7.,az),max(smoothstep(-46.,-60.,p.y),smoothstep(24.,33.,p.y)),hx); if(uFg>0.) c=mix(c,vec3(.016,.026,.06),uFg*smoothstep(26.,56.,length(vP.xz-uCam.xz))); gl_FragColor=vec4(c,1.); }` });
+    const g = new THREE.PlaneGeometry(150, 130, 75, 11); g.rotateX(-Math.PI / 2); this.gr = new THREE.Mesh(g, m); this.gr.renderOrder = 6; this.gr.frustumCulled = false; this.scene.add(this.gr);
   }
-  gr16(l, r, x) { const u = this.gm16?.uniforms; if (!u) return; u.uGx.value = x; if (this.gl16 === l + r) return; this.gl16 = l + r; const A = this.gk16[l] || this.gk16.city, B = this.gk16[r] || A; [u.cA.value, u.nA.value] = A[0]; [u.dA.value, u.eA.value] = A[1]; [u.cB.value, u.nB.value] = B[0]; [u.dB.value, u.eB.value] = B[1]; u.bA.value.set(...A[2]); u.bB.value.set(...B[2]); }
+  gr16(l, r, x) { const u = this.gm16?.uniforms; if (!u) return; u.uGx.value = x; u.uHb.value = r === 'hub' ? 1 : 0; if (this.gl16 === l + r) return; this.gl16 = l + r; const A = this.gk16[l] || this.gk16.city, B = this.gk16[r] || A; [u.cA.value, u.nA.value] = A[0]; [u.dA.value, u.eA.value] = A[1]; [u.cB.value, u.nB.value] = B[0]; [u.dB.value, u.eB.value] = B[1]; u.bA.value.set(...A[2]); u.bB.value.set(...B[2]); }
   // снег в три слоя: мелкая крупа, хлопья-звёздочки и редкие крупные у самой камеры, не в фокусе. Свет фонарей и топки считается на каждую снежинку, а не на каждый пиксель
   snow() {
     const n = 1900, g = quad(), a = new Float32Array(n * 4); for (let i = 0; i < n * 4; i++) a[i] = Math.random(); g.setAttribute('iR', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = n;
@@ -259,7 +260,7 @@ export class Gfx {
   still16(v) { SH.wl = v; }   // всё, что добавлено между still16(1) и still16(0), стоит на земле, а не едет с поездом
   // раскладывает лампы по клеткам
   lamps16() {
-    const top = this.cam === this.top; this.lw16 = top ? this.vh * this.top.aspect / 2 + 7 : 60; const c = top ? Math.max(2, (this.lw16 + 4) / (GX / 2)) : 3.2, x0 = Math.round(((this.fx || 0) - GX * c / 2) / c) * c, z0 = top ? 14 - GZ * c : 24 - GZ * c, K = this.low ? 8 : GK; let Q = this.lq, n = this.ln; if (n > ML) { Q = Q.slice(0, n).sort((a, b) => (b.a + b.b + b.c) * b.r - (a.a + a.b + a.c) * a.r); n = ML; }
+    const top = this.cam === this.top; this.lw16 = top ? this.vh * this.top.aspect / 2 + 7 : 60; const c = top ? Math.max(2, (this.lw16 + 4) / (GX / 2)) : 3.2, x0 = Math.round(((this.fx || 0) - GX * c / 2) / c) * c, z0 = (top ? 14 + Math.round((this.zS || 0) / c) * c : 24) - GZ * c, K = this.low ? 8 : GK; let Q = this.lq, n = this.ln; if (n > ML) { Q = Q.slice(0, n).sort((a, b) => (b.a + b.b + b.c) * b.r - (a.a + a.b + a.c) * a.r); n = ML; }
     LI.fill(255); LN.fill(0); SH.x0 = x0; SH.z0 = z0; SH.c = c; SH.K = K; SH.k = 1 - .88 * Math.min(1, (this.parts.wind || 0) / 3); U.uGO.value.set(x0, z0, 1 / c, K); U.uNL.value = 0;
     for (let i = 0; i < n; i++) {
       const q = Q[i], r = q.r, I = q.a + q.b + q.c; if (I < .02) { continue; } LT[i * 4] = q.x; LT[i * 4 + 1] = q.y; LT[i * 4 + 2] = q.z; LT[i * 4 + 3] = r; const o = (ML + i) * 4; LT[o] = q.a; LT[o + 1] = q.b; LT[o + 2] = q.c; SW[i * 2] = q.f ? 0 : Math.sqrt(Math.min(1, I / 3)); SW[i * 2 + 1] = q.w;   // вспышки светят, но тени не дёргают

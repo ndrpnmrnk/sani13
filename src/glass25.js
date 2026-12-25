@@ -14,6 +14,8 @@ const F = (k, b) => `uniform vec3 uCam; uniform float uTime; varying vec3 vN,vP,
     ${k === 0 && !b ? `if(vFx.w>.01){ vec3 q=vL*3.1+vec3(4.,1.,2.); float n=n3(q+n3(q*2.)*.8), e=1.-abs(n*2.-1.); float cr=smoothstep(mix(1.,.93,vFx.w),1.,e)*smoothstep(-.6,.5,vL.x+vFx.w); c+=vec3(1.,1.1,1.25)*cr*1.1; a+=cr*.8; }` : ''}
     ${k === 1 ? `float lo=smoothstep(.24,0.,vL.y), f=lo*smoothstep(.35,.75,n3(vL*22.)+lo*.35); c+=vec3(.75,.9,1.1)*f*.34; a+=f*.3; float s=pow(.5+.5*sin(atan(vL.z,vL.x)*3.+uTime*.25),18.)*(1.-vL.y)*.05; c+=vec3(.6,.8,1.)*s;` : ''}
     ${k === 2 ? `float ln=smoothstep(.06,.02,abs(abs(vL.x)-2.45))+smoothstep(.06,.02,abs(vL.z))+smoothstep(.1,.03,abs(abs(vL.x)-4.86)); ln=min(ln,1.)*.5; c=mix(c,vec3(.16,.12,.07),ln); a=max(a,ln); float f=smoothstep(.55,.85,n3(vec3(vL.x*1.3,0.,vL.z*1.3)))*.12; c+=vec3(.8,.9,1.1)*f; a+=f;` : ''}
+    { vec3 ir=.5+.5*cos(6.283*(nv*1.35+vL.y*.22+vec3(0.,.33,.67))); c+=ir*fr*${['.2', '.16', '.1', '.28'][k]}; }   // перелив, как у мыльного пузыря
+    ${k < 2 && !b ? `{ float g=smoothstep(.62,.05,abs(vL.y)${k ? '' : '*0.+vL.y+1.'}); float v1=n3(vL*vec3(9.,5.,9.)), v2=n3(vL*vec3(26.,15.,26.)+v1*3.); float fz=g*smoothstep(.5,.86,v2*.6+v1*.45+g*.18); c+=vec3(.72,.9,1.15)*fz*.32; a+=fz*.3; }` : ''}   // морозный узор у основания
     c+=vec3(1.,1.1,1.25)*vFx.x*.5; a=min(.95,a+vFx.x*.3); gl_FragColor=vec4(c,a)*vFx.y; }`;
 export function glassMat(B, scene, U, BEND) {
   GLASS.forEach((n, i) => {

@@ -154,7 +154,7 @@ function tidy(seed, s0, bk, R, out, st) {
     if (r) continue; if (p.T_) { Q23.push([p, p.T_]); delete p.T_; } const [w, d] = half(p);
     keep.push([p, w, d]);
   }
-  out.p = keep.map(k => k[0]); out.c = [];
+  const hub = p => p.s > -90 && p.s < 46; for (let i = keep.length; i-- > 0;) if (hub(keep[i][0])) keep.splice(i, 1); out.p = keep.map(k => k[0]); out.c = [];   // у вокзала всё расставлено руками
   for (const [p, w, d] of keep) { if (Math.abs(p.z) - d > HALF + .5) continue; if (p.k === 'car') out.c.push([p.s - 1.2, p.z, .8], [p.s, p.z, .85], [p.s + 1.2, p.z, .8]); else if (p.k === 'h_arkag') out.c.push([p.s - 3.2, p.z, .2], [p.s + 3.2, p.z, .2]); else if (p.v && p.k !== 'l_most') { const r = Math.min(w, d), m = Math.max(1, Math.ceil(w / r)); for (let j = 0; j < m; j++) out.c.push([p.s + (m > 1 ? (j / (m - 1) * 2 - 1) * (w - r) : 0), p.z, r]); } else if (RAD[p.k]) out.c.push([p.s, p.z, RAD[p.k] * p.sc]); }
 }
 const bc = new Map(); export function getBlock(seed, i) { const k = seed + ':' + i; let b = bc.get(k); if (!b) { b = block(seed, i); bc.set(k, b); if (bc.size > 60) bc.delete(bc.keys().next().value); } return b; }
