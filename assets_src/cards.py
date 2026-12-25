@@ -1,5 +1,5 @@
 # Картинки карт гадалки: у каждой карты своя вещица, снятая отдельно. В игру идут только снимки i_c_*.webp
-import sys; from lib import *; import lib; from mathutils import Vector
+import sys; from lib import *; import lib; from mathutils import Vector,Euler
 C,S,pi=math.cos,math.sin,math.pi
 def main():
     reset(); gd=mat('#d8a23a',1,light='#fff0b0'); gdd=mat('#8a5a20',1,0,'rust'); ir=mat('#59617a',1,light='#cfd8f0'); st=mat('#b4bdd0',1,light='#ffffff'); red=mat('#c41e30',0,.05,light='#ff8a80'); redd=mat('#7a0c1c',0,0); ice=mat('#8fd8ff',0,.3,light='#ffffff',dark='#3a7ac0'); fire=mat('#ff7a1a',0,.7,light='#fff0a0'); fir2=mat('#ffd040',0,.9,light='#ffffff'); wd=mat('#8a5530',0,0,'wood',light='#d09a62'); le=mat('#7a4526',0,0,'cloth',light='#c98a56'); blk=mat('#1d1a26'); wh=mat('#f0ece4',0,0,'cloth',light='#ffffff'); fur=mat('#efe8dc',0,0,'fur',light='#ffffff'); grn=mat('#2f9a55',0,.05,light='#a8f0b8'); vio=mat('#8a50e0',0,.25,light='#e0c8ff'); yel=mat('#ffe040',0,.8,light='#ffffff'); sk=mat('#d8a07c',light='#ffd8b8'); brs=mat('#c98a34',1,light='#ffe0a0'); pnk=mat('#e0508a',0,.05,light='#ffc0dc'); coal=mat('#2a2830',0,0,'rust',light='#6a6878'); sau=mat('#b8431f',dark='#5a160c',light='#ffb487',edge=.7,k=.5); tur=mat('#3ab8a0',0,.05,light='#c0fff0')
@@ -123,6 +123,22 @@ def main():
     P=F('can2'); P.lathe((-.42,0,-.3),[(.24,0),(.26,.06),(.24,.3),(.19,.8),(.25,.86),(.25,.94),(.17,.94),(.16,.7),(0,.7)],gd,(0,58,0),seg=26); P.torus((-.2,-.28,-.36),.26,.06,wd,(90,0,0),seg=26); [P.tube([(-.2,-.28,-.36),(-.2+.25*C(a),-.28,-.36+.25*S(a))],.024,wd,seg=5,sub=1) for a in[k*pi/3 for k in range(6)]]; P.ball((-.2,-.32,-.36),.06,gd,seg=10); gift(P,(.56,-.1,.4),.34,red,wh); [P.tube([(.34,-.02,.2),(.34+x,-.05,.2+z)],[.05,.005],fire,seg=6,sub=1) for x,z in((.1,.4),(.44,.02))]
     P=F('claw'); [P.tube([(x-.16,-.02,.62-.06*abs(k-1)),(x,-.06,.05),(x+.2,-.02,-.6+.06*abs(k-1))],[.004,.1,.004],red,seg=8,sub=6,flat=.6) for k,x in enumerate((-.4,0,.4))]; [P.tube([(x-.16,-.09,.5),(x,-.15,.05),(x+.18,-.09,-.46)],[.003,.045,.003],yel,seg=6,sub=6,flat=.6) for x in(-.4,0,.4)]; disc(P,(0,.14,0),.72,mat('#4a2c1c',0,0,'fur',light='#a87048'),.1)
     P=F('rat'); g_=mat('#8a8494',0,0,'fur',light='#e0dce8'); P.ball((0,.02,-.04),(.4,.36,.34),g_,seg=24,jit=.008); P.lathe((.0,-.26,-.1),[(.24,0),(.15,.2),(.05,.34),(0,.36)],g_,(96,0,0),seg=18); P.ball((0,-.62,-.13),.06,pnk,seg=10); [(P.ball((.34*q,.06,.3),(.22,.07,.22),g_,seg=18),P.ball((.34*q,.0,.3),(.15,.04,.15),pnk,seg=16)) for q in(1,-1)]; [(P.ball((.15*q,-.3,.06),(.07,.05,.08),blk,seg=12),P.ball((.17*q,-.345,.09),.02,wh,seg=6)) for q in(1,-1)]; [P.tube([(.1*q,-.5,-.14),(.42*q,-.5,-.14+.1*k)],[.01,.004],wh,seg=4,sub=1) for q in(1,-1) for k in(-1,0,1)]; P.torus((0,.02,-.34),.3,.07,red,seg=24); P.ball((0,-.3,-.4),.08,gd,seg=12); P.tube([(.3,.2,-.3),(.7,.1,-.42),(.74,0,-.06),(.6,-.02,.1)],[.05,.04,.03,.012],pnk,seg=8)
+    # ---------- Песец ----------
+    def board(P,c,L,W,rot,m=red):
+        pts=[(W*C(a)*.5,(L/2-W/2)*(1 if S(a)>=0 else -1)+W*.5*S(a)) for a in[k*2*pi/32 for k in range(32)]]
+        P.plate(pts,-.05,.1,m,c,rot,.03); R=Euler([math.radians(q) for q in rot]).to_matrix(); V=lambda x,y,z:tuple(Vector(c)+R@Vector((x,y,z)))
+        P.plate([(x*.78,y*.9) for x,y in pts],.05,.02,gd,c,rot,.005); P.plate([(x*.66,y*.85) for x,y in pts],.07,.015,m,c,rot,.005)
+        for q in(1,-1): P.box(V(0,q*L*.2,.11),(W*.8,.13,.07),blk,rot,bev=.02); star(P,V(0,q*L*.38,.09),.1,.045,5,.03,yel,rot)
+    P=F('kant'); board(P,(-.06,-.12,.08),1.5,.42,(64,38,0))
+    for k in range(4): r=.5+.11*k; P.tube([(-.1+r*1.15*C(a),.12-.06*k,-.42+r*.9*S(a)) for a in[-.75+j*.2 for j in range(9)]],[.012]+[.05+.018*k]*7+[.006],wh if k%2 else ice,seg=9,flat=.7)
+    [P.ball((x,-.16,z),r,wh,seg=12,jit=.012) for x,z,r in((.1,-.62,.14),(.32,-.56,.11),(-.14,-.66,.1),(.86,.34,.06),(.95,.06,.05),(.62,.6,.05))]
+    P=F('ramp'); board(P,(0,-.1,.3),1.45,.42,(28,82,0)); star(P,(0,.05,-.42),.62,.3,9,.1,ice,(78,0,0)); star(P,(0,.02,-.38),.4,.2,9,.1,wh,(78,0,0))
+    [P.tube([(x*.45,-.04,-.36),(x*.85,-.08,-.2+h*.4),(x,-.06,-.36+h)],[.09,.085,.01],wh if k%2 else ice,seg=9) for k,(x,h) in enumerate(((-.78,.5),(-.5,.36),(.5,.36),(.78,.5)))]
+    [P.tube([(x,.1,.98),(x,.1,.62)],[.012,.035],yel,seg=7,sub=1) for x in(-.3,0,.3)]
+    P=F('loop'); pt=[(r*C(a),0,r*S(a)) for r,a in[(.62+(.07 if k%2 else -.05),pi/2+.24+k*(2*pi-.48)/22) for k in range(23)]]
+    P.tube(pt,[.02]+[.085]*21+[.02],ice,seg=8,sub=1); P.tube([(x*1.0,-.07,z) for x,_,z in pt],[.008]+[.036]*21+[.008],wh,seg=7,sub=1)
+    [P.tube([(.6*C(a),0,.6*S(a)),(.76*C(a+.1),0,.76*S(a+.1)),(.9*C(a),0,.9*S(a))],[.04,.03,.004],ice,seg=7,sub=1) for a in(.2,1.0,2.5,3.4,4.2,5.2)]
+    snow(P,(0,-.04,0),.56,wh); star(P,(0,-.05,.64),.17,.06,4,.07,yel)
     # каждая вещица печётся отдельно, иначе они затеняют друг друга
     AL=PARTS[:]; lib.TRES[0]=300; keep=set(sys.argv[1:])
     for p in AL:

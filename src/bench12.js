@@ -24,8 +24,8 @@ export const B12 = {
     // прячем мир, выпрямляем путь, ставим свой свет
     const hid = []; for (const o of g.scene.children) if (!o.isInstancedMesh && o.visible) { o.visible = false; hid.push(o); } const C = U.uC.value.map(q => q.toArray()), T = U.uT.value.map(q => q.toArray()), L = U.uL.value.slice(0, 3).map(q => q.toArray()), LC = U.uLC.value.slice(0, 3).map(q => q.toArray()), un = ['uTN', 'uNL', 'uAmb', 'uFireI', 'uPlay', 'uMS'].map(k => [k, U[k].value]), tint = U.uTint.value.toArray(), uc = U.uCam.value.toArray();
     const me = { open: this.open, dock: this.dock, in10: this.in10, cut: this.cut, tv: this.tv, trk: this.trk, dt: this.dt, L: this.L, g12: this.g12, parts: g.parts, fire: g.fire, light: g.light, mode: this.mode };
-    try {
-      const c0 = U.uC0.value; U.uC0.value = 116; U.uC.value.forEach((q, i) => q.set(-116 + i * 2, 0, 0, 0)); U.uT.value.forEach((q, i) => q.set(-150 + i * 20, -150 + i * 20, 0, 0)); U.uTN.value = 16; U.uAmb.value = 3.6; U.uTint.value.set(1.12, 1, .84); U.uFireI.value = 0; U.uPlay.value = 0; U.uMS.value = 1; g.begin();
+    const c0 = U.uC0.value; try {
+      U.uC0.value = 116; U.uC.value.forEach((q, i) => q.set(-116 + i * 2, 0, 0, 0)); U.uT.value.forEach((q, i) => q.set(-150 + i * 20, -150 + i * 20, 0, 0)); U.uTN.value = 16; U.uAmb.value = 3.6; U.uTint.value.set(1.12, 1, .84); U.uFireI.value = 0; U.uPlay.value = 0; U.uMS.value = 1; g.begin();
       Object.assign(this, { full14: 1, open: 0, dock: null, cut: 0, tv: 0, trk: 0, dt: 0, L: { ...this.L, x: v.x, lv: 2 }, g12: sel, in10: sel ? { k: sel, t: Math.min(v.t + .5, 1.05), d: 9, x: 0 } : null }); g.parts = g.fire = OFF; g.light = none;
       const m = sel && MODS[sel] ? { ...s.mods, [sel]: (s.mods[sel] || 0) + 1 } : s.mods, pan = sel === 'fix' ? s.pan.map(() => 3) : s.pan; this.train(0, { bx: { ...s, mods: m, pan }, players: [] });
       const Y = 2.45, dx = Math.sin(YAW), dz = Math.cos(YAW); [[v.x - 9, 9, 9, 26, 2.1, 1.25, .62], [v.x + 10, 11, 7, 26, 1.5, 1.0, .7], [v.x, 3, 14, 22, .55, .6, .8]].forEach(([a, b, c, R, x, y, z], i) => { U.uL.value[i].set(a, b, c, R + v.w * .4); U.uLC.value[i].set(x, y, z); }); U.uNL.value = 3;

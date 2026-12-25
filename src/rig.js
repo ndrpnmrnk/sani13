@@ -1,6 +1,8 @@
 import { Matrix4, Euler, Vector3 } from 'three';
 const pool = Array.from({ length: 24 }, () => new Matrix4()), eu = new Euler(), tm = new Matrix4(), t2 = new Matrix4();
 export const mk = (o, x, y, z, rx = 0, ry = 0, rz = 0, s = 1, ord = 'YXZ') => { eu.set(rx, ry, rz, ord); o.makeRotationFromEuler(eu); if (s !== 1) { const e = o.elements; for (let i = 0; i < 11; i++) if (i % 4 !== 3) e[i] *= s; } return o.setPosition(x, y, z); };
+// мостик между вагонами: модель шириной 1.16, тянем вдоль под нынешний зазор
+export const wideX = (o, k) => { const e = o.elements; e[0] *= k; e[1] *= k; e[2] *= k; return o; };
 const O = [0, 0, 0, 0], HAFT = new Vector3(.669, .016, -.743).normalize();   // ось топорища Клауса
 // складной веер: одна пластина, разложенная девять раз; k от 0 (закрыт) до 1 (раскрыт)
 export function fan(b, W, k, f = O) { const A = .06 + 1.2 * k; for (let i = 0; i < 9; i++) { const u = i / 4 - 1; b.add('blade', t2.multiplyMatrices(W, mk(tm, 0, .0045 * (i - 4) * (1 - k), 0, (i % 2 ? .13 : -.13) * k, -u * A, 0, 1, 'YXZ')), f[0], f[1], f[2], f[3] || 0); } }

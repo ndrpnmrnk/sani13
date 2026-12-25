@@ -1,5 +1,5 @@
 // Карты 9.5: азарт, жар топки, оглушение, вторые и третьи личные карты героев, их сплавы. Подмешивается в Sim
-import { BOSS, MINI, T, lv } from './data.js'; import { W } from './train.js'; import { ex } from './use.js';
+import { BOSS, MINI, T, lv } from './data.js'; import { W, rear } from './train.js'; import { ex } from './use.js';
 const R = Math.random, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100, big = e => BOSS.has(e.t) || MINI.has(e.t), low = p => p.hp < p.maxhp * .34, K_ = p => 1 + .2 * lv(p, 'dmg');
 export const P18 = {
   // ---------- сила удара: прибавки складываются, а не перемножаются ----------
@@ -63,7 +63,7 @@ export const P18 = {
   dome18(x, z, l) { const v = this.fv('shar'); if (!v || this.phase === 'lobby') return false; if (this.dm18 > this.time) { this.ev({ t: 'shar18', x: r1(x), z: r1(z), y: l, h: 1 }); return true; } if (this.dc18 > this.time) return false; this.dm18 = this.time + 3; this.dc18 = this.time + v; this.ev({ t: 'shar18', x: r1(x), z: r1(z), y: l, d: 3 }); return true; },
   bell18(p) { const v = this.fv('rynda'); if (!v || this.rc18 > this.time) return; this.rc18 = this.time + v; const L = this.en.filter(e => e.hp > 0 && hyp(ex(e, p.x) - p.x, e.z - p.z) < 13); this.ev({ t: 'rynda18', n: p.n, x: r1(p.x), z: r1(p.z), y: p.lv }); for (const e of L) this.daze18(e, 2.2); },
   gear18(dt) {
-    const v = this.fv('katok'); if (!v || (this.kc18 = (this.kc18 ?? 3) - dt) > 0) return; const L0 = this.train.cars.length * -11, L = this.en.filter(e => e.hp > 0 && e.lv === 0 && !big(e) && !e.ctl && e.st !== 4 && e.st !== 8 && e.st !== 5 && e.x > L0 && e.x < 9 && Math.abs(e.z) < W + 5.5 && e.t !== T.lampa).sort(() => R() - .5).slice(0, 4);
+    const v = this.fv('katok'); if (!v || (this.kc18 = (this.kc18 ?? 3) - dt) > 0) return; const L0 = rear(this.train.cars.length), L = this.en.filter(e => e.hp > 0 && e.lv === 0 && !big(e) && !e.ctl && e.st !== 4 && e.st !== 8 && e.st !== 5 && e.x > L0 && e.x < 9 && Math.abs(e.z) < W + 5.5 && e.t !== T.lampa).sort(() => R() - .5).slice(0, 4);
     if (!L.length) { this.kc18 = .5; return; } this.kc18 = v; this.ev({ t: 'katok18', L: L.map(e => [e.id, r1(e.x), r1(e.z)]) }); for (const e of L) { e.kx = (R() - .5) * 6; e.kz = Math.sign(e.z || 1) * 5; this.daze18(e, 1.5); }
   },
   kal18() {

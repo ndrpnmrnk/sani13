@@ -1,7 +1,7 @@
 {
   "name": "sani13",
   "private": true,
-  "version": "9.14.1",
+  "version": "9.15.0",
   "type": "module",
   "scripts": {
     "dev": "vite",

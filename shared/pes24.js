@@ -2,7 +2,7 @@
 import { BOSS, MINI, FLY, T, lv } from './data.js'; import { W, lvR, carC, nearGap, gapX, rear } from './train.js'; import { ex } from './use.js'; import { getBlock, BLOCK, HALF } from './route.js';
 const hyp = Math.hypot, C = Math.cos, S = Math.sin, cl = (x, a, b) => Math.max(a, Math.min(b, x)), r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100, angd = (a, b) => Math.atan2(S(a - b), C(a - b)), K_ = p => 1 + .2 * lv(p, 'dmg'), big = e => BOSS.has(e.t) || MINI.has(e.t);
 // разгон: за сколько набирает и теряет, прибавка к бегу и урону; веер: дальность, половина угла; трамплин: сколько стоит, взлёт, скорость вбок; петля: секунды, шаг следа, урон
-export const PES = { up: 1.7, dn: .55, spd: .3, dmg: .5, fan: 6.2, fw: .55, ramp: 6, vy: 17.6, v: 8.4, ivy: 8.8, iv: 5.4, gd: 48, off: 2.3, land: 11, r: 3.4, T: 6, step: .42, ring: 15, edge: 5, slr: 3.4, sla: .8 };
+export const PES = { up: 1.7, dn: .55, spd: .3, dmg: .5, fan: 6.2, fw: .55, ramp: 6, vy: 17.6, v: 8.4, ivy: 8.8, iv: 5.4, gd: 48, off: 2.3, land: 11, r: 3.4, T: 6, step: .42, ring: 15, edge: 5, join: .95, min: 1.6, slr: 3.4, sla: .8 };
 // сколько длится прыжок: взлёт обычный, а вниз он падает вдвое быстрее
 export const airT = vy => vy / 25 + vy / Math.sqrt(25 * PES.gd);
 // на ходу всё у дороги летит навстречу: заранее уходим вбок от столбов, деревьев и домов. Меняет o.z
@@ -11,7 +11,7 @@ const inside = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i
 const cross = (a, b, c, d) => { const s = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); return s(a, b, c) * s(a, b, d) < 0 && s(c, d, a) * s(c, d, b) < 0; };
 export const area24 = P => Math.abs(P.reduce((s, [x, z], i) => { const [a, b] = P[(i + 1) % P.length]; return s + x * b - a * z; }, 0)) / 2;
 // кольцо в следе: новый отрезок пересёк старый или подошёл к нему вплотную. Возвращает контур или null
-export function loop24(L, min = 1.6) { const n = L.length; if (n < 7) return null; const a = L[n - 2], b = L[n - 1]; for (let i = 0; i < n - 6; i++) if (cross(a, b, L[i], L[i + 1]) || hyp(L[i][0] - b[0], L[i][1] - b[1]) < .5) { const P = L.slice(i, n); if (area24(P) > min) return P; } return null; }
+export function loop24(L, min = PES.min) { const n = L.length; if (n < 7) return null; const a = L[n - 2], b = L[n - 1]; for (let i = 0; i < n - 6; i++) if (cross(a, b, L[i], L[i + 1]) || hyp(L[i][0] - b[0], L[i][1] - b[1]) < PES.join) { const P = L.slice(i, n); if (area24(P) > min) return P; } return null; }
 // можно ли Песцу быть на снегу, пока поезд едет: не в тоннеле и не на мосту
 export const snow24 = (o, p) => p.hero === 'pes' && !p.down && !p.dead && o?.k !== 'tun' && !(o?.k === 'most' && o.x > -235) && !(o?.k === 'lav' && !o.done && p.x < o.x + 6);
 export const PS24 = {

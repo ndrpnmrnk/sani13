@@ -5,12 +5,15 @@ export const W = 2.6, IN = 2.2, LOCO = { x0: -6, x1: 6.4 }, FURN = { x: -1.55, z
 export const TL = { i: 99, o: 0 }; export const FAR = 30;   // на столько метров отстаёт угнанный хвост
 export const setTail = (i, o) => { TL.i = o > 0 ? i : 99; TL.o = o > 0 ? o : 0; };
 const of_ = i => i >= TL.i ? TL.o : 0;
-export const carX = i => i === 0 ? { x0: LOCO.x0, x1: LOCO.x1 } : { x0: -17 - 11 * (i - 1) - of_(i), x1: -7 - 11 * (i - 1) - of_(i) };
-export const carC = i => i === 0 ? -3.1 : -12 - 11 * (i - 1) - of_(i);
-export const gapX = i => -6.5 - 11 * i - of_(i); 
+// площадка между вагонами: ширина и шаг вагонов. Вагон длиной 10
+export const GAPW = 1.4, PITCH = 10 + GAPW;
+export const carX = i => i === 0 ? { x0: LOCO.x0, x1: LOCO.x1 } : { x0: -6 - PITCH * i - of_(i), x1: 4 - PITCH * i - of_(i) };
+export const carC = i => i === 0 ? -3.1 : -1 - PITCH * i - of_(i);
+export const carNo = x => Math.round((-1 - x) / PITCH);   // к какому вагону ближе точка (без угнанного хвоста)
+export const gapX = i => -6 - GAPW / 2 - PITCH * i - of_(i); 
 export const tailX = () => carX(TL.i).x1;                    // передний край отцепленного хвоста            // площадка после вагона i
 export const rear = n => carX(n - 1).x0;
-export const COALBOX = { x: -8.3, z: 1.35 }, TREE = { x: -12, z: 0, r: 1.25 };
+export const COALBOX = { x: 2.7 - PITCH, z: 1.35 }, TREE = { x: -1 - PITCH, z: 0, r: 1.25 };
 // мебель: круги, через которые нельзя пройти (dx, z, r)
 const F = { loco: [], tree: [[0, 0, 1.2], [3.7, 1.75, .72], [-3.3, -1.7, .75], [-3.3, 1.7, .6], [2.6, -1.8, .4]], plac: [-3.2, 0, 3.2].flatMap(x => [-.6, .5].flatMap(d => [[x + d, 1.85, .72], [x + d, -1.85, .72]])), cann: [[0, 0, .95], ...[-3.4, 3.4].flatMap(x => [[x, 1.9, .6], [x, -1.9, .6]])], kitch: [[-3.6, -1.8, .7], [-2.4, -1.8, .7], [-1.2, -1.8, .7], [0, -1.8, .7], [.8, -1.8, .6], [-3.4, 1.75, .5], [-1.4, 1.75, .5], [.6, 1.75, .5], [2.8, -1.95, .6], [3.6, -1.95, .6]], tesla: [-1, 1].flatMap(s => [[-2.9, 1.8 * s, .6], [2.9, 1.8 * s, .6], [-4.2, 2.05 * s, .5], [4.2, 2.05 * s, .5], [-.9, 1.98 * s, .58], [0, 1.98 * s, .58], [.9, 1.98 * s, .58]]), bank: [[-.65, -2, .8], [0, -2, .8], [.65, -2, .8], [-1.62, -1.95, .55], [1.62, -1.95, .55], ...[-3.8, -3.1, -2.5, 2.5, 3.1, 3.8].map(x => [x, -2.2, .5]), [-.95, 1.95, .55], [0, 1.95, .55], [.95, 1.95, .55], [-3.2, 1.9, .62], [3.2, 1.9, .62], [-4.2, 1.85, .4], [4.2, 1.85, .4]], casino: [[-2.6, -1.35, 1.0], [.7, -1.65, .75], [2.0, -1.65, .75], [-3.3, 1.95, .6], [-1.9, 1.95, .6], [-.5, 1.95, .6], [.9, 1.95, .6]], armor: [[-1.6, 1.9, .65], [1.6, 1.9, .65], [-1.6, -1.9, .65], [1.6, -1.9, .65]], coach: [-3.3, -.6, 2.3].flatMap(x => [[x - .85, 1.75, .55], [x + .85, 1.75, .55], [x - .85, -1.75, .55], [x + .85, -1.75, .55]]), gun: [[-3.6, 2.1, .55], [3.7, 2.1, .55], [-3.6, -2.1, .55], [3.7, -2.1, .55]], med: [[-3.2, 1.9, .7], [-2.4, 1.9, .6], [.2, 1.9, .7], [-3.2, -1.9, .7], [.2, -1.9, .7], [3.6, -1.6, .5], [3.7, 1.8, .5]], work: [[-3.2, -1.9, .65], [-1.6, -1.9, .65], [2.8, -1.6, .7], [-3.2, 2.05, .55], [-.6, 2.05, .55], [2.4, 2.05, .55]], post: [[-3, -1.8, .7], [-2, -1.8, .7], [-1, -1.8, .7], [0, -1.8, .7], [.8, -1.8, .6], [1.75, -1.75, .6], [3, -1.8, .6], [4, -1.8, .7], [-3.6, 1.8, .55], [-2.7, 1.8, .5], [-1.8, 1.8, .55], [.3, 1.8, .55], [1.2, 1.8, .55], [2.2, 1.8, .55], [3.7, 1.8, .7]], coal: [[-3, 1.8, .7], [-1.2, 1.8, .7], [.8, 1.8, .7], [2.6, 1.8, .7], [-3, -1.8, .7], [-1.2, -1.8, .7], [.8, -1.8, .7], [2.6, -1.8, .7]] };
 // мебель с барахолки стоит в кабине паровоза на сетке: 7 клеток вдоль, по две у каждой стены; середина всегда свободна
@@ -22,15 +25,15 @@ export function fuFits(fu, k, x, y, r) { if (!FU[k]) return false; const [w, h] 
 export function fuSpot(fu, k) { for (const r of [0, 1]) for (const y of [0, 1, 2, 3]) for (let x = 0; x < GR.nx; x++) if (fuFits(fu, k, x, y, r)) return { x, y, r: r + (y > 1 ? 2 : 0) }; return null; }   // первое место, куда вещь влезет
 const pushFu = (o, fu, R) => { for (const q of fu) { const [x0, z0, x1, z1] = fuRect(q), a = o.x - x0 + R, b = x1 + R - o.x, c = o.z - z0 + R, d = z1 + R - o.z; if (a <= 0 || b <= 0 || c <= 0 || d <= 0) continue; const w = z0 < 0 ? d : c, m = Math.min(a, b, w); if (m === w) o.z = z0 < 0 ? z1 + R : z0 - R; else if (m === a) o.x = x0 - R; else o.x = x1 + R; } };
 export const closed = k => k !== 'loco' && k !== 'tree';
-export function carAt(x, n) { if (x > LOCO.x1) return -1; if (x >= LOCO.x0) return 0; let i = Math.floor((-7 - x) / 11) + 1; if (TL.o && i >= TL.i) { i = Math.floor((-7 - x - TL.o) / 11) + 1; if (i < TL.i) return -1; } if (i < 1 || i >= n) return -1; return x >= carX(i).x0 && x <= carX(i).x1 ? i : -1; }
+export function carAt(x, n) { if (x > LOCO.x1) return -1; if (x >= LOCO.x0) return 0; let i = Math.floor((-6 - GAPW - x) / PITCH) + 1; if (TL.o && i >= TL.i) { i = Math.floor((-6 - GAPW - x - TL.o) / PITCH) + 1; if (i < TL.i) return -1; } if (i < 1 || i >= n) return -1; return x >= carX(i).x0 && x <= carX(i).x1 ? i : -1; }
 export function nearGap(x, n) { let b = -1, d = 1e9; for (let i = 0; i < n; i++) { const q = Math.abs(gapX(i) - x); if (q < d) { d = q; b = i; } } if (TL.o) { const q = Math.abs(gapX(TL.i - 1) - TL.o - x); if (q < d) { d = q; b = TL.i - 1; } } return [b, d]; }
 export function inLim(x, n) {                       // полуширина прохода внутри поезда
-  if (x > -1.15 || x < rear(n) - .9) return 0; if (TL.o > .8 && x < gapX(TL.i - 1) - .55 && x > gapX(TL.i - 1) - TL.o + .55) return 0; const [, d] = nearGap(x, n); if (d < .62) return IN; if (d < 1.0) return .82; return IN;
+  if (x > -1.15 || x < rear(n) - .9) return 0; if (TL.o > .8 && x < gapX(TL.i - 1) - .75 && x > gapX(TL.i - 1) - TL.o + .75) return 0; const [, d] = nearGap(x, n); if (d < GAPW / 2 + .12) return IN; if (d < GAPW / 2 + .5) return .82; return IN;
 }
 export function moveIn(o, nx, nz, cars, moving, foe) {   // шаг внутри вагонов; возвращает новый уровень
   const n = cars.length; let L = inLim(nx, n); if (L > 0 && Math.abs(o.z) <= L + .05) o.x = nx; else if (L > 0 && L < 1 && Math.abs(nx - o.x) > 1e-4) nz = o.z - Math.sign(o.z) * Math.min(Math.abs(o.z) - L, Math.abs(nx - o.x));   // у двери плавно соскальзываем в проём
   L = inLim(o.x, n); const [, d] = nearGap(o.x, n);
-  if (Math.abs(nz) > L && d < .62 && !moving) { o.z = nz; if (Math.abs(nz) > W + .25) return 0; } else o.z = Math.max(-L, Math.min(L, nz));
+  if (Math.abs(nz) > L && d < GAPW / 2 + .12 && !moving) { o.z = nz; if (Math.abs(nz) > W + .25) return 0; } else o.z = Math.max(-L, Math.min(L, nz));
   const c = carAt(o.x, n); if (c >= 0) { const X = carC(c), k = cars[c]; for (const f of F[k]) { const dx = o.x - X - f[0], dz = o.z - f[1], r = f[2] + .32, q = dx * dx + dz * dz; if (q < r * r && q > 1e-6) { const s = Math.sqrt(q), m = (r - s) / s; o.x += dx * m; o.z += dz * m; } } if (!c && !foe && cars.fu?.length) pushFu(o, cars.fu, .3); const l2 = inLim(o.x, n); o.z = Math.max(-l2, Math.min(l2, o.z)); }
   return 1;
 }
@@ -40,7 +43,7 @@ export const roofFrom = cars => cars.findIndex(closed);
 export function moveRoof(o, nx, nz, cars, moving) { const n = cars.length, a = roofFrom(cars), hi = carX(a).x1 - .1, lo = rear(n) + .1; o.x = roofX(o.x, Math.max(lo, Math.min(hi, nx))); if (!moving && Math.abs(nz) > W) { o.z = nz; return 0; } o.z = Math.max(-2.3, Math.min(2.3, nz)); return 2; }
 export function pushOut(o, r, n, canEnter) {        // земля: не пускать сквозь поезд; на площадке можно подняться
   const x1 = LOCO.x1 + .9, x0 = rear(n) - .2; if (o.x > x1 + r || o.x < x0 - r || Math.abs(o.z) > W + .15 + r) return 0;
-  if (canEnter && nearGap(o.x, n)[1] < .7) { if (Math.abs(o.z) < W) return 1; return 0; }
+  if (canEnter && nearGap(o.x, n)[1] < GAPW / 2 + .2) { if (Math.abs(o.z) < W) return 1; return 0; }
   const px = Math.min(x1 + r - o.x, o.x - x0 + r), pz = W + .15 + r - Math.abs(o.z); if (px < pz) o.x = x1 + r - o.x < o.x - x0 + r ? x1 + r : x0 - r; else o.z = Math.sign(o.z || 1) * (W + .15 + r); return 0;
 }
 // панели: 3 на сторону у каждого вагона, 2 у кабины, люк на крыше у закрытых
@@ -51,7 +54,7 @@ const cache = new Map(); export function panelsOf(cars) { const k = cars.join() 
 // ---------- видимость: окна, проломы и проёмы пропускают удар и пулю, сплошная стена нет ----------
 const WIN = 1.24, DOOR = 1.0;
 function open(x, s, cars, pan, low) {   // можно ли пройти сквозь борт в точке x; low — выстрел с земли на землю, ниже окон
-  const n = cars.length; if (x > LOCO.x1 + .6 || x < rear(n) - .1) return true; if (nearGap(x, n)[1] < .64) return true; const c = carAt(x, n); if (c < 0) return true; if (c === 0 && x > -1.15) return false; if (low) return false; if (cars[c] === 'tree') return true;
+  const n = cars.length; if (x > LOCO.x1 + .6 || x < rear(n) - .1) return true; if (nearGap(x, n)[1] < GAPW / 2 + .14) return true; const c = carAt(x, n); if (c < 0) return true; if (c === 0 && x > -1.15) return false; if (low) return false; if (cars[c] === 'tree') return true;
   let b = -1, bd = 9; panelsOf(cars).forEach((q, i) => { if (q.c !== c || q.s !== s) return; const d = Math.abs(q.x - x); if (d < bd) { bd = d; b = i; } }); if (b < 0) return true; if (pan && pan[b] !== undefined && pan[b] <= .02) return bd < 1.62; return bd < (c === 0 ? 1.1 : WIN);
 }
 // первая преграда на отрезке: null, если путь чист, иначе {x, z}

@@ -1,5 +1,5 @@
 // Картинка к shared/skills22.js: прыжок на ракете, упряжка с оленями, бросок мешка, чудо-мешок Крампуса, танцы врагов, раскалённая турель, горящая отрыжка
-import { Matrix4, Vector3 } from 'three'; import { U } from './gfx.js'; import { mk, rig } from './rig.js'; import { T, E, BOSS, HEROES } from '../shared/data.js'; import { W, LOCO, rear, carX, roofFrom, moveIn, pushOut } from '../shared/train.js'; import { bound, collide, pushSite } from '../shared/route.js'; import { RJ, UPR, MK, DANCE, HOTT } from '../shared/skills22.js'; import { BURP } from '../shared/mihal.js'; import { PES } from '../shared/pes24.js';
+import { Matrix4, Vector3 } from 'three'; import { U } from './gfx.js'; import { mk, rig } from './rig.js'; import { T, E, BOSS, HEROES } from '../shared/data.js'; import { W, IN, LOCO, LVY, rear, carX, carAt, roofFrom, moveIn, pushOut } from '../shared/train.js'; import { bound, collide, pushSite } from '../shared/route.js'; import { RJ, UPR, MK, DANCE, HOTT } from '../shared/skills22.js'; import { BURP } from '../shared/mihal.js'; import { PES } from '../shared/pes24.js';
 const M = new Matrix4(), A = new Matrix4(), B0 = new Matrix4(), D0 = new Matrix4(), X = new Vector3(), Y = new Vector3(), Z = new Vector3(), P1 = new Vector3(), P2 = new Vector3(), R = Math.random, S = Math.sin, C = Math.cos, PI = Math.PI, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), rr = (a, b) => a + R() * (b - a), sm = x => { x = cl(x, 0, 1); return x * x * (3 - 2 * x); }, back = x => { x = cl(x, 0, 1) - 1; return 1 + 2.4 * x * x * x + 1.4 * x * x; }, angd = (a, b) => Math.atan2(S(a - b), C(a - b)), pick = a => a[R() * a.length | 0];
 const GOLD = [3, 2.2, .8], SNOWC = [.86, .92, 1], VIO = [1.9, .5, 3], ROOF = 4.02, LEGS = [[.46, 1.13, .2, 0, 'ol_ber'], [.46, 1.13, -.2, .55, 'ol_ber'], [-.56, 1.16, .2, 3.3, 'ol_bed'], [-.56, 1.16, -.2, 3.85, 'ol_bed']];
 export const VS22 = {
@@ -21,7 +21,10 @@ export const VS22 = {
       if (L.lv === 1) { L.lv = moveIn(L, nx, nz, cars, mv); if (L.lv !== 1) q.y = Math.max(q.y, 0); }
       else if (L.lv === 2 && q.vy < 0 && q.y <= ROOF) { q.y = ROOF; break; }   // коснулся крыши
       else if (q.y >= ROOF - .02) { if (mv) { nx = cl(nx, lo, hi); nz = cl(nz, -2.2, 2.2); } L.x = nx; L.z = nz; L.lv = Math.abs(nz) < W && nx > lo && nx < hi ? 2 : 0; if (!L.lv) { bound(this.zn, L); collide(this.seed, this.S, L, .4); } }
-      else { L.x = nx; L.z = nz; if (L.lv === 2) L.lv = 0; bound(this.zn, L); pushSite(this.zn, L, .4); pushOut(L, .45, n); collide(this.seed, this.S, L, .4); }
+      // открытый вагон с ёлкой: с трамплина перелетаем борт и приземляемся внутрь. Пешком через борт по-прежнему нельзя
+      else if (q.rm && q.y > (q.in ? 0 : 1.9) && cars[carAt(nx, n)] === 'tree' && Math.abs(nz) < W + .1) { q.in = 1; const X = carX(carAt(nx, n)); L.lv = 0; L.x = cl(nx, X.x0 + .35, X.x1 - .35); L.z = q.y < 2 ? cl(nz, -IN, IN) : nz; if (q.vy < 0 && q.y <= LVY[1]) { q.y = LVY[1]; L.z = cl(nz, -IN, IN); L.lv = 1; break; } }
+      else if (q.in && q.y < 1.9) { const X = carX(cars.indexOf('tree')); L.x = cl(nx, X.x0 + .35, X.x1 - .35); L.z = cl(nz, -IN, IN); if (q.vy < 0 && q.y <= LVY[1]) { q.y = LVY[1]; L.lv = 1; break; } }
+      else { q.in = 0; L.x = nx; L.z = nz; if (L.lv === 2) L.lv = 0; bound(this.zn, L); pushSite(this.zn, L, .4); pushOut(L, .45, n); collide(this.seed, this.S, L, .4); }
     }
     L.vx = q.vx; L.vz = q.vz; const fl = this.Y(L.lv); if (q.vy < 0 && q.y <= fl) { L.rj = null; L.vx *= .3; L.vz *= .3; this.go14(L, L.x, L.z, cars, mv, s0); L.st14 = 0; } else if (q.t > 2.4) L.rj = null;
   },
