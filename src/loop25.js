@@ -39,8 +39,6 @@ export const LP25 = {
       // навстречу друг другу: от старой трещины к герою и от героя к ней. Сошлись — кольцо замкнулось
       const dx = Q[0] - x, dz = Q[1] - z, f = .5 * k, sd = Math.floor(t * 9); this.crack25(Q[0], Q[1], Q[0] - dx * f, Q[1] - dz * f, Y + .02, .1, 1.5 * k, 91 + (sd % 3)); this.crack25(x, z, x + dx * f, z + dz * f, Y + .02, .1, 1.5 * k, 57 + (sd % 3)); if (Math.random() < dt * 30 * k) this.spark(Q[0] - dx * f, y + .1, Q[1] - dz * f, 1, [1.2, 2.4, 3.2], l);
     } else sheet_.visible = false;
-    // метка на той точке, к которой ехать: ледяной столбик и сходящиеся кольца
-    if (n > 5) { const pw = bi < 0 ? .45 : .6 + .6 * k; for (let i = 0; i < 2; i++) { const u = (t * (1.1 + k) + i * .5) % 1; P.now({ x: Q[0], y: Y + .03, z: Q[1], s: .95 - .7 * u, cell: 11, col: [1.3 * pw, 2.6 * pw, 3.5 * pw], a: S(u * PI), add: 1, flat: 1, tr: 1 }); } P.now({ x: Q[0], y: y + .8, z: Q[1], s: .75 + .25 * k, asp: .2, cell: 14, rot: PI / 2, col: [.9 * pw, 2 * pw, 2.9 * pw], a: .8, add: 1, tr: 1 }); g.light(Q[0], y + 1, Q[1], 3.2, [.4 * pw, 1.1 * pw, 1.9 * pw]); }
     g.light(x, y + 1.2, z, 5, [.5, 1.5, 2.8]);
   },
   // кольцо замкнулось: лёд внутри проваливается кусками

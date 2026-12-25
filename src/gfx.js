@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { WAVE, styOf, flair } from './waves.js'; import { grab, plan, net } from './store.js'; import { LIST, LATER, CAP, OUT, OC, KEY, NOSH, FLAT, HEROB } from './config_assets.js';
+import { WAVE, styOf, flair } from './waves.js'; import { grab, plan, net } from './store.js'; import { glassMat } from './glass25.js'; import { LIST, LATER, CAP, OUT, OC, KEY, NOSH, FLAT, HEROB } from './config_assets.js';
 const A = import.meta.env.BASE_URL + 'assets/', NL = 4, NC = 84;
 // Свет по клеткам: экран поделён на сетку, в каждой клетке список ламп, которые до неё достают. Точка считает только их,
 // поэтому на экране горят все лампы сразу, сколько бы их ни было
@@ -192,7 +192,7 @@ export class Gfx {
   // новые вещи лежат одним файлом, а рисуются там же, где старые: мебель, вагон, крыша
   link8() { const a = this.B.add8?.p, B = this.B; if (B.fu18?.p.shar && !B.deco.stub) for (const k of ['kalen', 'shar', 'rynda', 'katok']) for (const n of ['', '2', '3']) B.deco.p[k + n] = B.fu18.p[k + n]; if (B.pet12?.p.sold && !B.deco.stub) for (const k of ['sold', 'sold2', 'sold3']) B.deco.p[k] = B.pet12.p[k]; if (!a?.post || B.deco.stub || B.inside2.stub || B.wtop.stub) return; for (const k of ['salut', 'salut2', 'salut3', 'ptica', 'ptica2', 'ptica3']) B.deco.p[k] = a[k]; B.inside2.p.post = a.post; B.wtop.p.r_post = a.r_post; }
   async rest() {   // остальные модели: сорвалось — пробуем снова, пока не выйдет
-    let L = LATER.slice(), go; const first = new Promise(r => go = r); (async () => { while (L.length) { const bad = []; await Promise.all(L.map(async n => { try { const [p, c, m] = await Promise.all([bin(n), tex(n + '_c.webp', true), tex(n + '_m.webp', false)]); this.r.initTexture(c); this.r.initTexture(m); this.all[n] = this.B[n] = new Batch(n, p, c, m, this.scene); assets[n] = this.B[n]; if (n === 'led21') iceMat(this.B[n], this.scene); this.link8(); } catch (e) { console.warn(n, e); bad.push(n); } })); L = bad; go(); if (L.length) await wait(5000); } this.full = true; })(); return first;
+    let L = LATER.slice(), go; const first = new Promise(r => go = r); (async () => { while (L.length) { const bad = []; await Promise.all(L.map(async n => { try { const [p, c, m] = await Promise.all([bin(n), tex(n + '_c.webp', true), tex(n + '_m.webp', false)]); this.r.initTexture(c); this.r.initTexture(m); this.all[n] = this.B[n] = new Batch(n, p, c, m, this.scene); assets[n] = this.B[n]; if (n === 'led21') iceMat(this.B[n], this.scene); if (n === 'glo25') glassMat(this.B[n], this.scene, U, BEND); this.link8(); } catch (e) { console.warn(n, e); bad.push(n); } })); L = bad; go(); if (L.length) await wait(5000); } this.full = true; })(); return first;
   }
   // облик героя — отдельная модель: грузится при первой надобности и подменяет обычную
   skin(n, i) {
