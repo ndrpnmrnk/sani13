@@ -225,7 +225,9 @@ class Part:
 def text(P,s,loc,size,m,rot=(90,0,0),h=.04):   # буквы из шрифта, лицом в -y
     c=bpy.data.curves.new('t','FONT'); c.body=s; c.size=size; c.extrude=h/2; c.resolution_u=2; c.align_x='CENTER'; c.align_y='CENTER'; c.font=bpy.data.fonts.load('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf',check_existing=True)
     o=bpy.data.objects.new('t',c); bpy.context.scene.collection.objects.link(o); me=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bm=bmesh.new(); bm.from_mesh(me); P._add(bm,m,P.M(loc,rot)); bpy.data.objects.remove(o)
+PO=bool(os.environ.get('SANI_PORT'))   # SANI_PORT=1: только портреты p_*.webp, без моделей
 def build(name,res=512,scale=1.0,preview=True,ang=38,dec=0):
+    if PO and not PORT[0]: [q.bm.free() for q in PARTS]; PARTS.clear(); return
     if name.split('__')[0] in EXTRA: EXTRA[name.split('__')[0]]({p.name:p for p in PARTS})
     t0=time.time(); objs=[]; sc=bpy.context.scene
     for p in PARTS:
@@ -245,7 +247,7 @@ def build(name,res=512,scale=1.0,preview=True,ang=38,dec=0):
     bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=.004,rotate=True) if not PACK[0] else bpy.ops.uv.pack_islands(margin=PACK[0],rotate=True,margin_method='FRACTION')
     bpy.ops.object.mode_set(mode='OBJECT')
     mg=max(6,res//96); sc.render.bake.margin=mg
-    for kind,rs,smp in (('c',res,12),('m',max(128,res//2),1)):
+    for kind,rs,smp in ((('c',max(512,res//2),8),) if PO else (('c',res,12),('m',max(128,res//2),1))):
         img=bpy.data.images.new(name+kind,rs,rs,alpha=bool(PACK[0]))
         if kind=='m': img.colorspace_settings.name='Non-Color'
         for m in MATS.values():
@@ -256,6 +258,7 @@ def build(name,res=512,scale=1.0,preview=True,ang=38,dec=0):
         img.filepath_raw=os.path.join(OUT,f'{name}_{kind}.webp'); img.file_format='WEBP'; 
         sc.render.image_settings.file_format='WEBP'; sc.render.image_settings.quality=90; img.save(quality=Q[0])
         if kind=='c': cimg=img
+    if PO: portrait(name,objs,cimg); print(f'[p_{name}] {time.time()-t0:.1f}s',flush=True); [bpy.data.objects.remove(o) for o in objs]; return
     tris=sum(len(p.vertices)-2 for o in objs for p in o.data.polygons)
     if not TEXONLY[0]: bpy.ops.export_scene.gltf(filepath=os.path.join(OUT,name+'.glb'),export_format='GLB',use_selection=True,export_materials='NONE',export_yup=True,export_apply=True,export_animations=False)
     if THUMB[0]: thumbs(objs,cimg)
