@@ -1,5 +1,5 @@
 // Хаб на местности: район жителей за лесом слева и площадь перед поездом. Кто где живёт, тропинка, ветка рельсов, что стоит вокруг и сквозь что не пройти
-import { walkAr, GT, ell29 } from '../shared/arena29.js';
+import { walkAr } from '../shared/arena29.js';
 const hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), PI = Math.PI;
 export const MD = { x: -60, z: -21, d: 14, l: -8.4, r: 9.4, bay: 3.1 }, GH = { x: -40, z: -34.2, d: 10.8, l: -5.7, r: 5.7 }, SP = { x: -26.4, z: -28.6, d: 7.6, l: -4.1, r: 4.1 };   // депо машиниста, оранжерея, стрелочная башня: середина порога, глубина, стены
 export const POS = {};   // где сейчас стоит каждый житель, чтобы не проходить сквозь него
@@ -39,7 +39,7 @@ const PC = [[...EL27, 4.25], [...KAR, 3.1], [CAMP[0], CAMP[1] + .4, 3.6], [DEER[
 export const in26 = (x, z, m = 0) => { for (const k in HOME) { const H = HOME[k]; if (OPN[k] && z < H.z + .1 + m && z > H.z - H.d - m && x > H.x + H.l - m && x < H.x + H.r + m) return k; } return ''; };
 export const wild = (x, z) => z < -4.2 && x < -32.4 || z < -20.6 && x < -15;   // лес с тропинкой: ходить только по земле LAND
 export const ice27 = (x, z) => hyp((x - RINK[0]) / RINK[2], (z - RINK[1]) / RINK[3]) < 1;
-export const lim26 = (x, z) => [wild(x, z) ? -80 : z > 4.3 ? -57 : open27() ? -46 : -33, 36, 20.2];
+export const lim26 = (x, z) => [wild(x, z) ? -80 : z > 4.3 ? -57 : open27() ? -46 : -33, 36, z > 4.3 && x < -32 ? 21 : 20.2];
 // пол: в домах на две ладони выше снега, перрон чуть выше земли, мостик
 export const floor26 = (x, z) => { if (in26(x, z)) return .2; if (wild(x, z)) return hyp(x - BR[0], z - BR[1]) < 1.7 ? .2 : 0; return z < -5 && z > -10.75 && x > -22.4 && x < 21.6 ? .08 : null; };
 export function walk26(o, r = .42) {
@@ -55,6 +55,6 @@ export const LOGS = [.6, 2.2, 3.7, 5.3].map(a => [FIRE[0] + 2.5 * Math.cos(a), F
 export const HM = { x: -84, z: -58, w: 128, h: 88, n: 512, m: 352 }; const n2 = (x, z) => Math.sin(x * 1.7 + z * .9) * .5 + Math.sin(x * .73 - z * 1.31 + 2) * .7 + Math.sin(x * 3.1 + z * 2.3 + 1) * .25;
 const box = (x, z, x0, z0, x1, z1, r) => { const cx = Math.max(x0 + r - x, x - x1 + r, 0), cz = Math.max(z0 + r - z, z - z1 + r, 0); return hyp(cx, cz) - r; };
 export function mask27(a) {
-  const L_ = land27(), sm = v => cl(v, 0, 1) * 255 | 0; for (let j = 0; j < HM.m; j++) for (let i = 0; i < HM.n; i++) { const x = HM.x + (i + .5) * HM.w / HM.n, z = HM.z + (j + .5) * HM.h / HM.m, e = n2(x, z) * .22, k = (j * HM.n + i) * 4; let p = Math.min(box(x, z, -24.4, 3.1, 25.2, 19.9, 2.6), hyp(x - KAR[0], z - KAR[1]) - 4.7, box(x, z, -31.9, -6.4, -22.6, -3.1, .6), box(x, z, -31, 3.1, 34.6, 6.6, 1.2), hyp(x - CAMP[0], z - CAMP[1]) - 4.4, cap(x, z, -24, 17.2, GT.x + .6, GT.z + .7, 1.5)[0], cap(x, z, -30.4, 6, -31.2, 16.6, 1.3)[0], (ell29(x, z) - 1) * 7.3 + .9); let g = 99; for (const q of L_) g = Math.min(g, cap(x, z, ...q)[0]); const P = sm(.5 - (p + e * 2.2) * .62), G = sm(.5 - (g + .25 + e * 1.6) * 1.1); const st = Math.min(1, Math.max(0, (Math.abs(z) - 3.2) / 1.4)), pf = sm(.5 - box(x, z, -23, -12, 22.2, -4, .4) * 2); a[k] = P; a[k + 1] = Math.max(0, G - P); a[k + 2] = Math.max(0, 255 * st - P - G - pf); a[k + 3] = 255; }
+  const L_ = land27(), sm = v => cl(v, 0, 1) * 255 | 0; for (let j = 0; j < HM.m; j++) for (let i = 0; i < HM.n; i++) { const x = HM.x + (i + .5) * HM.w / HM.n, z = HM.z + (j + .5) * HM.h / HM.m, e = n2(x, z) * .22, k = (j * HM.n + i) * 4; let p = Math.min(box(x, z, -24.4, 3.1, 25.2, 19.9, 2.6), hyp(x - KAR[0], z - KAR[1]) - 4.7, box(x, z, -31.9, -6.4, -22.6, -3.1, .6), box(x, z, -31, 3.1, 34.6, 6.6, 1.2), hyp(x - CAMP[0], z - CAMP[1]) - 4.4); let g = 99; for (const q of L_) g = Math.min(g, cap(x, z, ...q)[0]); const P = sm(.5 - (p + e * 2.2) * .62), G = sm(.5 - (g + .25 + e * 1.6) * 1.1); const st = Math.min(1, Math.max(0, (Math.abs(z) - 3.2) / 1.4)), pf = sm(.5 - box(x, z, -23, -12, 22.2, -4, .4) * 2); a[k] = P; a[k + 1] = Math.max(0, G - P); a[k + 2] = Math.max(0, 255 * st - P - G - pf); a[k + 3] = 255; }
   return a;
 }
