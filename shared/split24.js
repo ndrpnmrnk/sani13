@@ -11,7 +11,7 @@ export const pick24 = (w, p) => {
   if (o.k === 'zast') {
     if (o.st === 0 && p.lv === 1 && Math.abs(p.x - o.x) < 2.2 && p.z > .3 && Math.abs(o.x - TRX) < 2.5) return { k: 'sled24' };
     if (p.out === 2 && o.st === 2 && hyp(p.x - o.parts[0].x - ZS.cr[0], p.z - ZS.cr[1]) < 1.9) return { k: 'vorot' };
-    if (p.lv === 1 && !p.out && o.st === 2) for (let i = 0; i < 3; i++) { const [x, z] = levAt(i); if (hyp(p.x - x, p.z - z) < 1.15) return { k: 'lev24', i }; }
+    if (p.lv === 1 && !p.out && o.st === 2) { let b = -1, bd = 1.5; for (let i = 0; i < 3; i++) { const [x, z] = levAt(i), d = hyp(p.x - x, p.z - z); if (d < bd) { bd = d; b = i; } } if (b >= 0) return { k: 'lev24', i: b }; }
   }
   if (o.k === 'gud') { if (p.lv === 0) for (let i = 0; i < o.parts.length; i++) { const q = o.parts[i]; if (!q.s && hyp(q.x - p.x, q.z - p.z) < 2.4) return { k: 'lost24', i }; } if (p.lv === 1 && !(p.coal > 0) && !(o.hot & 1) && hyp(p.x - FURN.x, p.z - FURN.z) < 2) return { k: 'gudok' }; }
   return null;
@@ -27,7 +27,7 @@ export const S24 = {
   },
   sit24(p) { const o = this.obj; o.st = 1; o.hot = p.n + 1; p.out = 1; p.lv = 0; p.mg = null; p.x = o.x; p.z = o.z; this.dropPart(p); p.inv = Math.max(p.inv, 1); this.ev({ t: 'sled24', n: p.n, x: r2(o.x), z: r2(o.z) }); const c = this.act().length; o.gz = 1; for (let i = 0; i < 2 + c; i++) { const e = this.spawn([T.elf, T.elf, T.ginger, T.jack, T.elf, T.elf][i % 6], o.G + (R() - .5) * 9, 4.5 + R() * 5, 0); e.gz = 1; e.st = 0; } this.burst = Math.min(this.burst, 1.5); },
   lev24(p, i) {
-    const o = this.obj; if (o.bad > 0) return; const want = o.q[o.i], ok = o.lt && i + 1 === want; o.parts[i + 1].s = 1; o.pl = .5; this.ev({ t: 'lev24', n: p.n, i, ok: ok ? 1 : 0, x: r1(o.parts[i + 1].x), z: r1(o.parts[i + 1].z) }); if (ok) return this.bolt24(p); if (!o.lt) return;
+    const o = this.obj; if (o.bad > 0) return; const want = o.q[o.i], ok = o.lt && i + 1 === want; o.parts[i + 1].s = 1; o.pl = .5; this.ev({ t: 'lev24', n: p.n, i, ok: ok ? 1 : 0, w: o.lt ? 0 : 1, x: r1(o.parts[i + 1].x), z: r1(o.parts[i + 1].z) }); if (ok) return this.bolt24(p); if (!o.lt) return;
     o.bad = 1.6; o.p = 0; o.lt = 0; for (let k = 0; k < 2; k++) { const e = this.spawn(T.elf, o.G + (R() - .5) * 6, 8 + R() * 2, 0); e.gz = 1; }
   },
   bolt24() { const o = this.obj; o.i++; o.lt = 0; o.p = 0; o.hT = 0; o.cells[0] = o.i / ZS.steps; this.ev({ t: 'bolt24', k: o.i, x: r1(o.G) }); if (o.i < ZS.steps) return; const c = this.act().length; o.done = true; o.st = 9; o.T = 5; this.reward(12); this.gain(16 * nutK(c)); this.ev({ t: 'objdone' }); this.ev({ t: 'miss', k: 'zast', st: 9 }); this.gift10(c); },
@@ -40,7 +40,8 @@ export const S24 = {
       const p = S.find(q => q.n === o.hot - 1); if (!p || p.down || p.dead) { if ((o.lost = (o.lost || 0) + dt) > (p ? 2.5 : .5)) { o.lost = 0; if (p) this.back24(p, 1); o.st = 0; o.hot = 0; o.lt = 0; o.p = 0; o.x = rear(n) - 9; o.z = SLED.z; } }
       else if (o.st === 1) { o.x = p.x; o.z = p.z; if ((o.wT -= dt) <= 0 && o.G - p.x > 24) { o.wT = 3.4; for (let i = 0; i < 2; i++) { const e = this.spawn(T.wolf, p.x - 13 - i * 2, cl(p.z + (i ? 2.4 : -2.4), 4, 10.5), 0); e.gz = 1; e.st = 0; } this.ev({ t: 'howl' }); } if (p.x > o.G - 8) { o.st = 2; p.out = 2; o.sx = o.G - p.x; this.ev({ t: 'foot24', n: p.n }); this.ev({ t: 'miss', k: 'zast', st: 2 }); } }
       else {
-        o.x = o.G - (o.sx || 8); const w = p.use24 > this.time; if (w && !(o.bad > 0) && !o.lt) { o.p = Math.min(1, o.p + dt / ZS.lit); if (o.p >= 1) { o.lt = 1; o.hT = 0; this.ev({ t: 'lamp24', c: o.q[o.i], x: r1(o.G) }); } } else if (!w) { o.p = Math.max(0, o.p - dt * 1.4); if (o.p < .55) o.lt = 0; }
+        o.x = o.G - (o.sx || 8); const w = p.use24 > this.time; if (w && !(o.bad > 0) && !o.lt) { o.p = Math.min(1, o.p + dt / ZS.lit); if (o.p >= 1) { o.lt = 1; o.hT = 0; this.ev({ t: 'lamp24', c: o.q[o.i], x: r1(o.G) }); } } else if (!w && !o.lt) o.p = Math.max(0, o.p - dt * 1.4);   // знак горит, пока поезд не дёрнет рычаг: держать ворот больше не нужно
+       
         o.parts[0].s = o.bad > 0 ? 4 : o.lt ? o.q[o.i] : 0; if (o.lt) { o.hT += dt; if (!(o.pl > 0)) o.parts[o.q[o.i]].s = o.hT > ZS.hint ? 2 : 0; if (!this.crew24().length && o.hT > 2.5) { this.bolt24(); return; } } else if (!(o.pl > 0)) for (let i = 1; i < 4; i++) o.parts[i].s = 0;
       }
     }

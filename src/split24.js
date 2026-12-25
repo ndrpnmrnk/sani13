@@ -15,10 +15,11 @@ export const SP24 = {
   move24(L, me, dt, ix, iz) { if (me.out === 1) { const k = 1 - Math.exp(-3 * dt); L.vx += (9.5 + 5.5 * ix - L.vx) * k; L.vz += (7 * iz - L.vz) * k; L.dash = 0; } },
   after24(L, me, dt) { if (!me.out) return; if (L.lv) L.lv = 0; if (me.out === 1) { L.z = cl(L.z, 3.9, 10.6); L.x = Math.min(L.x, (this.gx24 ?? 150) - 6.5); } else if (this.phase === 'ride') L.x -= this.tv * dt; },
   frame24(dt) {
-    const o = this.last?.obj; if (this.mode !== 'play' || !o || o.k !== 'zast' && o.k !== 'gud') { this.gx24 = this.sx24 = undefined; this.bm24 = 0; this.pl24 = null; return; } if (o.k === 'zast') this.zast24(o, dt); else this.gud24(o, dt);
+    const o = this.last?.obj; if (this.mode === 'play' && this.op24 && this.gx24 !== undefined && !(o && o.k === 'zast') && this.phase === 'ride') { this.gx24 -= this.tv * dt; if (this.gx24 > this.fx - 46) return this.bar24({ st: 9, cells: [1], p: 1, parts: [{ s: 0 }] }, this.gx24, dt); } if (this.mode !== 'play' || !o || o.k !== 'zast' && o.k !== 'gud') { this.op24 = 0; this.gx24 = this.sx24 = undefined; this.bm24 = 0; this.pl24 = null; return; } if (o.k === 'zast') this.zast24(o, dt); else this.gud24(o, dt);
   },
-  zast24(o, dt) {
-    const g = this.g, B = g.B.zast24, P = g.parts, t = U.uTime.value, me = this.me, X = this.gx24 = this.gx24 === undefined || Math.abs(this.gx24 - o.parts[0].x) > 6 ? o.parts[0].x : this.gx24 - this.tv * dt + (o.parts[0].x - this.gx24) * Math.min(1, dt * 4), W = g.B.way10; if (!B?.p) return;
+  // сама застава: будка, балка, засовы, ворот, лампа. Открытая остаётся стоять, пока поезд не проедет под ней
+  bar24(o, X, dt) {
+    const g = this.g, B = g.B.zast24, P = g.parts, t = U.uTime.value; if (!B?.p) return;
     const op = o.st === 9, n = Math.round(o.cells[0] * 3), s = o.parts[0].s; this.bm24 = (this.bm24 || 0) + ((op ? 1 : 0) - (this.bm24 || 0)) * Math.min(1, dt * 2.6); const u = this.bm24, near = Math.abs(X - this.fx) < 46;
     if (near && o.st !== 8) {
       B.add('z_budka', mk(M, X - 4.6, 0, 9.4)); B.add('z_stoika', mk(M, X, 0, 0)); mk(M, X, 1.7, 4.7, u * 1.32 + S(t * 9) * .02 * (1 - u) * (s === 4 ? 3 : 0), 0, 0); B.add('z_balka', M, s === 4 ? .3 : 0); for (let i = 0; i < 3; i++) if (i >= n) B.add('z_zas' + (i + 1), mk(M, X, 1.7 + (s === 4 ? S(t * 50 + i) * .04 : 0), 1.9 - 1.9 * i));
@@ -26,6 +27,9 @@ export const SP24 = {
       const lx = X + 1.4, lz = 6.9; B.add('z_mach', mk(M, lx, 0, lz)); if (s > 0 && s < 4) { B.add('z_l' + s, mk(M, lx, 3.9, lz), .02 + .02 * S(t * 6)); g.light(lx - 1.6, 2.4, lz - 1.4, 8, LC[s - 1].map(v => v * .5)); P.now({ x: lx - .4, y: 4.2, z: lz + .2, s: 3.2 + .2 * S(t * 5), cell: 10, col: LC[s - 1], a: .1, add: 1 }); } else if (s === 4) g.light(lx, 4.2, lz, 6, [2.5 * (S(t * 24) > 0 ? 1 : .1), .2, .1]);
       g.light(X - 3.6, 2.4, 10.9, 5, [1.8, 1.2, .5]); if (!op) P.now({ x: cx, y: .08, z: cz, s: 1.15 + .06 * S(t * 4), cell: 11, col: o.p > 0 ? [.7, 2.6, .9] : [2.6, 1.8, .5], a: .8, add: 1, flat: 1 });
     }
+  },
+  zast24(o, dt) {
+    const g = this.g, B = g.B.zast24, P = g.parts, t = U.uTime.value, me = this.me, X = this.gx24 = this.gx24 === undefined || Math.abs(this.gx24 - o.parts[0].x) > 6 ? o.parts[0].x : this.gx24 - this.tv * dt + (o.parts[0].x - this.gx24) * Math.min(1, dt * 4), W = g.B.way10; if (!B?.p) return; const op = o.st === 9; this.op24 = op ? 1 : 0; this.bar24(o, X, dt);
     // рычаги на площадке с ёлкой
     const y = this.Y(1) + (this.sway?.(TRX) || 0), L_ = this.pl24 ||= [0, 0, 0]; if (Math.abs(this.fx - TRX) < 40 && o.st !== 8) for (let i = 0; i < 3; i++) { const [x, z] = levAt(i), q = o.parts[i + 1], h = q.s === 2 ? .16 + .16 * S(t * 7) : 0; L_[i] += ((q.s === 1 ? 1 : 0) - L_[i]) * Math.min(1, dt * 14); B.add('r_osn' + (i + 1), mk(M, x, y, z), h, 0, 1); B.add('r_ruk' + (i + 1), mk(M, x, y + .6, z, L_[i] * .95 - .4, 0, 0), h, 0, 1); if (o.st === 2 && !op) g.light(x, y + 1.6, z + .7, 2.4, LC[i].map(v => v * (.1 + h * .8))); }
     // аэросани: пока без седока, их ведёт гонец
@@ -41,8 +45,8 @@ export const SP24 = {
       case 'sled24': if (mine) { this.L.lv = 0; this.L.x = m.x; this.L.z = m.z; this.L.vx = 4; this.L.vz = 0; this.shake(.2); } this.puff(m.x, m.z, 12); au.play('plop', mine ? 1 : .4); au.play('whistle', .5); this.ui.say('drv', mine ? 'Жми, мы доползём следом! У заставы будет ворот.' : 'Поехал! Держим поезд, пока застава закрыта.'); return true;
       case 'foot24': if (mine) { this.L.vx = this.L.vz = 0; } return true;
       case 'lamp24': { const v = nr(m.x); au.play('switch8', v); au.play('bell', .6 * v); if (v > .2) this.shake(.06); return true; }
-      case 'lev24': { const v = nr(m.x), y = this.Y(1) + 1.5; au.play('clang', .8 * v); this.spark(m.x, y, m.z, m.ok ? 14 : 8, m.ok ? LC[m.i] : [2.6, .5, .3], 1); if (m.ok) au.play('ok', v); else au.play('lose', .25 * v); return true; }
-      case 'bolt24': { const v = nr(m.x), y = 1.7, z = 1.9 - 1.9 * (m.k - 1); this.piece(this.g.B.zast24, 'z_zas' + m.k, m.x, y, z, rr(-4, -1), 6, rr(-1, 2), { bl: 0, r: .25, lv: 0 }); this.spark(m.x, y, z, 16, [3, 2, .8], 0); au.play('clang', v); au.play('chain', .7 * v); this.shake(.16 * v); return true; }
+      case 'lev24': { const v = nr(m.x), y = this.Y(1) + 1.5; au.play('clang', .8 * v); this.spark(m.x, y, m.z, m.ok ? 14 : 8, m.ok ? LC[m.i] : [2.6, .5, .3], 1); if (m.ok) au.play('ok', v); else au.play('lose', .25 * v); if (m.w && m.n === this.mn) this.ui.say('drv', 'Лампа ещё не горит. Пусть разведчик покрутит ворот.'); return true; }
+      case 'bolt24': { if (m.k >= ZS.steps) { this.ui.say('drv', 'Шлагбаум открыт, едем!'); au.play('ok', 1); } const v = nr(m.x), y = 1.7, z = 1.9 - 1.9 * (m.k - 1); this.piece(this.g.B.zast24, 'z_zas' + m.k, m.x, y, z, rr(-4, -1), 6, rr(-1, 2), { bl: 0, r: .25, lv: 0 }); this.spark(m.x, y, z, 16, [3, 2, .8], 0); au.play('clang', v); au.play('chain', .7 * v); this.shake(.16 * v); return true; }
       case 'back24': this.ui.say('drv', 'Гонец привёз его назад. Кто следующий?'); return true;
       case 'gud24': { au.play('whistle', 1); this.soon(.35, () => au.play('whistle', .7)); this.sh24 = 5; for (let i = 0; i < 26; i++) this.g.parts.add({ x: .5, y: 5, z: rr(-.3, .3), vx: rr(-3, 3), vy: rr(3, 9), vz: rr(-3, 3), s: rr(.4, .8), gs: 1.8, life: rr(.7, 1.4), cell: 15, col: [.85, .9, .95], a: .5, drag: 1.6, rot: R() * 6 }); for (let i = 0; i < 3; i++) this.soon(i * .16, () => this.g.slash(.5, 0, 0, 9 + i * 9, 3.14, [.9, .8, .5], 1, .7, 1, .4)); this.shake(.1); this.soon(.8, () => { for (const q of this.last?.obj?.parts || []) if (q.s < 3) au.play('bell', .7 * cl(1.3 - Math.abs(q.x - this.L.x) / 60, .15, 1)); }); return true; }
       case 'call24': au.play('ok', mine ? .8 : .3); return true;

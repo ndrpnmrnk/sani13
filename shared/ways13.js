@@ -25,7 +25,7 @@ export const V13 = {
     if (on) {
       if ((o.cT -= dt) <= 0 && run < MOST - 26) { o.cT = Math.max(4, 6.4 - .14 * this.leg) * (.85 + R() * .3); const s = o.lastS && R() < .74 ? -o.lastS : R() < .5 ? 1 : -1; o.lastS = s; this.ev({ t: 'crk18', x: r1(o.fst ? pick([-14, -4, 4]) + R() * 4 : 0), s }); o.fst = 1; this.later(.7, () => { if (this.obj === o && !o.done) { o.dr = s * (.21 + .005 * Math.min(12, this.leg)); o.st = s > 0 ? 3 : 4; } }); }
       const U = this.up(); let q = 0; for (const p of U) q += p.lv ? cl(p.z / 1.25, -1, 1) : 0; q = cl(q / Math.max(1, U.length) * 1.25, -1, 1); if (q * o.b > 0 || !o.b) q *= o.dr * q > 0 ? 1 : .35;   // перевесить в другую сторону трудно, помочь завалиться легко
-      o.b = cl(o.b + (o.dr + q * .44) * dt, -1, 1); if (Math.abs(o.b) > MCR) { o.bad += dt; if (o.bad >= MBAD) return this.most0(o); } else o.bad = Math.max(0, o.bad - dt * .4);
+      o.b = cl(o.b + (o.dr + q * .44) * dt, -1, 1); if (Math.abs(o.b) > MCR) { o.bad += dt; if (o.bad >= MBAD) return this.most0(o); } else if (Math.abs(o.b) < MCR - .08) o.bad = 0;   // выровняли — счётчик с начала
       o.p = (o.b + 1) / 2; o.hot = Math.round(o.bad / MBAD * 250); if ((o.wT -= dt) <= 0) { o.wT = 9.5 - .5 * c; for (let i = 0; i < 1 + c + (this.leg > 6 ? 1 : 0); i++) { const j = 1 + (R() * (n - 1) | 0), e = this.spawn(i % 3 === 2 ? T.jack : T.elf, carC(j) + (R() - .5) * 8, (R() - .5) * 3, closed(t.cars[j]) ? 2 : 1); e.st = 8; e.tm = .9 + i * .2; } }
     } else { o.b *= Math.exp(-dt * 1.4); o.dr = 0; o.st = 1; o.p = (o.b + 1) / 2; o.bad = Math.max(0, o.bad - dt); o.hot = Math.round(o.bad / MBAD * 250); if (run >= MOST) this.prize('most'); }
   },

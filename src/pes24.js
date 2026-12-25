@@ -27,7 +27,7 @@ export const PE24 = {
   // сама доска: под ногами, в руках или за спиной. Между ними перелетает за четверть секунды
   dosk24(p, v, q, dt) {
     const on = this.ride24(p, v), k0 = v.on24 ??= on ? 1 : 0; v.on24 = cl(k0 + (on ? dt : -dt) * 4.5, 0, 1); if (!q.nod && v.on24 >= 1 || p.down) return; const T = v.tm9, B = v.bd24; if (!T || !B) return; const bk = sm(v.bk24 || 0), c = mix(B.c, BACK, bk); VZ.set(...mix(B.u, [.12, .96, .22], bk)).normalize(); VY.set(...mix(B.n, [-1, .1, 0], bk)); VX.crossVectors(VY, VZ).normalize(); VY.crossVectors(VZ, VX); F0.makeBasis(VX, VY, VZ).setPosition(...c).premultiply(T);
-    const e = sm(v.on24); if (e > 0) { mk(F1, q.x, q.y || 0, q.z, q.fallX || 0, -(q.la ?? q.a), q.fallZ || 0, q.s || 1); QA.setFromRotationMatrix(F0); QB.setFromRotationMatrix(F1); QA.slerp(QB, e); VX.setFromMatrixPosition(F0); VY.setFromMatrixPosition(F1); VX.lerp(VY, e); VX.y += S(e * PI) * .35; F0.makeRotationFromQuaternion(QA).setPosition(VX); }
+    const e = sm(v.on24); if (e > 0) { mk(F1, q.x, q.y || 0, q.z, q.fallX || 0, -(q.la ?? q.a), q.fallZ || 0, q.s || 1); QA.setFromRotationMatrix(F0); QB.setFromRotationMatrix(F1); QA.slerp(QB, e); VX.setFromMatrixPosition(F0); VY.setFromMatrixPosition(F1); VX.lerp(VY, e); VX.y += S(e * PI) * .35; F0.makeRotationFromQuaternion(QA.normalize()); { const E_ = F0.elements, s = q.s || 1; for (let i = 0; i < 11; i++) if (i % 4 !== 3) E_[i] *= s; } F0.setPosition(VX); }
     this.g.B.pes.add('doska', F0, (v.fl || 0) * .7, 0, p.lv || 0);
   },
   // ветер для шарфа и хвоста: на снегу и на крыше набегает поток от хода поезда, в вагоне тихо

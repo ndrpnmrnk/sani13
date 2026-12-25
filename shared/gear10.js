@@ -1,12 +1,12 @@
 // Версия 8.4: один карман, предметы лежат на земле, узлы поезда с выбором пути. Подмешивается в Sim.
-import { has13 } from './eq13.js'; import { T, E, BOSS, MINI, FLY, ITEMS, MODS, SLOTS, CARMODS, nutK, openAt } from './data.js'; import { W, LOCO, carC, carX, rear, closed } from './train.js'; import { fitZ, HALF } from './route.js'; import { ex } from './use.js';
+import { has13 } from './eq13.js'; import { T, E, BOSS, MINI, FLY, ITEMS, MODS, SLOTS, CARMODS, nutK, openAt } from './data.js'; import { W, LOCO, carC, carX, rear, closed, free31 } from './train.js'; import { fitZ, HALF } from './route.js'; import { ex } from './use.js';
 const R = Math.random, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), r1 = x => +x.toFixed(1), pick = a => a[R() * a.length | 0];
 export const IL = Object.keys(ITEMS), itA = k => (IL.indexOf(k) - 6) * .5, itK = a => IL[Math.round(a / .5) + 6];   // номер предмета едет в угле снаряда
 export const I10 = {
   // ---------- предметы на земле ----------
   luck(k0) { const L = IL.filter(k => openAt('item', k, this.lvl) && k !== k0); return pick(L); },
   drop10(k, x, z, l, fx = x, fz = z) {
-    if (!l) { const o = fitZ(this.zn, x, z); z = o; if (Math.abs(z) < W + .7 && x > rear(this.train.cars.length) - 1 && x < 8) z = (z < 0 ? -1 : 1) * (W + 1.1); z = cl(z, -HALF, HALF); } else { z = cl(z, -1.7, 1.7); x = Math.min(x, 5.4); }
+    if (!l) { const o = fitZ(this.zn, x, z); z = o; if (Math.abs(z) < W + .7 && x > rear(this.train.cars.length) - 1 && x < 8) z = (z < 0 ? -1 : 1) * (W + 1.1); z = cl(z, -HALF, HALF); } else [x, z] = free31(x, z, l, this.train.cars);
     const L = this.pr.filter(q => q.k === 21); if (L.length > 7) this.pr.splice(this.pr.indexOf(L[0]), 1); const q = { id: this.id(), k: 21, it: k, a: itA(k), x, z, v: 0, T: 10, lv: l, nw: .7 }; this.pr.push(q); this.ev({ t: 'drop10', id: q.id, k, x: r1(x), z: r1(z), y: l, fx: r1(fx), fz: r1(fz) }); return q;
   },
   // награда: по вещи на каждого, рядом с игроками, а не сразу в карман

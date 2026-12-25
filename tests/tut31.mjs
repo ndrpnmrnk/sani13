@@ -1,0 +1,2 @@
+// Обучение обязано закончиться само: после седьмого шага приходит tutend, и игрок едет на вокзал. node tests/tut31.mjs
+import { Sim } from '../shared/sim.js'; const ev = [], s = new Sim((u, m) => ev.push(m), { seed: 3, tut: 1 }); s.join('a', 'А', '', { hero: 'klaus' }); s.step = 7; s.ts = 0; for (let i = 0; i < 100; i++) s.tick(.05); const n = ev.filter(m => m.t === 'tutend').length; console.log(n === 1 ? 'ok  обучение закончилось' : 'ПЛОХО обучение не закончилось ' + n); process.exit(n === 1 ? 0 : 1);

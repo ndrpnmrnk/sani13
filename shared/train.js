@@ -83,3 +83,11 @@ export function pushDepot(o, r, k, gone) {
   seg(X - 10.6, Z - 1.9, X - 5, Z - 1.9); seg(X - 10.6, Z + 1.9, X - 5, Z + 1.9); seg(X - 10.6, Z - 1.9, X - 10.6, Z + 1.9); seg(X - 5, Z - 1, X - 5, Z + 1); seg(X - 5, Z - 2.45, X + 5, Z - 2.45); seg(X - 5, Z + 2.45, X + 5, Z + 2.45); for (const s of [-5, 5]) { seg(X + s, Z - 2.45, X + s, Z - .95); seg(X + s, Z + .95, X + s, Z + 2.45); } for (const s of [-1, 1]) seg(X + 5, Z + 1.15 * s, X + 9, Z + 1.15 * s);
   for (const f of F[k] || []) { const dx = o.x - X - f[0], dz = o.z - Z - f[1], R = f[2] + r * .8, d = Math.hypot(dx, dz); if (d < R && d > 1e-6) { o.x += dx * (R - d) / d; o.z += dz * (R - d) / d; } }
 }
+
+// вещь падает только туда, где до неё можно дойти и где её видно: не в ёлку, не в мебель, не в стену. Ищем ближайшее свободное место
+export function free31(x, z, l, cars) {
+  const n = cars.length; if (l === 2) { const a = roofFrom(cars); return a < 0 ? [x, z] : [Math.max(rear(n) + .5, Math.min(carX(a).x1 - .5, x)), Math.max(-1.7, Math.min(1.7, z))]; } if (l !== 1) return [x, z];
+  const ok = (x, z) => { const L = inLim(x, n); if (!(L > 0) || Math.abs(z) > Math.min(L, 1.75) || nearGap(x, n)[1] < GAPW / 2 + .3) return false; if (TREE.q && Math.hypot(x - TREE.x, z - TREE.z) < TREE.q + .75) return false; const c = carAt(x, n); if (c < 0) return false; const X = carC(c); for (const f of F[cars[c]]) if (Math.hypot(x - X - f[0], z - f[1]) < f[2] + .45) return false; if (!c) for (const q of cars.fu || []) { const [a, b, e, d] = fuRect(q); if (x > a - .4 && x < e + .4 && z > b - .4 && z < d + .4) return false; } return true; };
+  x = Math.max(rear(n) + .6, Math.min(-1.5, x)); z = Math.max(-1.75, Math.min(1.75, z)); if (ok(x, z)) return [x, z];
+  for (let r = .25; r < 7; r += .25) for (let i = 0, N = Math.ceil(r * 8); i < N; i++) { const a = i / N * 6.2832, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; if (ok(X, Z)) return [X, Z]; } return [x, z];
+}

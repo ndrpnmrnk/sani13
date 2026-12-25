@@ -1,5 +1,5 @@
 // Вещи героя: спина, обувь, пояс. Их находят в забегах, хранят на складе в гримёрке и надевают перед дорогой. Каждой хватает на случайное число заездов: доехали или проиграли, у надетой минус один
-import { BOSS, MINI, SKILLS, ITEMS, GB, T, lv, price } from './data.js'; import { usedBy } from './cards.js'; import { W, closed, carAt, carC, rear } from './train.js'; import { ex, pileAt, carryOf } from './use.js'; import { fitZ, HALF } from './route.js';
+import { BOSS, MINI, SKILLS, ITEMS, GB, T, lv, price } from './data.js'; import { usedBy } from './cards.js'; import { W, closed, carAt, carC, rear, free31 } from './train.js'; import { ex, pileAt, carryOf } from './use.js'; import { fitZ, HALF } from './route.js';
 const R = Math.random, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100, angd = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)), mix = a => a.sort(() => R() - .5);
 // s: 0 спина, 1 обувь, 2 пояс; r: 0 обычная, 1 редкая, 2 легендарная; l: на сколько заездов хватает, от и до. Прибавка к силе — GB в data.js
 export const EQ = {
@@ -31,7 +31,7 @@ export const EQ13 = {
   wear13(p, w, src) { if (typeof w === 'string') w = EQ[w] && roll13(w); if (!w) return; const q = EQ[w.k], o = p.eq?.[q.s]; p.eq = [...(p.eq || [null, null, null])]; p.eq[q.s] = w; if (o) { if (!this.stash14(p, o)) this.dropG13(o, p.x + Math.cos(p.a) * 1.4, p.z + Math.sin(p.a) * 1.4, p.lv, p.x, p.z, p); if (o.k !== w.k) this.unhold14(p, o.k); } this.fit13(p); this.ev({ t: 'wear13', n: p.n, k: w.k, l: w.l, m: w.m, f: src }); },
   // ---------- вещи на земле ----------
   dropG13(w, x, z, l, fx = x, fz = z, from = null) {
-    if (!l) { z = fitZ(this.zn, x, z); if (Math.abs(z) < W + .7 && x > rear(this.train.cars.length) - 1 && x < 8) z = (z < 0 ? -1 : 1) * (W + 1.1); z = cl(z, -HALF, HALF); } else { z = cl(z, -1.7, 1.7); x = Math.min(x, 5.4); }
+    if (!l) { z = fitZ(this.zn, x, z); if (Math.abs(z) < W + .7 && x > rear(this.train.cars.length) - 1 && x < 8) z = (z < 0 ? -1 : 1) * (W + 1.1); z = cl(z, -HALF, HALF); } else [x, z] = free31(x, z, l, this.train.cars);
     const L = this.pr.filter(q => q.k === 36); if (L.length > 9) this.pr.splice(this.pr.indexOf(L[0]), 1); const q = { id: this.id(), k: 36, g: w, a: gA(w), x, z, v: 0, T: 20, lv: l, nw: .8, by: from ? from.n : -1 }; this.pr.push(q); this.ev({ t: 'drop13', id: q.id, x: r1(x), z: r1(z), y: l, fx: r1(fx), fz: r1(fz), r: EQ[w.k].r }); return q;
   },
   // награда: n вещей рядом с игроками. На ходу враг остаётся позади, поэтому кладём в поезд
