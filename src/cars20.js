@@ -10,7 +10,7 @@ export const CV20 = {
   // разряды между катушками внутри вагона
   coil20(X, dt) { if (R() < dt * 8) { const a = R() < .5 ? -1 : 1, b = R() < .5 ? -1 : 1, t = R() < .5; this.bolt(X + 2.9 * a, 4.2, 1.74 * b, t ? X - 2.9 * a : X + 2.9 * a, 4.2, t ? 1.74 * b : -1.74 * b); } for (const s of [1, -1]) this.g.light(X + 2.9 * s, 3.4, 0, 4.4, [.4, 1.1, 1.8]); },
   zapD20(m) {
-    const g = this.g; const Q = m.to.map(([x, z, l]) => [x, this.Y(l) + 1, z]); m.to.forEach(([x, z, l, f], i) => { const y = Q[i][1], a = Q[f] || [m.x, 5, 0]; this.soon(i * .06, () => { for (let k = 0; k < 2; k++) this.bolt(...a, x, y, z); this.spark(x, y, z, 7, [1.2, 2.6, 4], l); g.light(x, y + .5, z, 5, [1, 2.2, 3.8], .16); }); }); g.light(m.x, 5, 0, 12, [1.2, 2.4, 4], .25); this.au.play('zap', .8);
+    const g = this.g; const Q = m.to.map(([x, z, l]) => [x, this.Y(l) + 1, z]); m.to.forEach(([x, z, l, f], i) => { const y = Q[i][1], a = Q[f] || [m.x, 5, 0]; this.soon(i * .06, () => { for (let k = 0; k < 2; k++) this.bolt(...a, x, y, z); this.spark(x, y, z, 7, [1.2, 2.6, 4], l); g.light(x, y + .5, z, 5, [1, 2.2, 3.8], .16); }); }); g.light(m.x, 5, 0, 12, [1.2, 2.4, 4], .25); this.au.play('zap9', .8);
   },
   // письмо в воздухе: v — из вагона вверх, иначе с неба к герою
   letter20(x, y, z, up, end) { const g = this.g, to = up ? [x + 3.5, y + 8, z - 5] : [x, y, z], a = up ? [x, y, z] : [x - 6, y + 15, z - 6]; this.toss('car20', 'pis20', a, to, up ? 1.5 : 1.1, 0, end, 1.3); },
