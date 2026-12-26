@@ -1,0 +1,2 @@
+import { build } from '/home/claude/sani13/node_modules/esbuild/lib/main.js';
+await build({ stdin: { contents: "import { Audio } from '/home/claude/sani13/src/audio.js'; window.AU = Audio;", resolveDir: '/tmp/film/au' }, bundle: true, format: 'iife', outfile: '/tmp/film/au/au.js', plugins: [{ name: 's', setup(b) { b.onResolve({ filter: /store\.js$/ }, () => ({ path: '/tmp/film/au/store.js' })); } }] });
