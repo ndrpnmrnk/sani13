@@ -15,7 +15,7 @@ export const inDep = (x, z) => inPD(x, z);
 const PSEG = [[-4.6, 0, -1.95, 0], [1.95, 0, 4.6, 0], [-4.6, 0, -4.6, 10.4], [4.6, 0, 4.6, 10.4], [-4.6, 9.6, 4.6, 9.6], [3.95, 1.6, 3.95, 3.5], [-3.95, 1.6, -3.95, 3.5]];
 const walls = (o, r, Q, ox, oz) => { for (const [a, b, c, d] of Q) { const x0 = ox + a, z0 = oz - b, dx = c - a, dz = -(d - b), k = cl(((o.x - x0) * dx + (o.z - z0) * dz) / (dx * dx + dz * dz), 0, 1), px = o.x - x0 - dx * k, pz = o.z - z0 - dz * k, q = hyp(px, pz); if (q < r + .14 && q > 1e-6) { const m = (r + .14 - q) / q; o.x += px * m; o.z += pz * m; } } };
 export function hubWalk(o, r = .42) {
-  if (o.z <= 4.3 && o.z > 3 && o.x < lim26(-32, 0)[0] - .5) o.z = 4.35;   // западнее путей хода нет: скользим вдоль насыпи, а не прыгаем
+  if (o.x < -56.4 && o.z > 4.25) { if (o.z < 5) o.z = 4.25; else o.x = -56; }   // юго-западный угол леса: дальше стена елей
   { const [a, b, c] = lim26(o.x, o.z); o.x = cl(o.x, a, b); o.z = Math.min(o.z, c); } walk26(o, r); walls(o, r, PSEG, PD.x, PD.z); if (wild(o.x, o.z)) return; const X = o.x - HUB.x, inB = Math.abs(X) < 11.4; const inP = inDep(o.x, o.z); const k26 = in26(o.x, o.z); if (!inB && !inP && !k26) o.z = Math.max(o.z, zN(o.x)); if (o.z > -5 || k26) return;
   const cir = (x, z, q) => { const dx = o.x - x, dz = o.z - z, d = hyp(dx, dz); if (d < q + r && d > 1e-6) { o.x += dx * (q + r - d) / d; o.z += dz * (q + r - d) / d; } }; cir(GIFT.x, GIFT.z, GIFT.r); cir(PD.x, PD.t, 3.1); cir(5.7, -6.7, 1);
   walls(o, r, SEG, HUB.x, HUB.z); for (const c of CIR) cir(HUB.x + c[0], HUB.z - c[1], c[2]);

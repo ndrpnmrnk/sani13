@@ -33,6 +33,11 @@ export const WOOD27 = (() => {
   for (let i = 0; i < 1500 && out.length < 92; i++) { const x = -78 + rnd() * 59, z = -52 + rnd() * 48, k = rnd(), t = k < .34 ? 0 : k < .62 ? 1 : k < .82 ? 2 : k < .9 ? 4 : 1, s = .82 + rnd() * .34, r = [1.5, 1.2, 1.9, 1.4, .9][t] * s; if (z > -5 - r * .6 || x > -32.5 && z > -21 || x > -20) continue; const h = hit(x, z, r * .82); if (h === 'way' || out.some(q => hyp(q[0] - x, q[1] - z) < (q[5] + r) * .8)) continue; out.push([x, z, 'el' + (t + 1), rnd() * 6.28, s, r, h]); }
   for (const q of out) if (q[2] === 'el5') q[2] = 'ber'; return out;
 })();
+export const hid27 = h => !!h && (h === 'way' ? open27() : OPN[h]);   // дерево убрано: на его месте тропинка или дом
+// край леса: стена елей по границе. За неё не пройти, и видно почему
+export const EDGE27 = (() => { const o = [], put = (x, z) => { const s = 1 + rnd() * .3; o.push([x + (rnd() - .5) * .9, z + (rnd() - .5) * .9, rnd() < .5 ? 'el1' : 'el3', rnd() * 6.28, s, 1.5 * s]); }; for (let x = -80; x < -16; x += 2.5) { put(x, -52.4); put(x + 1.2, -55); } for (let z = -51; z < 5; z += 2.5) { put(-80.6, z); put(-83.2, z + 1.2); } for (let x = -79; x < -58; x += 2.6) put(x, 8.2); for (let z = -50; z < -23; z += 2.5) put(-13.4, z); return o; })();
+const NEAR27 = [...WOOD27.map(q => [q[0], q[1], q[2] === 'ber' ? .3 : .62 * q[4], q[6]]), ...EDGE27.map(q => [q[0], q[1], 1.05 * q[4], ''])];
+export const DECO27 = [];   // вещи у тропинки: x, z, радиус, полудлина, поворот, хозяин. Дополняет hub27
 // ---------- площадь перед поездом ----------
 export const RINK = [3.4, 14.9, 5.4, 5.4], EL27 = [-13.6, 14.4], KAR = [20.4, 14.6], CAMP = [31.2, 13.4], DEER = [-26.6, 13], KIO = [-5.6, 9.1];
 // перрон и площадь: вещь, x, z, поворот
@@ -41,9 +46,9 @@ export const LAMPS = [[-21, -5.45, 'fon2'], [-14.4, -5.45, 'fon2'], [-7.8, -5.45
 export const NIT = [[-21, -5.45, 0], [-14.4, -5.45, 0], [8.7, -5.45, 0], [15.3, -5.45, 0], [-8.4, 6.9, 0], [11.4, 6.9, 0]];   // от фонаря до фонаря, по 6.6 м
 const PC = [[...EL27, 4.25], [...KAR, 3.1], [CAMP[0], CAMP[1] + .4, 3.6], [DEER[0] - .7, DEER[1], 1.9], [KIO[0], KIO[1] - .6, 1.75], [KIO[0], KIO[1] - 1.4, 1.7], ...LAMPS.map(q => [q[0], q[1], .28]), ...SET27.filter(q => q[0] !== 'kiosk').map(q => [q[1], q[2], q[0] === 'telega' ? .8 : q[0] === 'skam' ? .7 : .4])];
 export const in26 = (x, z, m = 0) => { for (const k in HOME) { const H = HOME[k]; if (OPN[k] && z < H.z + .1 + m && z > H.z - H.d - m && x > H.x + H.l - m && x < H.x + H.r + m) return k; } return ''; };
-export const wild = (x, z) => (z < -4.2 && x < -32.4 || z < -20.6 && x < -15) && !inPD(x, z, -.1);   // лес с тропинкой: ходить только по земле LAND
+export const wild = (x, z) => (z < -4.2 && x < -32.4 || z < -19.7 && x < -15) && !inPD(x, z, -.1);   // лес с тропинкой: ходить можно везде, мешают только стволы, дома и вещи
 export const ice27 = (x, z) => hyp((x - RINK[0]) / RINK[2], (z - RINK[1]) / RINK[3]) < 1;
-export const lim26 = (x, z) => [wild(x, z) ? -80 : z > 4.3 ? -56 : open27() ? -46 : -33, 36, 27];
+export const lim26 = (x, z) => [z > 4.3 ? -56 : -78, 36, 27];
 export const zN = x => x > 9 ? -19.2 - 2.2 * cl((x - 9.6) / 3, 0, 1) : -19.7;   // докуда можно зайти к северу: за перроном справа и слева от вокзала
 // пол: в домах на две ладони выше снега, перрон чуть выше земли, мостик
 export const floor26 = (x, z) => { if (in26(x, z)) return .2; if (wild(x, z)) return hyp(x - BR[0], z - BR[1]) < 1.7 ? .2 : 0; return z < -5 && z > -10.75 && x > -22.4 && x < 21.6 ? .08 : null; };
@@ -51,8 +56,10 @@ export function walk26(o, r = .42) {
   const cir = (x, z, q) => { const dx = o.x - x, dz = o.z - z, d = hyp(dx, dz); if (d < q + r && d > 1e-6) { o.x += dx * (q + r - d) / d; o.z += dz * (q + r - d) / d; } };
   for (const q of TREES) if (Math.abs(q[0] - o.x) < 2) cir(...q);
   if (o.z > 4) { walkAr(o, r); for (const q of PC) cir(...q); const [x, z, a, b] = RINK, u = (o.x - x) / a, v = (o.z - z) / b, d = hyp(u, v); if (Math.abs(u) > .17 * d && d > .9 && d < 1.29) { const k = (d < 1.08 ? .9 : 1.29) / d; o.x = x + u * k * a; o.z = z + v * k * b; } return; } if (!wild(o.x, o.z)) { if (o.z < -4) for (const q of PC) cir(...q); cir(...STAN, .6); return; }
-  for (const k in POS) if (OPN[k]) cir(POS[k][0], POS[k][1], .34);
-  if (!in26(o.x, o.z, .3)) { let b = null; for (const q of land27()) { const d = cap(o.x, o.z, ...q); if (!b || d[0] < b[0]) b = d; } { const zs = o.x < -32.4 ? -4.2 - o.z : 99, xs = o.z > -20.6 ? -32.4 - o.x : 99, d = b ? b[0] : 98; if (d > 0) { if (Math.min(zs, xs) < d) { if (zs < xs) o.z = -4.2; else o.x = -32.4; } else { o.x -= b[1] * d; o.z -= b[2] * d; } } } cir(...FIRE, 1.05); for (const q of LOGS) cir(q[0], q[1], .55); for (const q of POLES) cir(...q, .28); const c = Math.cos(GATE[2]), s = Math.sin(GATE[2]); for (const g of [1, -1]) cir(GATE[0] + 2.05 * g * c, GATE[1] - 2.05 * g * s, .5); for (const g of [1, -1]) for (const t of [-1.3, -.4, .4, 1.3]) { const u = 1.42 * g, C_ = Math.cos(BR[2]), S_ = Math.sin(BR[2]); cir(BR[0] + u * C_ + t * S_, BR[1] - u * S_ + t * C_, .12); } }
+  for (const k in POS) if (OPN[k]) cir(POS[k][0], POS[k][1], .34); for (const q of SEM) if (OPN.mash) cir(...q, .3);
+  for (const q of NEAR27) if (Math.abs(q[0] - o.x) < 2.6 && Math.abs(q[1] - o.z) < 2.6 && !hid27(q[3])) cir(q[0], q[1], q[2]);
+  if (open27()) for (const [x, z, w, l, a, h] of DECO27) { if (h && !OPN[h] || Math.abs(x - o.x) > 4 || Math.abs(z - o.z) > 4) continue; if (!l) { cir(x, z, w); continue; } const c = l * Math.cos(a), s = -l * Math.sin(a), d = cap(o.x, o.z, x - c, z - s, x + c, z + s, w + r); if (d[0] < 0) { o.x -= d[1] * d[0]; o.z -= d[2] * d[0]; } }
+  if (open27() && !in26(o.x, o.z, .3)) { cir(...FIRE, 1.05); for (const q of LOGS) cir(q[0], q[1], .55); for (const q of POLES) cir(...q, .28); const c = Math.cos(GATE[2]), s = Math.sin(GATE[2]); for (const g of [1, -1]) cir(GATE[0] + 2.05 * g * c, GATE[1] - 2.05 * g * s, .5); for (const g of [1, -1]) for (const t of [-1.3, -.4, .4, 1.3]) { const u = 1.42 * g, C_ = Math.cos(BR[2]), S_ = Math.sin(BR[2]); cir(BR[0] + u * C_ + t * S_, BR[1] - u * S_ + t * C_, .12); } }
   for (const k in HOME) { const H = HOME[k]; if (!OPN[k] || o.x < H.x + H.l - 2.2 || o.x > H.x + H.r + 2 || o.z > H.z + 2.6 || o.z < H.z - H.d - 1) continue; for (const [a, b, c, d, w = .14] of S[k]) { const x0 = H.x + a, z0 = H.z - b, dx = c - a, dz = b - d, t = cl(((o.x - x0) * dx + (o.z - z0) * dz) / (dx * dx + dz * dz), 0, 1), px = o.x - x0 - dx * t, pz = o.z - z0 - dz * t, q = hyp(px, pz); if (q < r + w && q > 1e-6) { const m = (r + w - q) / q; o.x += px * m; o.z += pz * m; } } }
 }
 export const LOGS = [.6, 2.2, 3.7, 5.3].map(a => [FIRE[0] + 2.5 * Math.cos(a), FIRE[1] + 2.5 * Math.sin(a), PI / 2 - a]);
