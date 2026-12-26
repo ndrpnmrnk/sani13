@@ -100,7 +100,7 @@ export const N8 = {
   shot8(q, i) { const o = this.obj; q.hp = 0; q.t = 1.2 + R() * 2; const w = q.max === 2.5 ? -2 : q.max === 1.5 ? 2 : 1; o.v = Math.max(0, o.v + w); this.ev({ t: 'tirhit', i, w, x: r1(q.x), z: r1(q.z) }); if (w > 0) this.gain(1); if (o.v >= o.need) this.fin8(); },
   fin8() { this.gift10(this.act().length); this.obj.nests.forEach(q => { q.hp = 0; }); this.done(); },
   // ---------- вещи, которые работают сами ----------
-  gear8(dt) { this.gear18(dt);
+  gear8(dt) { this.gear18(dt); this.gear30(dt);
     const F = this.train.cars.fu, C = this.train.cars, S = F.find(f => f.k === 'salut'), P = F.find(f => f.k === 'ptica');
     if (S && (this.slT = (this.slT ?? 4) - dt) <= 0) { const [x, z] = fuPos(S); let b = null, bs = 0; for (const e of this.en) if (e.st !== 5 && e.st !== 8 && e.lv !== 1 && hyp(ex(e, x) - x, e.z - z) < 17) { let s = FLY.has(e.t) ? 3.2 : MINI.has(e.t) || BOSS.has(e.t) ? 2.5 : 0; for (const q of this.en) if (q.lv === e.lv && hyp(q.x - e.x, q.z - e.z) < 2.6) s++; if (s > bs) { bs = s; b = e; } } if (b) { this.slT = fuv(F, 'salut'); const X = ex(b, x), Z = b.z, l = b.lv; this.ev({ t: 'salvo', x: r1(x), z: r1(z), x1: r1(X), z1: r1(Z), y: l, d: .6 }); this.later(.6, () => { this.ev({ t: 'boom', x: r1(X), z: r1(Z), r: 2.8, y: l, s: 2, c: 1 }); this.pn = null; this.area(X, Z, 2.8, 6, null, 2, 3, l); }); } else this.slT = .5; }
     // снегирь один на команду: кружит у хозяина, раз в 14–26 секунд перелетает к другому
