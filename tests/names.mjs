@@ -1,0 +1,6 @@
+// свободные имена, которых нигде нет: такая ошибка роняет кадр только в момент, когда до строки дойдёт игра. Запуск: node tests/names.mjs (нужен eslint: npm i --no-save eslint globals)
+import fs from 'fs';
+let E, G; const L = process.env.LINT ? process.env.LINT + '/node_modules/' : ''; try { ({ ESLint: E } = await import(L ? L + 'eslint/lib/api.js' : 'eslint')).default?.ESLint; E ||= (await import(L + 'eslint/lib/api.js')).default.ESLint; G = (await import(L ? L + 'globals/index.js' : 'globals')).default; } catch (e) { console.log('пропуск: нет eslint'); process.exit(0); }
+const es = new E({ overrideConfigFile: true, overrideConfig: [{ files: ['**/*.js'], languageOptions: { ecmaVersion: 2024, sourceType: 'module', globals: { ...G.browser, ...G.worker, ...G.serviceworker, WebSocketPair: 'readonly', __V__: 'readonly' } }, rules: { 'no-undef': 'error', 'no-const-assign': 'error', 'no-dupe-keys': 'error' } }] });
+let bad = 0; for (const f of await es.lintFiles(['src/*.js', 'shared/*.js', 'server/*.js'])) for (const m of f.messages) { bad++; console.log('ПЛОХО', f.filePath.split('/').slice(-2).join('/'), m.line + ':' + m.column, m.message); }
+console.log(bad ? 'ошибок ' + bad : 'имена в порядке'); process.exit(bad ? 1 : 0);
