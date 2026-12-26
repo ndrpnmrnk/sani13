@@ -1,0 +1,2 @@
+import { build } from '/home/claude/sani13/node_modules/esbuild/lib/main.js';
+await build({ stdin: { contents: "import * as T from '/home/claude/sani13/node_modules/three/build/three.core.js'; window.THREE_ = { DepthTexture: T.DepthTexture, DepthStencilFormat: T.DepthStencilFormat, UnsignedInt248Type: T.UnsignedInt248Type, Matrix4: T.Matrix4, Vector3: T.Vector3 };", resolveDir: '/tmp/f2' }, bundle: true, format: 'iife', minify: true, outfile: '/tmp/f2/three.js' });

@@ -51,8 +51,8 @@ export const EQ13 = {
   // с босса: одна вещь на команду, если повезёт. Два босса подряд без вещи — третий отдаст точно
   boss30(e) { this.bsD30 = (this.bsD30 || 0) + 1; if (R() > DROP30.boss + .05 * (this.act().length - 1) && this.bsD30 < 3) return; this.bsD30 = 0; this.giftG13(1, 2, e.x, e.z, 0); },
   // меняла: ваша карта за одну из двух чужих
-  offer13(p) { const mine = Object.keys(p.up || {}).filter(k => SKILLS[k] && lv(p, k) > 0 && !usedBy(p.up, k)), get = this.cards(p, 2); return { mine: mine.sort((a, b) => SKILLS[a].r - SKILLS[b].r || lv(p, a) - lv(p, b)), get }; },
-  trade13(p, s, j, g) { const o = s.pl[p.n]; if (!o || s.by.includes(p.n) || !o.mine.includes(g) || !o.get[j] || lv(p, g) < 1 || usedBy(p.up, g)) return; s.by.push(p.n); const u = { ...p.up }; if (--u[g] <= 0) delete u[g]; p.up = u; p.maxhp = this.ST(p).hp; p.hp = Math.min(p.hp, p.maxhp); this.ev({ t: 'bought', n: p.n, i: this.stalls.indexOf(s), k: 'swap', o: o.get[j], g, c: 0 }); this.give9(p, o.get[j]); this.roster(); },
+  offer13(p) { const mine = Object.keys(p.up || {}).filter(k => SKILLS[k] && lv(p, k) > 0 && !usedBy(p.up, k)), get = this.cards(p, 3); return { mine: mine.sort((a, b) => SKILLS[a].r - SKILLS[b].r || lv(p, a) - lv(p, b)), get }; },
+  trade13(p, s, j, g) { const o = s.pl[p.n]; if (!o || s.by.includes(p.n) || !o.mine.includes(g) || !o.get[j] || o.get[j] === g || lv(p, g) < 1 || usedBy(p.up, g)) return; s.by.push(p.n); const u = { ...p.up }; if (--u[g] <= 0) delete u[g]; p.up = u; p.maxhp = this.ST(p).hp; p.hp = Math.min(p.hp, p.maxhp); this.ev({ t: 'bought', n: p.n, i: this.stalls.indexOf(s), k: 'swap', o: o.get[j], g, c: 0 }); this.give9(p, o.get[j]); this.roster(); },
   // удар попал: труба и кукла считают
   hit13(p, e, a) {
     if (!p.eq || p.hT9 > this.time) return; p.hT9 = this.time + .34; const X = ex(e, p.x), l = e.lv > 2 ? 2 : e.lv;
