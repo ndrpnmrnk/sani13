@@ -6,7 +6,7 @@ export const WAVE = /* glsl */`varying vec2 v; uniform float uAge,uArc,uDir,uK,u
 float ln(float d,float w){ return exp(-d*d/(w*w)); }
 float h1(float n){ return fract(sin(n*127.1+uSd)*43758.5453); }
 float hh(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
-float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hh(i),hh(i+vec2(1.,0.)),f.x),mix(hh(i+vec2(0.,1.)),hh(i+1.),f.x),f.y); }
+uniform sampler2D uNz; float vn(vec2 p){ vec2 i=floor(p),f=p-i; f=f*f*(3.-2.*f); return texture2D(uNz,(i+f+.5)*.00390625).r; }
 float fb(vec2 p){ return vn(p)*.52+vn(p*2.07+7.3)*.28+vn(p*4.21+3.1)*.14+vn(p*8.6+9.7)*.06; }
 float sat(float x){ return clamp(x,0.,1.); }
 mat2 rot(float a){ float c=cos(a),s=sin(a); return mat2(c,-s,s,c); }

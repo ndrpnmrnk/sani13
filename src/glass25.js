@@ -19,7 +19,7 @@ const F = (k, b) => `uniform vec3 uCam; uniform float uTime; varying vec3 vN,vP,
     c+=vec3(1.,1.1,1.25)*vFx.x*.5; a=min(.95,a+vFx.x*.3); gl_FragColor=vec4(c,a)*vFx.y; }`;
 export function glassMat(B, scene, U, BEND) {
   GLASS.forEach((n, i) => {
-    const q = B.p[n], k = Math.min(3, i); if (!q) return; for (const m of q.all.slice(1)) scene.remove(m); q.sh = null; q.all = [q.m];
+    const q = B.p[n], k = Math.min(3, i); if (!q) return; for (const m of q.all.slice(1)) m.removeFromParent(); q.sh = null; q.all = [q.m];
     const mt = b => new THREE.ShaderMaterial({ vertexShader: V(BEND), fragmentShader: F(k, b), uniforms: U, transparent: true, depthWrite: false, side: b ? THREE.BackSide : k > 1 ? THREE.DoubleSide : THREE.FrontSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
     q.m.material = mt(0); q.m.renderOrder = k === 1 ? 9 : 8; if (k < 2) { const b = new THREE.InstancedMesh(q.m.geometry, mt(1), 1); b.instanceMatrix = q.m.instanceMatrix; b.renderOrder = 6; b.frustumCulled = false; b.count = 0; b.matrixAutoUpdate = false; scene.add(b); q.all.push(b); }
   });
