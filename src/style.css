@@ -328,3 +328,7 @@ body:not(.play) .tkc18{display:none}
 /* 10.0: котёл перегрет — полоска жара мигает и дрожит */
 .fur.ov30 i,.fur.ov30 .bar{box-shadow:0 0 12px rgba(255,110,40,.75)}.fur.ov30{animation:ov30 .7s infinite}.fur.ov31{animation:ov30 .28s infinite}
 @keyframes ov30{0%,100%{filter:brightness(1)}50%{filter:brightness(1.8) saturate(1.5)}}
+/* 10.0: концовки */
+.en30{display:flex;gap:10px;justify-content:center;margin:2px 0 8px}.en30 i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:500 22px/1 var(--f);font-style:normal;color:#6d6472;background:#1a141d;border:2px solid #3a3040}.en30 i svg{width:26px;height:26px}.en30 i.on{color:#ffd98a;border-color:#8a6a34}.en30 i.cur30{background:#5a1c22;border-color:#ffd24a;color:#fff;transform:scale(1.18)}
+.wh30{display:flex;gap:22px;justify-content:center;font:500 20px/1 var(--f);color:var(--bone);margin-bottom:6px}.wh30 span{display:flex;align-items:center;gap:7px}.wh30 svg{width:22px;height:22px}.wh30 .no{color:#ff7a6a}
+.hud.end30{opacity:0;pointer-events:none;transition:opacity .5s}

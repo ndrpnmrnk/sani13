@@ -82,7 +82,7 @@ export const N26 = {
   out26(o, k, [x, z]) { this.pas.push({ id: this.id(), k, x, z, a: 1.57, lv: 0, st: 0, hp: { 4: 14, 5: 11, 6: 14 }[k], r: .35, lure: 0, n: -1, g: this.ni }); o.x = x; o.z = z; o.v = 0; o.need = 1; o.p = 0; this.step8(3); this.ev({ t: 'out26', k: NK[k - 3], x, z }); },
   wait26(o) { const q = this.pas.find(q => q.k > 3); if (!q) { this.ev({ t: 'missfail', k: o.k }); o.done = true; o.st = 8; this.timer = 9; this.burst = 9; return; } if (q.lv) { o.st = 9; this.done(); this.gift10(1); this.ev({ t: 'in26', k: NK[q.k - 3] }); return; } o.x = q.x; o.z = q.z; o.hot = q.st; },
   // доехали до станции или до вокзала: житель остаётся с командой навсегда
-  exit26() { for (const q of this.pas.filter(q => q.k > 3 && q.lv)) { const k = NK[q.k - 3]; this.pas.splice(this.pas.indexOf(q), 1); for (const p of this.act()) if (p.np && !p.np.o.includes(k)) p.np.o.push(k); this.ev({ t: 'save26', k, x: r1(q.x) }); } },
+  exit26() { for (const q of this.pas.filter(q => q.k > 3 && q.lv)) { const k = NK[q.k - 3]; this.pas.splice(this.pas.indexOf(q), 1); for (const p of this.act()) if (p.np && !p.np.o.includes(k)) p.np.o.push(k); this.help30 = (this.help30 || 0) + 1; this.ev({ t: 'save26', k, x: r1(q.x) }); } },
   // ---------- кладбище поездов ----------
   wake26(q) { const c = this.act().length, n = 2 + c + (this.leg > 5 ? 2 : this.leg > 3 ? 1 : 0); this.ev({ t: 'wake26', x: q.x, z: q.z }); for (let i = 0; i < n; i++) { const a = i / n * 6.28, e = this.spawn(i === 1 && this.leg > 2 ? T.jack : T.elf, q.x + Math.cos(a) * 3.4, q.z + Math.sin(a) * 2.2, 0); e.cd = 1.1; } for (const e of this.en) if (e.st === 5 && hyp(e.x - q.x, e.z - q.z) < 7) { e.st = 0; e.cd = .8; } },
   // ---------- озеро: лёд под стоящим трещит и ломается ----------

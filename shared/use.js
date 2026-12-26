@@ -30,7 +30,7 @@ function pick0(w, p) {   // w: phase, cars, pan[], mods, stock, players, obj, st
     if (m.k === 'tree') { if (p.hold && hyp(p.x - ELKA[0], p.z - ELKA[1]) < 4) return { k: 'mount' }; if (m.st === 0 && hyp(p.x - 1.2, p.z + 12.8) < 2.6) return { k: 'talk' }; if (m.st === 2 && hyp(p.x - RUB[0], p.z - RUB[1]) < 2.1) return { k: 'rub' }; }
     if (!p.hold && m.st === 1) for (let i = 0; i < m.parts.length; i++) { const q = m.parts[i]; if (!q.s && hyp(q.x - p.x, q.z - p.z) < 2 && !(m.k === 'boil' && !m.hot && q.x < CEH.gate[0] && q.x > -8 && q.z < -18.5 && p.x > CEH.gate[2] - .1)) return { k: 'ptake', i }; }
   }
-  if (m && m.k === 'fin' && p.lv === 1 && hyp(p.x - FURN.x, p.z - FURN.z) < 1.8) return { k: 'vent9' };
+  if (m && m.k === 'fin' && m.st === 2 && p.lv === 1 && hyp(p.x - FURN.x, p.z - FURN.z) < 1.8) return { k: 'vent9' };
   // на пожаре лестница важнее: у стыка E всегда лезет вверх или вниз, тушат с полушага в сторону
   if (m && m.k === 'fire' && m.st && p.lv && w.phase !== 'tut') { const [g, d] = nearGap(p.x, n); const sn = p.sno > 2 ? 9 : Math.min(9, ...(m.nests || []).filter(q => q.hp * (q.max || 1) > .1 && (w.cars[carAt(q.x, n)] === 'tree' ? 1 : 2) === p.lv).map(q => hyp(q.x - p.x, q.z - p.z))); if (d < (p.lv === 2 ? 1 : .75) && d <= sn && (closed(w.cars[g]) || g + 1 < n && closed(w.cars[g + 1]))) return { k: p.lv === 1 ? 'up' : 'dn', g }; }
   if (m && m.k === 'fire' && m.st && p.lv) { if (m.st === 2 && p.lv === 2 && Math.abs(p.x - m.x) < 2.5) return { k: 'shove' };

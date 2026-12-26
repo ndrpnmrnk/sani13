@@ -45,7 +45,7 @@ export const M8 = {
   climb8(k) { const n = this.train.cars.length, L = [T.elf, T.elf, T.jack, ...(this.leg > 3 ? [T.fuse] : []), ...(this.leg > 5 ? [T.ginger] : [])]; for (let i = 0; i < k; i++) { const e = this.spawn(pick(L), carC(n - 1) + (R() - .5) * 8, (R() - .5) * 3, 2); e.st = 8; e.tm = .7 + i * .15; e.tail = 1; if (e.t === T.fuse) e.cd = 12; } this.ev({ t: 'howl' }); return k; },
   step8(st) { const o = this.obj; o.st = st; this.ev({ t: 'miss', k: o.k, st }); },
   // награда: вещь на поезд, а если она уже есть, то гайки
-  prize(k) {
+  prize(k) { if (k === 'tree') this.help30 = (this.help30 || 0) + 1;
     const o = this.obj, r = REL[k], c = this.act().length; o.st = 9; o.v = o.need; this.reward(8); if (!this.rel.includes(r)) { this.rel = [...this.rel, r]; if (r === 'star') for (const p of this.act()) { p.maxhp = this.ST(p).hp; if (!p.down && !p.dead) p.hp = Math.min(p.maxhp, p.hp + 1); } this.ev({ t: 'relic', k: r }); } else { const g = Math.round(28 * nutK(c)); this.gain(g); this.ev({ t: 'relic', k: r, g }); }
     if (this.phase === 'stop') this.done(); else { o.done = true; o.T = 4; this.gain(9 * nutK(c)); this.ev({ t: 'objdone' }); } this.ev({ t: 'miss', k, st: 9 }); this.roster();
   },

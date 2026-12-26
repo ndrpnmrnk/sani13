@@ -52,7 +52,7 @@ export const PS13 = {
   },
   // перегон прошёл; на рынке приехавшие выходят и платят
   leg13() { for (const q of this.pas) if (q.lv) { if (q.st === 2) { q.st = 3; q.rv = 0; q.inv = 0; } q.leg--; q.job = null; q.cr = 0; q.foe = null; q.hp = Math.min(PHS[q.k], Math.max(q.hp, 0) + PHS[q.k] * .35); } },
-  exit13() { this.exit26(); const L = this.pas.filter(q => q.lv && q.leg <= 0 && q.k < 4); if (!L.length) return; const c = this.act().length; let i = 0; for (const q of L) { this.pas.splice(this.pas.indexOf(q), 1); this.gain(9 * nutK(c) * (this.train.mods.u_plac > 1 ? 1.5 : 1)); this.ev({ t: 'pout13', i: q.id, k: q.k, x: r1(-7 - i++ * 1.4) }); } this.ev({ t: 'paid13', c: L.length, all: this.lost13 ? 0 : 1 }); if (!this.lost13) this.gift10(1); this.lost13 = 0; },
+  exit13() { this.exit26(); const L = this.pas.filter(q => q.lv && q.leg <= 0 && q.k < 4); if (!L.length) return; const c = this.act().length; let i = 0; for (const q of L) { this.pas.splice(this.pas.indexOf(q), 1); this.gain(9 * nutK(c) * (this.train.mods.u_plac > 1 ? 1.5 : 1)); this.ev({ t: 'pout13', i: q.id, k: q.k, x: r1(-7 - i++ * 1.4) }); } this.help30 = (this.help30 || 0) + L.length; this.ev({ t: 'paid13', c: L.length, all: this.lost13 ? 0 : 1 }); if (!this.lost13) this.gift10(1); this.lost13 = 0; },
   // ---------- цирковая пушка: сел, прицелился, полетел, трос вернул ----------
   sit13(p, c) { if (this.act().some(q => q.cn) || this.cnT > this.time) return; p.cn = 1; p.cnC = c; p.mg = null; p.x = carC(c); p.z = 0; p.lv = 1; p.noE = 1; this.ev({ t: 'cann13', n: p.n, s: 1, c }); },
   fire13(p, m) {
