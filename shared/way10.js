@@ -52,7 +52,7 @@ export const W10 = {
     o.u = cl(o.u + o.w * dt, 0, Q.L); if (!o.u && o.w < 0) o.w = 0; const k1 = Q.at(o.u); q.x = k1.x; q.z = k1.z; o.x = q.x; o.z = q.z; o.v = o.u / Q.L; o.nests[1].x = o.u; o.nests[1].z = o.w; o.p = 0;
     // четыре засады по пути: вой, и враги выходят с двух сторон впереди
     const W4 = [.1, .32, .55, .78]; if (o.l < 4 && o.v > W4[o.l]) { const i = o.l++, D = Q.at(Math.min(Q.L, o.u + 9)), n = 2 + c + (i > 1 ? 1 : 0) + (this.leg > 5 ? 1 : 0), K = [T.elf, this.leg > 2 ? T.wolf : T.elf, T.jack, this.leg > 4 ? T.wolf : T.elf][i]; for (let j = 0; j < n; j++) this.spawn(K === T.jack && j > 1 ? T.elf : K, D.x + (R() - .3) * 5, j % 2 ? 9.2 : cl(D.z - 3.4, 3.2, 9), 0); if (i === 3) this.spawn(T.ginger, Math.min(22, D.x + 4), 7, 0); this.burst = Math.max(this.burst, 3.5); this.ev({ t: 'cartk', x: r1(q.x), z: r1(q.z), i }); }
-    if (o.v >= .998) { this.gain(16 * nutK(c)); this.train.stock = Math.min(this.cap, this.train.stock + 8); this.ev({ t: 'cartin', x: r1(q.x), z: q.z }); this.gift10(c, q.x - 1, q.z - 1.8, 0); this.giftG13(1, 1, q.x - 2.4, q.z + .4, 0); this.done(); }
+    if (o.v >= .998) { this.gain(16 * nutK(c)); this.train.stock = Math.min(this.cap, this.train.stock + 8); this.ev({ t: 'cartin', x: r1(q.x), z: q.z }); this.gift10(c, q.x - 1, q.z - 1.8, 0); if (R() < .3) this.giftG13(1, 1, q.x - 2.4, q.z + .4, 0); this.done(); }
   },
   // ---------- побег до вокзала ----------
   finGo() { const L = this.node.s - this.train.S; this.boss = null; this.inc = null; this.mnAt = null; this.obj = { k: 'fin', st: 1, v: 0, need: 1, x: FURN.x, z: FURN.z, L0: L, p: .3, tT: 13, sv: 0, cr: 0 }; this.train.heat = 100; this.ev({ t: 'miss', k: 'fin', st: 1 }); this.ev({ t: 'blast', x: 1.4, z: 0 }); },

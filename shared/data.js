@@ -139,13 +139,26 @@ export const WAYS = {
 export const HUNT = 30;   // гаек за мини-босса на дороге «Логово»
 export const MGH = { shot: .0165, cool: .24, lock: 1.6 };   // перегрев пулемёта: около 4,5 секунд огня подряд
 export const lv = (p, k) => (p.up && p.up[k]) || 0;
-// прибавка от надетых вещей: сердца, урон, бег, быстрее умения, защита
-export const GB = { smoke: { dmg: .1 }, bag: { spd: .05 }, winch: { spd: .06 }, doll: { dmg: .18 }, coalb: { hp: .5 }, fastb: { spd: .12 }, furb: { arm: .12 }, clownb: { dmg: .2 }, lantb: { arm: .08 }, whis: { hp: 1 }, snowp: { dmg: .08 }, watch: { cd: .15 } };
+// прибавка от надетых вещей: сердца, урон, бег, быстрее умения, защита. Вещь остаётся навсегда, поэтому прибавки ровные: обычная — около 5%, редкая — 7%, легендарная — 12%
+export const GB = { smoke: { dmg: .08 }, bag: { cd: .05 }, winch: { spd: .05 }, doll: { dmg: .12 }, coalb: { hp: .5 }, fastb: { spd: .08 }, furb: { arm: .08 }, clownb: { dmg: .1 }, lantb: { arm: .06 }, whis: { hp: 1 }, snowp: { dmg: .06 }, watch: { cd: .12 } };
 export const gb = (p, k) => (p.eq || []).reduce((s, q) => s + (q && GB[q.k]?.[k] || 0), 0);
 export function stats(p, F, rel) {
   const h = HEROES[p.hero], s = p.shell || 0;
   const cdK = Math.max(.62, (1 - gb(p, 'cd')) * Math.pow(.88, lv(p, 'cd')) * (1 - fuv(F, 'gram') / 100));   // вместе карты, вещи и граммофон ускоряют умения не больше чем на 38%
-  return { hp: h.hp + lv(p, 'hp') + gb(p, 'hp') + (rel && rel.includes('star') ? 1 : 0), speed: h.speed * (1 + gb(p, 'spd')) * (1 + .08 * lv(p, 'speed')) * (1 + s * .13) * (p.lv ? 1 + fuv(F, 'samov') / 100 : 1), dmg: h.dmg * (1 + gb(p, 'dmg')) * (1 + .2 * lv(p, 'dmg')) * (1 + fuv(F, 'rack') / 100), cdK, aCd: h.aCd * cdK, sCd: (h.sCd || 0) * cdK, range: h.range * (1 + .12 * lv(p, 'reach')) * [1, 1.3, 1.5][lv(p, 'hook')] * [1, 1.12, 1.2][lv(p, 'note')], arc: h.arc * [1, 1.45, 1.7][lv(p, 'note')], cd: h.cd * (1 - s * .1), mag: h.mag || 0, spin: 1.4 + .8 * lv(p, 'bag'), scale: 1 - s * .19, dash: (rel?.includes('ice13') ? .75 : 1) * 1.05 * [1, .7, .5][lv(p, 'dash')] };
+  return { hp: h.hp + lv(p, 'hp') + gb(p, 'hp') + (rel && rel.includes('star') ? 1 : 0) + (rel && rel.includes('r_ice') ? 1 : 0), speed: h.speed * (1 + gb(p, 'spd')) * (1 + .08 * lv(p, 'speed')) * (1 + s * .13) * (p.lv ? 1 + fuv(F, 'samov') / 100 : 1), dmg: h.dmg * (1 + gb(p, 'dmg')) * (1 + .2 * lv(p, 'dmg')) * (1 + fuv(F, 'rack') / 100), cdK, aCd: h.aCd * cdK, sCd: (h.sCd || 0) * cdK, range: h.range * (1 + .12 * lv(p, 'reach')) * [1, 1.3, 1.5][lv(p, 'hook')] * [1, 1.12, 1.2][lv(p, 'note')], arc: h.arc * [1, 1.45, 1.7][lv(p, 'note')], cd: h.cd * (1 - s * .1), mag: h.mag || 0, spin: 1.4 + .8 * lv(p, 'bag'), scale: 1 - s * .19, dash: (rel?.includes('ice13') ? .75 : 1) * 1.05 * [1, .7, .5][lv(p, 'dash')] };
+}
+// из чего сложилась каждая характеристика: base — свой запас героя, list — кто и сколько добавил, в тех же единицах. Сумма всегда равна тому, что считает stats()
+export function parts30(p, F, rel) {
+  const h = HEROES[p.hero], W_ = (p.eq || []).filter(Boolean), fu = k => fuv(F, k), out = {}, R_ = k => rel && rel.includes(k);
+  const add = (id, base, L, u) => { let v = base; const list = []; for (const [k, t, f, plus] of L) { if (!f) continue; const n = plus ? v + f : v * f, d = n - v; if (Math.abs(d) > 1e-6) list.push({ k, t, d }); v = n; } out[id] = { base, v, list, u }; };
+  // вещи складываются между собой, поэтому их доли делим по одной базе
+  const gear = (id, sum) => { const L = W_.filter(w => GB[w.k]?.[id]); let a = 1; return L.map(w => { const b = sum < 0 ? a - GB[w.k][id] : a + GB[w.k][id], f = b / a; a = b; return [w.k, 'eq', f]; }); };
+  add('hp', h.hp, [['hp', 'card', lv(p, 'hp'), 1], ...W_.map(w => [w.k, 'eq', GB[w.k]?.hp || 0, 1]), ['star', 'rel', R_('star') ? 1 : 0, 1], ['r_ice', 'rel', R_('r_ice') ? 1 : 0, 1]]);
+  add('dmg', h.dmg, [...gear('dmg', 1), ['dmg', 'card', 1 + .2 * lv(p, 'dmg')], ['rack', 'fu', 1 + fu('rack') / 100]]);
+  add('spd', h.speed, [...gear('spd', 1), ['speed', 'card', 1 + .08 * lv(p, 'speed')], ['shell', 'self', 1 + (p.shell || 0) * .13], ['samov', 'fu', p.lv ? 1 + fu('samov') / 100 : 1]]);
+  { const cdK = Math.max(.62, (1 - gb(p, 'cd')) * Math.pow(.88, lv(p, 'cd')) * (1 - fu('gram') / 100)); add('cd', h.aCd, [...gear('cd', -1), ['cd', 'card', Math.pow(.88, lv(p, 'cd'))], ['gram', 'fu', 1 - fu('gram') / 100]]); const q = out.cd, m = h.aCd * cdK; if (Math.abs(m - q.v) > 1e-6) { q.list.push({ k: 'lim', t: 'self', d: m - q.v }); q.v = m; } }
+  add('arm', 0, W_.map(w => [w.k, 'eq', (GB[w.k]?.arm || 0) * 100, 1])); add('ult', 100, [['ult', 'card', lv(p, 'ult') * 20, 1], ['disco', 'fu', fu('disco'), 1]]); if (out.ult.v > 160) { out.ult.list.push({ k: 'lim', t: 'self', d: 160 - out.ult.v }); out.ult.v = 160; }
+  add('crit', 0, [['crit', 'card', lv(p, 'crit') * 15, 1], ['scope', 'fu', fu('scope'), 1]]); add('coal', 4, [['back', 'card', 2 * lv(p, 'back'), 1]]); return out;
 }
 export const price = (cost, n, bought = 0) => Math.round(cost * (.55 + .45 * n) * (1 + .3 * bought));
 // уровень аккаунта: силы не даёт, только открывает новое в забегах
@@ -159,7 +172,10 @@ export const OUTFITS = { luch: ['Синий бархат', 'Белый иней'
 // трофеи боссов: до конца забега едут на поезде
 export const TROPHY = { 5: { n: 'Пулемёт Дона', d: 'Стоит на крыше паровоза и стреляет сам', k: 'boss' }, 15: { n: 'Колокол курантов', d: 'Звонит и оглушает врагов вокруг поезда', k: 'clock' }, 14: { n: 'Скатерть-самобранка', d: 'Лечит самого раненого раз в 16 секунд', k: 'table' }, 12: { n: 'Рога хозяина леса', d: 'Стены держат удар на треть лучше', k: 'stag' }, 13: { n: 'Котёл экспресса', d: 'Поезд быстрее, топка гаснет медленнее', k: 'rival' }, 28: { n: 'Большая хлопушка', d: 'Раз в 14 секунд отбрасывает врагов перед паровозом', k: 'hlop' }, 29: { n: 'Праздничная соска', d: 'Раз в 20 секунд усыпляет врагов у поезда', k: 'pups' }, 30: { n: 'Маска Кукловода', d: 'Раз в 16 секунд связывает нитями пятерых врагов', k: 'kukl' }, 31: { n: 'Вечная жаровня', d: 'Топка гаснет на пятую часть медленнее', k: 'metel' }, 33: { n: 'Зубы Вагоноеда', d: 'Грызут всех, кто догоняет поезд', k: 'vagon' } };
 // награды за происшествия: купить нельзя, стоят на поезде до конца забега
-export const RELIC = { heart: { n: 'Медное сердце', d: 'Топка гаснет на 25% медленнее, поезд быстрее на 6%', m: 'boil' }, star: { n: 'Звезда посёлка', d: '+1 сердце каждому', m: 'tree' }, bell: { n: 'Ледяной колокол', d: 'Стены держат удар на 20% лучше', m: 'fire' }, hook: { n: 'Золотая сцепка', d: 'Гаек с врагов на 20% больше', m: 'tail' }, ice13: { n: 'Осколок моста', d: 'Рывок у всех восстанавливается на 25% быстрее', m: 'most' }, snore: { n: 'Погремушка великана', d: 'Враги замахиваются на 20% дольше', m: 'gnt' } }, RK = Object.keys(RELIC);
+export const RELIC = { heart: { n: 'Медное сердце', d: 'Топка гаснет на 25% медленнее, поезд быстрее на 6%', m: 'boil' }, star: { n: 'Звезда посёлка', d: '+1 сердце каждому', m: 'tree' }, bell: { n: 'Ледяной колокол', d: 'Стены держат удар на 20% лучше', m: 'fire' }, hook: { n: 'Золотая сцепка', d: 'Гаек с врагов на 20% больше', m: 'tail' }, ice13: { n: 'Осколок моста', d: 'Рывок у всех восстанавливается на 25% быстрее', m: 'most' }, snore: { n: 'Погремушка великана', d: 'Враги замахиваются на 20% дольше', m: 'gnt' },
+  // дары краёв: действуют с того края, который команда выбрала у стрелочницы, и до конца заезда
+  r_forest: { n: 'Лесная смола', d: 'Топка гаснет на 20% медленнее', rg: 1 }, r_ice: { n: 'Закалка', d: '+1 сердце каждому', rg: 1 }, r_zavod: { n: 'Заводская скидка', d: 'Вагоны, узлы и мебель на 20% дешевле', rg: 1 }, r_park: { n: 'Счастливый билет', d: 'Гадалка раскладывает четыре карты вместо трёх', rg: 1 } }, RK = Object.keys(RELIC);
+export const DICE = .2;   // «Как выпадет»: на столько больше бубенцов
 export const FIRST = 50, AGAIN = [15, 8, 4];   // бубенцы за босса: первая победа и повторы за день
 export const PAINTS = ['Рубиновый', 'Пряничный', 'Снежная королева', 'Золотой век', 'Красный дракон', 'Щелкунчик', 'Крампус'];   // 0 обычный, остальные со своей лепниной
 export const HEAT = { coal: 17, drain: 2.25, start: 80 };
