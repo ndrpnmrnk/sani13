@@ -1,5 +1,5 @@
 // Новогодний стол и общая ходьба крупных боссов: подмешивается в Sim.
-import { T } from './data.js'; import { W, LOCO, rear, pushOut } from './train.js'; import { HALF } from './route.js';
+import { T } from './data.js'; import { W, LOCO, rear, pushOut } from './train.js'; import { fitZ, pushSite, XB } from './route.js';
 const R = Math.random, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), angd = (a, b) => { let d = (a - b) % 6.283185; if (d > Math.PI) d -= 6.283185; if (d < -Math.PI) d += 6.283185; return d; }, r1 = x => +x.toFixed(1), r2 = x => +x.toFixed(2), pick = a => a[R() * a.length | 0];
 // приёмы: 0 бутерброды, 1 пробки, 2 холодец, 3 таран, 4 ножи веером, 5 вилки линиями, 6 вертушка,
 // 7 скатерть затягивает и бьёт, 8 вилка-гарпун тащит к себе, 9 прыжок (и через поезд), 10 спираль ножей, 11 тройной топот
@@ -11,10 +11,10 @@ export const TB11 = {
     if (e.x > x0 - e.r && e.x < x1 + e.r && Math.sign(tz) !== Math.sign(e.z) && (tx > x0 && tx < x1 || Math.abs(tz) > .5)) { const f = x1 + e.r + .9, b = x0 - e.r - .9; tx = Math.abs(e.x - f) + Math.abs(tx - f) <= Math.abs(e.x - b) + Math.abs(tx - b) + 8 ? f : b; tz = Math.sign(e.z || 1) * (W + 1.6); }
     else if ((e.x >= x1 + e.r || e.x <= x0 - e.r) && tx > x0 && tx < x1 && Math.abs(e.z) < Z - .1) { tz = (Math.sign(tz) || 1) * (Z + .3); tx = e.x; }
     const d = hyp(tx - e.x, tz - e.z); if (d < .15) return hyp(gx - e.x, gz - e.z); let a = Math.atan2(tz - e.z, tx - e.x); e.nT = (e.nT || 0) + dt; if (e.nT > .4) { if (e.nx9 !== undefined && hyp(e.x - e.nx9, e.z - e.nz9) < v * e.nT * .4 && !(e.by > 0)) { e.stk = (e.stk || 0) + 1; e.by = .55 + .25 * Math.min(4, e.stk); e.bs = e.stk % 2 ? 1.25 : -1.25; } else if (!(e.by > 0)) e.stk = 0; e.nT = 0; e.nx9 = e.x; e.nz9 = e.z; } if (e.by > 0) { e.by -= dt; a += e.bs; }
-    const q = Math.min(d, v * dt); e.x += Math.cos(a) * q; e.z += Math.sin(a) * q; pushOut(e, e.r, n); e.z = cl(e.z, -HALF + .8, HALF - .8); e.x = cl(e.x, x0 - 9, 25); return hyp(gx - e.x, gz - e.z);
+    const q = Math.min(d, v * dt); e.x += Math.cos(a) * q; e.z += Math.sin(a) * q; pushOut(e, e.r, n); e.x = cl(e.x, x0 - 9, XB - 2); e.z = fitZ(this.zn, e.x, e.z, .8); pushSite(this.zn, e, e.r * .8); return hyp(gx - e.x, gz - e.z);
   },
   hop11(e, tg) {   // куда прыгнет: к человеку на земле или к вагону, где он прячется, с любой стороны поезда
-    const L = rear(this.train.cars.length); let x, z; if (tg.lv === 0) { const q = this.at(tg); x = q.x; z = q.z; } else { x = cl(tg.x + (R() - .5) * 3, L + 2, 4); z = (R() < .5 ? 1 : -1) * (W + .5 + e.r); } const o = { x: cl(x, L - 8, 24), z: cl(z, -HALF + 1, HALF - 1) }; pushOut(o, e.r, this.train.cars.length); e.jp = [e.x, e.z, o.x, o.z]; e.st = 2; e.mode = 9; e.tm = 1.25; e.a = Math.atan2(o.z - e.z, o.x - e.x); this.ev({ t: 'jump', i: e.id, x: r1(o.x), z: r1(o.z), d: 1.25, r: 3.5 });
+    const L = rear(this.train.cars.length); let x, z; if (tg.lv === 0) { const q = this.at(tg); x = q.x; z = q.z; } else { x = cl(tg.x + (R() - .5) * 3, L + 2, 4); z = (R() < .5 ? 1 : -1) * (W + .5 + e.r); } const o = { x: cl(x, L - 8, XB - 2), z: fitZ(this.zn, x, z, 1) }; pushOut(o, e.r, this.train.cars.length); e.jp = [e.x, e.z, o.x, o.z]; e.st = 2; e.mode = 9; e.tm = 1.25; e.a = Math.atan2(o.z - e.z, o.x - e.x); this.ev({ t: 'jump', i: e.id, x: r1(o.x), z: r1(o.z), d: 1.25, r: 3.5 });
   },
   ring11(e, w, r) { this.ev({ t: 'slam', x: r1(e.x), z: r1(e.z), r, w, y: 0 }); },
   table(e, tg, bd, dt) {
@@ -34,7 +34,7 @@ export const TB11 = {
     }
     if (e.st === 3) {
       e.tm -= dt; e.x += Math.cos(e.a) * 13.5 * dt; e.z += Math.sin(e.a) * 13.5 * dt; for (const p of U) if (p.lv === 0 && !e.hs.has(p) && hyp(p.x - e.x, p.z - e.z) < 2.1) { e.hs.add(p); this.hitP(p, 1, e.a); } const x = e.x, z = e.z; pushOut(e, e.r, n); if (e.x !== x || e.z !== z) { this.ev({ t: 'thud', x: r1(x), z: r1(z), b: 1, y: 0 }); this.bash(e, 3); e.st = 4; e.stun = 1.5; e.r2 = 0; return; }
-      if (e.tm <= 0 || Math.abs(e.z) > HALF - 1.3 || e.x > 25 || e.x < L0 - 8) { e.z = cl(e.z, -HALF + 1.3, HALF - 1.3); e.x = cl(e.x, L0 - 8, 25); if (lim && !e.r2 && out) { e.r2 = 1; this.ram11(e, tg, out, .6); return; } e.r2 = 0; e.st = 4; e.stun = .7; } return;
+      if (e.tm <= 0 || Math.abs(fitZ(this.zn, e.x, e.z, 1.3) - e.z) > .01 || e.x > XB - 2 || e.x < L0 - 8) { e.x = cl(e.x, L0 - 8, XB - 2); e.z = fitZ(this.zn, e.x, e.z, 1.3); if (lim && !e.r2 && out) { e.r2 = 1; this.ram11(e, tg, out, .6); return; } e.r2 = 0; e.st = 4; e.stun = .7; } return;
     }
     if (e.st === 2) {
       e.tm -= dt; if (e.mode === 9) { const k = cl((1.25 - e.tm - .35) / .9, 0, 1), [a, b, c, d] = e.jp; e.x = a + (c - a) * k; e.z = b + (d - b) * k; if (e.tm <= 0) { this.slamR(e, 3.5, 1); this.bash(e, 2.5); e.tm = .35; e.mode = -1; e.cd = Math.min(e.cd, .7); } return; }

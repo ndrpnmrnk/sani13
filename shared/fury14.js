@@ -1,5 +1,5 @@
 // Боссы 9.0: пролог на ходу (босс бежит рядом с поездом ещё до остановки) и две ярости у третьего тира. Подмешивается в Sim.
-import { T, BOSS, E, nutK } from './data.js'; import { W, carX, carAt, rear, closed, panelsOf } from './train.js'; import { HALF } from './route.js';
+import { T, BOSS, E, nutK } from './data.js'; import { W, carX, carAt, rear, closed, panelsOf } from './train.js'; import { fitZ } from './route.js';
 const R = Math.random, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), r1 = x => +x.toFixed(1), r2 = x => +x.toFixed(2), pick = a => a[R() * a.length | 0], PI = Math.PI;
 const THROW = { [T.boss]: 'shell', [T.table]: 'sand', [T.hlop]: 'conf', [T.pups]: 'tear', [T.kukl]: 'strike', [T.metel]: 'led' }, NOPRO = new Set(['clock', 'stag', 'rival', 'vagon']);
 export const FU14 = {
@@ -26,11 +26,11 @@ export const FU14 = {
       e.fT = L > 1 ? 6.5 : 9.5; for (const p of [...U].sort(() => R() - .5).slice(0, L > 1 ? 4 : 1 + (c > 2 ? 1 : 0))) { const x = r1(p.x + (p.vx || 0) * .25), z = r1(p.z + (p.vz || 0) * .25), l = p.lv; this.ev({ t: 'nit14', x, z, y: l, r: 1.9, d: 1.05 }); this.later(1.05, on(() => { for (const q of this.up()) if (q.lv === l && hyp(q.x - x, q.z - z) < 2) { this.hitP(q, .25, 0); q.invT = this.time + 3; this.ev({ t: 'inv14', n: q.n, d: 3 }); } })); }
     }
     if (e.t === T.metel) {   // ледяные смерчи бродят за игроками
-      e.fT = L > 1 ? 8 : 11; const N = L > 1 ? 3 : 2; if (this.pr.filter(q => q.k === 35).length < 5) for (let i = 0; i < N; i++) { const a = R() * 6.28; this.pr.push({ id: this.id(), k: 35, x: r2(cl(e.x + Math.cos(a) * 3, -40, 24)), z: r2(cl(e.z + Math.sin(a) * 3, -HALF + 1, HALF - 1)), a, v: 0, T: 7.5, lv: 0, sp: 3 + .5 * L, h: {} }); } this.ev({ t: 'smer14', i: e.id });
+      e.fT = L > 1 ? 8 : 11; const N = L > 1 ? 3 : 2; if (this.pr.filter(q => q.k === 35).length < 5) for (let i = 0; i < N; i++) { const a = R() * 6.28; this.pr.push({ id: this.id(), k: 35, x: r2(cl(e.x + Math.cos(a) * 3, -40, 24)), z: r2(fitZ(this.zn, e.x, e.z + Math.sin(a) * 3, 1)), a, v: 0, T: 7.5, lv: 0, sp: 3 + .5 * L, h: {} }); } this.ev({ t: 'smer14', i: e.id });
     }
   },
   smerch14(q, dt) {
-    if ((q.T -= dt) <= 0 || !this.boss) { this.pr.splice(this.pr.indexOf(q), 1); return; } let b = null, bd = 1e9; for (const p of this.up()) if (!p.lv) { const d = hyp(p.x - q.x, p.z - q.z); if (d < bd) { bd = d; b = p; } } if (b) { const a = Math.atan2(b.z - q.z, b.x - q.x); q.a += Math.atan2(Math.sin(a - q.a), Math.cos(a - q.a)) * Math.min(1, dt * 1.5); } else q.a += dt; q.x += Math.cos(q.a) * q.sp * dt; q.z = cl(q.z + Math.sin(q.a) * q.sp * dt, -HALF + .6, HALF - .6); if (Math.abs(q.z) < W + 1 && q.x < 7.4 && q.x > rear(this.train.cars.length) - 1) { q.z = Math.sign(q.z || 1) * (W + 1); q.a = -q.a; }
-    for (const p of this.up()) if (!p.lv && hyp(p.x - q.x, p.z - q.z) < 1.25 && !((q.h[p.n] || 0) > this.time)) { q.h[p.n] = this.time + 1.2; if (this.hitP(p, .5, q.a)) { const x = r2(cl(p.x + Math.cos(q.a) * 4.5, -45, 23)), z = r2(cl(p.z + Math.sin(q.a) * 4.5, -HALF + .6, HALF - .6)); if (Math.abs(z) > W + .6) { p.x = x; p.z = z; this.ev({ t: 'lv', n: p.n, l: 0, x, z, h: 1 }); } } }
+    if ((q.T -= dt) <= 0 || !this.boss) { this.pr.splice(this.pr.indexOf(q), 1); return; } let b = null, bd = 1e9; for (const p of this.up()) if (!p.lv) { const d = hyp(p.x - q.x, p.z - q.z); if (d < bd) { bd = d; b = p; } } if (b) { const a = Math.atan2(b.z - q.z, b.x - q.x); q.a += Math.atan2(Math.sin(a - q.a), Math.cos(a - q.a)) * Math.min(1, dt * 1.5); } else q.a += dt; q.x += Math.cos(q.a) * q.sp * dt; q.z = fitZ(this.zn, q.x, q.z + Math.sin(q.a) * q.sp * dt, .6); if (Math.abs(q.z) < W + 1 && q.x < 7.4 && q.x > rear(this.train.cars.length) - 1) { q.z = Math.sign(q.z || 1) * (W + 1); q.a = -q.a; }
+    for (const p of this.up()) if (!p.lv && hyp(p.x - q.x, p.z - q.z) < 1.25 && !((q.h[p.n] || 0) > this.time)) { q.h[p.n] = this.time + 1.2; if (this.hitP(p, .5, q.a)) { const x = r2(cl(p.x + Math.cos(q.a) * 4.5, -45, 23)), z = r2(fitZ(this.zn, x, p.z + Math.sin(q.a) * 4.5, .6)); if (Math.abs(z) > W + .6) { p.x = x; p.z = z; this.ev({ t: 'lv', n: p.n, l: 0, x, z, h: 1 }); } } }
   },
 };

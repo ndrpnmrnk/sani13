@@ -11,6 +11,11 @@ export const SP24 = {
     if (o.k === 'zast') { const G = this.gx24 ?? o.parts[0].x; if (!o.st) return [[o.x, 3.8, o.z, 1]]; if (me.out === 1) return [[G, 4.5, 5, 1]]; if (me.out === 2) return o.st === 2 ? [[G + ZS.cr[0], 3.3, ZS.cr[1], 1]] : []; return o.st === 2 ? o.parts.slice(1).flatMap((q, i) => q.s === 2 ? [[q.x, 4.2, q.z, 1]] : []) : []; }
     const far = me.out || L.lv === 0, l = o.parts.filter(q => q.s < 3 && (o.hot & 2 || q.s || hyp(q.x - L.x, q.z - L.z) < 13)).map(q => [q.x, 3.2, q.z, 1, I.pas || I.group]); if (!far && !(o.hot & 1)) l.push([FURN.x, 3.6, 0, 1]); return l;
   },
+  // посадка в аэросанях: сидит на скамье спиной к спинке, ноги вперёд, руки на руле. Бьёт правой, не вставая
+  sled30(p, v, q, B) {
+    const t = U.uTime.value, hip = (B.p.legL?.piv.y ?? .55) * q.s, a = this.st24 || 0, d = cl(Math.atan2(S(p.a - a), C(p.a - a)), -1.1, 1.1), hit = v.atk < .5; q.a = q.la = a; q.x = p.x - .1; q.z = p.z; q.y = 1.07 - hip + Math.abs(S(t * 7)) * .06; q.bob = 0; q.fallX = q.fallZ = 0; q.nod = 1; q.l = [1.38, 1.38]; q.kl = q.kr = -.95; q.tr = 0; q.tp = -.05; q.tw = hit ? d * .75 : 0; q.h = [0, d * (hit ? .3 : .75), .02 * S(t * 5)];
+    q.aL = [0, -.16, .62 + .05 * S(t * 11)]; q.el = .3; if (!hit) { q.aR = [0, .16, .62 - .05 * S(t * 11)]; q.er = .3; q.hide = (q.hide || 0) | 8; }
+  },
   // пеший разведчик стоит на снегу, а поезд едет: земля уходит назад. На санях правят скоростью и полосой
   move24(L, me, dt, ix, iz) { if (me.out === 1) { const k = 1 - Math.exp(-3 * dt); L.vx += (9.5 + 5.5 * ix - L.vx) * k; L.vz += (7 * iz - L.vz) * k; L.dash = 0; } },
   after24(L, me, dt) { if (!me.out) return; if (L.lv) L.lv = 0; if (me.out === 1) { L.z = cl(L.z, 3.9, 10.6); L.x = Math.min(L.x, (this.gx24 ?? 150) - 6.5); } else if (this.phase === 'ride') L.x -= this.tv * dt; },

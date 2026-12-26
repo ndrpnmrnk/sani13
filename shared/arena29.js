@@ -34,7 +34,7 @@ export const AR29 = {
     f.q.forEach((p, i) => put(T.man, p, i)); (f.b || []).forEach((p, i) => put(T.manb, p, i + 20)); q.n = f.q.length + (f.b?.length || 0); this.ev({ t: 'ar29', k });
   },
   arena29(dt) {
-    const A = this.act(); let on = 0; for (const p of A) { p.ar = !p.down && p.lv === 0 && inAr(p.x, p.z) ? 1 : 0; if (p.ar) { on = 1; p.inv = Math.max(p.inv, .4); p.hp = p.maxhp; if (!(p.mid > 0 || p.whirl > 0 || p.dz > 0)) p.ult = Math.min(100, p.ult + dt * 12); } } const q = this.ar29 ||= { off: 9 }; q.off = on ? 0 : q.off + dt; const D = this.en.filter(e => e.dm);
+    const A = this.act(); let on = 0; for (const p of A) { p.ar = !p.down && p.lv === 0 && inAr(p.x, p.z) ? 1 : 0; if (p.ar) { on = 1; p.inv = Math.max(p.inv, .4); p.hp = p.maxhp; if (!(p.whirl > 0 || p.dz > 0 || p.uL > 0 || this.busy22(p))) p.ult = Math.min(100, p.ult + dt * 3); } } const q = this.ar29 ||= { off: 9 }; q.off = on ? 0 : q.off + dt; const D = this.en.filter(e => e.dm);
     if (q.off > 2.2) { if (q.k !== undefined || D.length || this.pr.length || this.fx.length || this.tur.length) { for (const e of this.en) if (!(e.sk > 0)) e.sk = .5; if (q.off > 3.4) { this.en = []; this.pr = []; this.fx = []; this.tur = []; this.pz28 = []; this.emb = []; q.k = undefined; for (const p of A) p.ult = 0; } } if (q.off > 4) return; } else if (on) {
       q.T = (q.T ?? 0) - dt; const L = D.filter(e => !(e.sk > 0)); if (q.k === undefined || q.nx > 0 && (q.nx -= dt) <= 0) { q.nx = 0; this.form29(); } else if (!q.nx && (!L.length || q.T <= 0 || L.length <= q.n * .25 && this.time - q.t0 > 4)) { for (const e of L) e.sk = .5; q.nx = 1.15; }
     }
@@ -47,7 +47,7 @@ export const AR29 = {
     if (on || q.off < 3.4) { this.elem9(dt); this.mods10(dt); this.proj(dt); this.turrets(dt); this.fxT(dt); this.sld12(dt); } this.emb.length = 0;
   },
   clr29() { this.ar29 = null; for (const p of this.players.values()) p.ar = 0; },
-  // урон по цели уходит всем, кто на арене: по нему рисуются числа
-  dmg29(e, d, p, crit) { e.ht = this.time; if (d > 90) d = Math.max(0, e.hp + d); if (d > .004) this.ev({ t: 'dm29', i: e.id, d: r2(d), n: p ? p.n : -1, x: r1(e.x), z: r1(e.z), c: crit ? 1 : 0 }); },
+  // урон по цели уходит всем, кто на арене: по нему рисуются числа. Ульта здесь копится за удары по целям, как в бою
+  dmg29(e, d, p, crit) { e.ht = this.time; if (d > 90) d = Math.max(0, e.hp + d); if (p && !(p.uL > 0) && !this.busy22(p)) p.ult = Math.min(100, p.ult + Math.min(d, 24) * .42); if (d > .004) this.ev({ t: 'dm29', i: e.id, d: r2(d), n: p ? p.n : -1, x: r1(e.x), z: r1(e.z), c: crit ? 1 : 0 }); },
   kill29(e, p, a, kind) { const i = this.en.indexOf(e); if (i < 0) return; if (e.ctl) this.free13(e); this.en.splice(i, 1); this.ev({ t: 'kill', i: e.id, k: e.t, x: r2(e.x), z: r2(e.z), y: 0, a: r2(a), f: e.frz > 0 ? 1 : 0, h: kind, l: e.lim, n: p ? p.n : -1, g: 0 }); }
 };

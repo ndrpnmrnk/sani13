@@ -1,10 +1,17 @@
 // 9.10: пассивки Пиротехника, Мурки и Михалыча, упряжка и бросок мешка Клауса, чудо-мешок Крампуса, танцы Шарманщика, уголь в турель. Подмешивается в Sim.
-import { BOSS, MINI, E, T, HEROES, lv } from './data.js'; import { W, IN, LOCO, rear, moveIn, pushOut, lvR, closed, carAt, carX, roofFrom } from './train.js'; import { ex } from './use.js'; import { bound, collide, pushSite } from './route.js'; import { SMALL } from './hero13.js';
+import { BOSS, MINI, E, T, HEROES, lv } from './data.js'; import { W, IN, LOCO, rear, moveIn, pushOut, lvR, closed, carAt, carX, roofFrom, panelsOf } from './train.js'; import { ex } from './use.js'; import { bound, collide, pushSite } from './route.js'; import { SMALL } from './hero13.js';
 const R = Math.random, hyp = Math.hypot, C = Math.cos, S = Math.sin, PI = Math.PI, cl = (x, a, b) => Math.max(a, Math.min(b, x)), r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100, angd = (a, b) => Math.atan2(S(a - b), C(a - b)), K_ = p => 1 + .2 * lv(p, 'dmg'), big = e => BOSS.has(e.t) || MINI.has(e.t);
 // прыжок на ракете: начальная скорость вверх, тяжесть, скорость вбок; внутри вагона ниже и короче из-за потолка
 export const RJ = { near: 1.6, vy: 15.4, g: 25, v: 7.8, ivy: 6.4, iv: 6.6, cd: 2.4 };
 export const SNACK = 6, UPR = { v: 17, w: 2.05, d: .55, back: 10, fwd: 14 }, MK = { suck: 2.7, r: 11, cap: 12, gap: .15, wait: .5 }, DANCE = 5.4, BEAT = .72, HOTT = 6.5;
 export const mouth22 = p => { const d = p.lv === 1 ? 1.8 : 2.5, z = p.z + S(p.a) * d; return [p.x + C(p.a) * d, p.lv ? cl(z, -1.7, 1.7) : z]; };
+// куда ляжет мешок: ровно туда, куда смотрит прицел. Метка на экране и бросок на сервере считают это место одинаково
+export function sak30(cars, pan, x, z, l, a, D) {
+  const n = cars.length, L0 = rear(n); D = cl(D, 1.2, 11.5); let X = x + C(a) * D, Z = z + S(a) * D; const on = Math.abs(Z) < W + .35 && X > L0 && X < LOCO.x1;
+  if (l === 1) { X = cl(X, L0 + .7, 4.4); if (Math.abs(Z) > IN - .1) { const i = panelsOf(cars).findIndex(q => q.s === Math.sign(Z) && Math.abs(q.x - X) < 1.5), low = !closed(cars[carAt(X, n)] || 'coach'); if (!low && !(i >= 0 && pan?.[i] && (pan[i].hp ?? pan[i]) <= 0)) Z = Math.sign(Z) * (IN - .1); else if (Math.abs(Z) > W + .35) return { x: X, z: Z, l: 0 }; else Z = Math.sign(Z) * (IN - .1); } return { x: X, z: Z, l: 1 }; }
+  if (!on) return { x: X, z: Math.abs(Z) < W + .8 && X > L0 - .6 && X < LOCO.x1 + .6 ? (Math.sign(Z) || 1) * (W + .8) : Z, l: 0 };
+  return { x: X, z: cl(Z, -1.9, 1.9), l: X < 4.6 && !closed(cars[carAt(X, n)] || 'coach') ? 1 : 2 };
+}
 export const S22 = {
   // ---------- Пиротехник: ракета под ноги подбрасывает его, а не ранит ----------
   rjump22(p, a, m) {
@@ -31,9 +38,9 @@ export const S22 = {
   },
   // ---------- Клаус: раскрутил мешок и отпустил ----------
   sackT22(p, m) {
-    const s = this.ST(p), t = s.spin - p.spin; if (t < .28) { p.sq22 = +m.d || 6; return; } p.sq22 = 0;   // нажали рано: мешок вылетит, как только раскрутится. Сам он вылетает в конце кружения
-    const a = +m.a || 0, k = Math.min(1, t / 1.25), D = cl(+m.d || 6, 3.5, 11), q = this.path22(p.x, p.z, p.lv, a, D), b = q.hit ? Math.min(1.8, .5 + (D - q.d) * .3) : 0, B = b ? this.path22(q.x, q.z, q.l, a + PI, b) : q; p.spin = 0; p.inv = Math.max(p.inv, .35);
-    const d1 = q.d / 16, d2 = b ? .26 : 0; this.ev({ t: 'sak22', n: p.n, x0: r2(p.x), z0: r2(p.z), x1: r2(q.x), z1: r2(q.z), x2: r2(B.x), z2: r2(B.z), l0: p.lv, l1: q.l, d1: r2(d1), d2, a: r2(a), k: r1(k) }); this.fx.push({ k: 'sak22', T: d1 + d2 + .3, t: 0, p, x0: p.x, z0: p.z, x1: q.x, z1: q.z, x2: B.x, z2: B.z, l0: p.lv, l: q.l, d1, d2, a, w: k, hs: new Set() });
+    const s = this.ST(p), t = s.spin - p.spin; if (t < .16) { p.sq22 = m; return; } p.sq22 = 0;   // нажали рано: мешок вылетит, как только раскрутится. Сам он вылетает в конце кружения
+    let a = +m.a || 0, D = +m.d || 6; if (isFinite(m.tx) && isFinite(m.tz) && hyp(m.tx - p.x, m.tz - p.z) < 14) { a = Math.atan2(m.tz - p.z, m.tx - p.x); D = hyp(m.tx - p.x, m.tz - p.z); } const k = Math.min(1, t / 1.25), B = sak30(this.train.cars, this.train.pan, p.x, p.z, p.lv, a, D), q = { ...B, d: hyp(B.x - p.x, B.z - p.z) }; p.spin = 0; p.inv = Math.max(p.inv, .35);
+    const d1 = .16 + q.d / 24, d2 = 0; this.ev({ t: 'sak22', n: p.n, x0: r2(p.x), z0: r2(p.z), x1: r2(q.x), z1: r2(q.z), x2: r2(B.x), z2: r2(B.z), l0: p.lv, l1: q.l, d1: r2(d1), d2, a: r2(a), k: r1(k) }); this.fx.push({ k: 'sak22', T: d1 + d2 + .3, t: 0, p, x0: p.x, z0: p.z, x1: q.x, z1: q.z, x2: B.x, z2: B.z, l0: p.lv, l: q.l, d1, d2, a, w: k, hs: new Set() });
   },
   sakF22(f, dt) {
     if (f.end) return; f.t += dt; const p = f.p, s = this.ST(p), u = Math.min(1, f.t / f.d1), x = f.x0 + (f.x1 - f.x0) * u, z = f.z0 + (f.z1 - f.z0) * u, l = u > .6 ? f.l : f.l0, P = s.dmg * (1 + .6 * f.w), ic = lv(p, 'x_bagice'); if (u < 1) for (const e of this.en.slice()) { if (e.hp <= 0 || e.st === 8 || f.hs.has(e) || !(lvR(l, e) || e.lv === 3 || e.st === 7)) continue; const X = ex(e, x); if (hyp(X - x, e.z - z) > 1.05 + e.r) continue; f.hs.add(e); this.hurt(e, P * 1.9, p, f.a + (angd(Math.atan2(e.z - z, X - x), f.a) > 0 ? .5 : -.5), 4, 2); if (ic && e.hp > 0) this.freeze(e, p, 1.8); }

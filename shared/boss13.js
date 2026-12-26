@@ -1,6 +1,6 @@
 // Боссы 9.0: Хлопуша (тир 1), Малыш Пупс (тир 2), Кукловод и Матушка Метель (тир 3). Подмешивается в Sim.
 // У каждого своя идея: отдача Хлопуши бросает её на стены; ревущего Пупса успокаивает соска; руки Кукловода бьются отдельно; Метель морозит всех, кто далеко от огня.
-import { T, BOSS } from './data.js'; import { W, LOCO, rear, pushOut } from './train.js'; import { HALF } from './route.js';
+import { T, BOSS } from './data.js'; import { W, LOCO, rear, pushOut } from './train.js'; import { fitZ, pushSite, XB } from './route.js';
 const R = Math.random, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), angd = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)), r1 = x => +x.toFixed(1), r2 = x => +x.toFixed(2), pick = a => a[R() * a.length | 0], PI = Math.PI;
 export const PR13 = { sos: 27, hold: 28, pogr: 29, gas: 30, conf: 31, tear: 32, ice: 33, zhar: 34 }, GAS = 1.75, ZH = 4.4, NEW13 = new Set([T.hlop, T.pups, T.kukl, T.metel, T.ruka, T.vagon, T.naryv]);
 // тиры: первый в начале забега, второй в середине, третий в конце
@@ -10,7 +10,7 @@ export const BS13 = {
   tell13(e, m, w, x) { e.st = 1; e.mode = m; e.tm = w; e.lk = 0; this.ev({ t: 'btell', i: e.id, m: 5, x: r1(e.x), z: r1(e.z), w, s: m, ...x }); },
   shot13(k, x, z, a, v, T_, l = 0) { if (this.pr.length < 190) this.pr.push({ id: this.id(), k, x, z, a, v, T: T_, td: .3, lv: l }); },
   next13(e, P) { const F = P.filter(m => m !== e.pm), m = pick(F.length ? F : P); e.pm = m; return m; },
-  fix13(e) { pushOut(e, e.r, this.train.cars.length); e.z = cl(e.z, -HALF + 1, HALF - 1); e.x = cl(e.x, rear(this.train.cars.length) - 8, 25); },
+  fix13(e) { pushOut(e, e.r, this.train.cars.length); e.x = cl(e.x, rear(this.train.cars.length) - 8, XB - 2); e.z = fitZ(this.zn, e.x, e.z, 1); pushSite(this.zn, e, e.r * .8); },
   // ---------- Хлопуша: 0 залп конфетти с отдачей, 1 три прыжка, 2 салют навесом, 3 серпантин по кругу ----------
   hlop13(e, tg, bd, dt, out, ta) {
     const U = this.up(), c = U.length; e.a += angd(ta, e.a) * Math.min(1, dt * (e.st ? 0 : 5));
@@ -31,7 +31,7 @@ export const BS13 = {
     if (out && bd > 6) this.nav11(e, tg.x, tg.z, e.sp * 1.4, dt); else if (!out) this.nav11(e, tg.x, (Math.sign(e.z) || 1) * 6.4, e.sp * 1.3, dt);
   },
   fan13(e, a, d) { e.a = a; this.ev({ t: 'fan', x: r1(e.x), z: r1(e.z), a: r2(a), w: .56, l: 10, d }); },
-  hopH13(e, tg, out) { const q = this.at(tg), a = Math.atan2(q.z - e.z, q.x - e.x), d = Math.min(6.5, hyp(q.x - e.x, q.z - e.z)), o = { x: e.x + Math.cos(a) * d, z: out ? e.z + Math.sin(a) * d : (Math.sign(e.z) || 1) * 4.6 }; pushOut(o, e.r, this.train.cars.length); o.z = cl(o.z, -HALF + 1, HALF - 1); e.a = a; e.jp = [e.x, e.z, o.x, o.z]; e.st = 2; e.tm = .62; this.ev({ t: 'jump', i: e.id, x: r1(o.x), z: r1(o.z), d: .62, r: 2.9 }); },
+  hopH13(e, tg, out) { const q = this.at(tg), a = Math.atan2(q.z - e.z, q.x - e.x), d = Math.min(6.5, hyp(q.x - e.x, q.z - e.z)), o = { x: e.x + Math.cos(a) * d, z: out ? e.z + Math.sin(a) * d : (Math.sign(e.z) || 1) * 4.6 }; pushOut(o, e.r, this.train.cars.length); o.z = fitZ(this.zn, o.x, o.z, 1); e.a = a; e.jp = [e.x, e.z, o.x, o.z]; e.st = 2; e.tm = .62; this.ev({ t: 'jump', i: e.id, x: r1(o.x), z: r1(o.z), d: .62, r: 2.9 }); },
   // ---------- Малыш Пупс: 0 ползёт тараном, 1 шлёпает ладошками, 2 газы, 3 погремушка, 4 плюётся соской и ревёт, 5 летит на газах ----------
   pups13(e, tg, bd, dt, out, ta) {
     const U = this.up(), n = this.train.cars.length, turn = k => { e.a += angd(ta, e.a) * Math.min(1, dt * k); };
@@ -58,15 +58,15 @@ export const BS13 = {
     turn(3); if (e.cd <= 0) { e.cd = 1.5 + R() * .6; e.nA = (e.nA || 0) + 1; const m = e.nA % 4 === 0 ? 4 : this.next13(e, !out ? [0, 1, 2, ...(e.lim ? [5] : [])] : bd < 5 ? [1, 2, 3, ...(e.lim ? [5] : [])] : [0, 3, 2, ...(e.lim ? [5, 5] : [])]); this.tell13(e, m, [1, .5, 1.1, .75, .9, .9][m]); if (!m) { e.a = out ? ta : Math.atan2(-e.z, tg.x - e.x); this.ev({ t: 'aim', x: r1(e.x), z: r1(e.z), a: r2(e.a), l: 16, w: 3.4, d: 1 }); } return; }
     if (out && bd > 4.5) this.nav11(e, tg.x, tg.z, e.sp * 1.5, dt); else if (!out) this.nav11(e, cl(tg.x, rear(n) + 2, 5), (Math.sign(e.z) || 1) * 6.6, e.sp * 1.4, dt);
   },
-  cry13(e) { const a = e.a + (R() - .5) * 2, o = { x: e.x + Math.cos(a) * 8, z: e.z + Math.sin(a) * 8 }; pushOut(o, .6, this.train.cars.length); o.x = cl(o.x, rear(this.train.cars.length) - 5, 23); o.z = cl(o.z, -HALF + 1.2, HALF - 1.2); e.st = 3; e.mode = 4; e.tm = 13; e.q = .5; e.q2 = 1.2; e.so = { id: this.id(), k: 27, x: r2(o.x), z: r2(o.z), a: 0, v: 0, T: 20, lv: 0 }; this.pr.push(e.so); this.ev({ t: 'cry13', i: e.id, x: r2(o.x), z: r2(o.z) }); },
-  gas13(x, z, T_) { const o = { x: cl(x, rear(this.train.cars.length) - 8, 25), z: cl(z, -HALF + .6, HALF - .6) }; pushOut(o, .5, this.train.cars.length); if (this.pr.filter(q => q.k === 30).length < 26) this.pr.push({ id: this.id(), k: 30, x: o.x, z: o.z, a: R() * 6, v: 0, T: T_, t: .5, lv: 0 }); },
+  cry13(e) { const a = e.a + (R() - .5) * 2, o = { x: e.x + Math.cos(a) * 8, z: e.z + Math.sin(a) * 8 }; pushOut(o, .6, this.train.cars.length); o.x = cl(o.x, rear(this.train.cars.length) - 5, 23); o.z = fitZ(this.zn, o.x, o.z, 1.2); e.st = 3; e.mode = 4; e.tm = 13; e.q = .5; e.q2 = 1.2; e.so = { id: this.id(), k: 27, x: r2(o.x), z: r2(o.z), a: 0, v: 0, T: 20, lv: 0 }; this.pr.push(e.so); this.ev({ t: 'cry13', i: e.id, x: r2(o.x), z: r2(o.z) }); },
+  gas13(x, z, T_) { const o = { x: cl(x, rear(this.train.cars.length) - 8, XB - 2), z: fitZ(this.zn, x, z, .6) }; pushOut(o, .5, this.train.cars.length); if (this.pr.filter(q => q.k === 30).length < 26) this.pr.push({ id: this.id(), k: 30, x: o.x, z: o.z, a: R() * 6, v: 0, T: T_, t: .5, lv: 0 }); },
   // снаряды со своим ходом: соска, погремушка, облако, жаровня. true — обработан здесь
   pr13(q, dt) {
     if (q.k < 27 || q.k > 34 || q.k > 30 && q.k < 34) return false; if (q.k === 27 || q.k === 28) { if (this.phase !== 'boss') this.pr.splice(this.pr.indexOf(q), 1); return true; }
     if (q.k === 34) { if (this.phase !== 'boss') this.pr.splice(this.pr.indexOf(q), 1); return true; }
     if ((q.T -= dt) <= 0 || this.phase !== 'boss' && q.k === 29) { this.pr.splice(this.pr.indexOf(q), 1); return true; }
     if (q.k === 30) { if ((q.t -= dt) <= 0) { q.t = .75; for (const p of this.up()) if (!p.lv && hyp(p.x - q.x, p.z - q.z) < GAS) this.hitP(p, .25, 0); } return true; }
-    q.t += dt; const u = q.t / 1.55, d = 12.5 * Math.sin(Math.min(1, u) * PI), a = q.a0 + Math.sin(u * PI * 2) * .5; q.x = q.x0 + Math.cos(a) * (2 + d); q.z = cl(q.z0 + Math.sin(a) * (2 + d), -HALF + .5, HALF - .5); q.a = q.t * 9; for (const p of this.up()) if (!p.lv && !((q.hs[p.n] || 0) > q.t) && hyp(p.x - q.x, p.z - q.z) < 1.25) { q.hs[p.n] = q.t + .8; this.hitP(p, .75, a); } if (u >= 1) this.pr.splice(this.pr.indexOf(q), 1); return true;
+    q.t += dt; const u = q.t / 1.55, d = 12.5 * Math.sin(Math.min(1, u) * PI), a = q.a0 + Math.sin(u * PI * 2) * .5; q.x = q.x0 + Math.cos(a) * (2 + d); q.z = fitZ(this.zn, q.x, q.z0 + Math.sin(a) * (2 + d), .5); q.a = q.t * 9; for (const p of this.up()) if (!p.lv && !((q.hs[p.n] || 0) > q.t) && hyp(p.x - q.x, p.z - q.z) < 1.25) { q.hs[p.n] = q.t + .8; this.hitP(p, .75, a); } if (u >= 1) this.pr.splice(this.pr.indexOf(q), 1); return true;
   },
   // ---------- Кукловод: 0 хлоп сверху, 1 ладони навстречу, 2 охота и хватка, 3 струны, 4 куклы. Бьют и по маске, и по рукам ----------
   kukl13(e, tg, bd, dt, out, ta) {
@@ -109,7 +109,7 @@ export const BS13 = {
     if (out && bd > 7) this.nav11(e, tg.x, tg.z, e.sp * 1.4, dt); else { const a = ta + 1.5; this.nav11(e, e.x + Math.cos(a) * 3, out ? e.z + Math.sin(a) * 3 : (Math.sign(e.z) || 1) * 6.8, e.sp, dt); }
   },
   split13(e, tg) {   // встаёт среди своих двойников: настоящую выдаёт пар изо рта и тень
-    const n = 3 + e.lim, c = this.at(tg), cx = cl(c.l ? tg.x : c.x, -14, 13), k = R() * n | 0, o = R() * 6; this.ev({ t: 'split13', x: r1(e.x), z: r1(e.z) }); const P = Array.from({ length: n + 1 }, (_, i) => { const a = o + i * 2 * PI / (n + 1), q = { x: cx + Math.cos(a) * 7.5, z: Math.sin(a) * 7.5 }; pushOut(q, 1.5, this.train.cars.length); q.z = cl(q.z, -HALF + 1, HALF - 1); return q; }); P.forEach((q, i) => { if (i === k) { e.x = q.x; e.z = q.z; return; } const f = this.spawn(T.metel, q.x, q.z, 0); f.fake = e.id; f.load = 1; f.st = 2; f.mode = 1; f.tm = 99; f.hp = f.mhp = 1e4; f.lim = e.lim; }); e.st = 2; e.mode = 1; e.tm = 6.5;
+    const n = 3 + e.lim, c = this.at(tg), cx = cl(c.l ? tg.x : c.x, -14, 13), k = R() * n | 0, o = R() * 6; this.ev({ t: 'split13', x: r1(e.x), z: r1(e.z) }); const P = Array.from({ length: n + 1 }, (_, i) => { const a = o + i * 2 * PI / (n + 1), q = { x: cx + Math.cos(a) * 7.5, z: Math.sin(a) * 7.5 }; pushOut(q, 1.5, this.train.cars.length); q.z = fitZ(this.zn, q.x, q.z, 1); return q; }); P.forEach((q, i) => { if (i === k) { e.x = q.x; e.z = q.z; return; } const f = this.spawn(T.metel, q.x, q.z, 0); f.fake = e.id; f.load = 1; f.st = 2; f.mode = 1; f.tm = 99; f.hp = f.mhp = 1e4; f.lim = e.lim; }); e.st = 2; e.mode = 1; e.tm = 6.5;
   },
   pop13(f, p) { const i = this.en.indexOf(f); if (i < 0) return; this.en.splice(i, 1); this.ev({ t: 'fake13', i: f.id, x: r1(f.x), z: r1(f.z) }); if (p) for (let k = 0; k < 6; k++) this.shot13(33, f.x, f.z, k * PI / 3 + R() * .4, 7.5, 1.8); },
   // трофеи: хлопушка, соска, маска

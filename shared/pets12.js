@@ -1,10 +1,10 @@
 // Оловянный солдатик: шагает за игроком, стреляет по врагам и время от времени переходит к другому. Подмешивается в Sim.
-import { T } from './data.js'; import { moveIn, moveRoof, pushOut, canHit, sees } from './train.js'; import { HALF, bound, pushSite, collide } from './route.js'; import { ex } from './use.js';
+import { T } from './data.js'; import { moveIn, moveRoof, pushOut, canHit, sees } from './train.js'; import { fitZ, bound, pushSite, collide } from './route.js'; import { ex } from './use.js';
 const R = Math.random, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), angd = (a, b) => { let d = (a - b) % 6.283185; if (d > Math.PI) d -= 6.283185; if (d < -Math.PI) d += 6.283185; return d; }, r1 = x => +x.toFixed(1), r2 = x => +x.toFixed(2), pick = a => a[R() * a.length | 0];
 export const PT12 = {
   sldStep(q, x, z) {
     const c = this.train.cars; if (q.lv === 1) { moveIn(q, x, z, c, true, 1); return; } if (q.lv === 2) { moveRoof(q, x, cl(z, -1.9, 1.9), c, true); return; }
-    q.x = x; q.z = cl(z, this.zn ? -30 : -HALF, HALF); pushOut(q, .3, c.length); collide(this.seed, this.train.S, q, .3); pushSite(this.zn, q, .3); bound(this.zn, q, .3);
+    q.x = x; q.z = fitZ(this.zn, x, z); pushOut(q, .3, c.length); collide(this.seed, this.train.S, q, .3); pushSite(this.zn, q, .3); bound(this.zn, q, .3);
   },
   sld12(dt) {
     const t = this.train; if (!t.cars.fu.some(f => f.k === 'sold')) { this.sld = null; return; } const L = this.up(); let s = this.sld;

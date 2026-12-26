@@ -2,7 +2,7 @@
 // Урон складывается в запас p.uB, из запаса шкала растёт не быстрее, чем за T секунд. Сам бой рядом тоже понемногу её двигает.
 import { BOSS, MINI, E, lv } from './data.js'; import { ex } from './use.js';
 // T: секунд до ульты в самой гуще; g: сколько даёт бой героям, которые мало бьют сами; w: сколько после ульты заряд стоит (у долгих ульт стоит, пока они идут)
-export const ULT = { pes: { T: 48, w: 1 }, glob: { T: 56, w: 1, g: 1.2 }, luch: { T: 54, w: 1 }, baron: { T: 52, w: 1 }, mihal: { T: 36, w: 1.5 }, klaus: { T: 46, w: 2 }, kramp: { T: 48, w: .5 }, murka: { T: 44 }, piro: { T: 46, w: 3.5, g: .8 }, topt: { T: 50 }, matr: { T: 50, w: 6 }, sneg: { T: 52, w: 6 }, nut: { T: 56 }, princ: { T: 60 }, samo: { T: 62 }, sharm: { T: 62, w: 5.4, g: 1.6 } };
+export const ULT = { pes: { T: 48, w: 1 }, glob: { T: 56, w: 1, g: 1.2 }, luch: { T: 54, w: 1 }, baron: { T: 52, w: 1 }, mihal: { T: 36, w: 1.5 }, klaus: { T: 46, w: 2 }, kramp: { T: 48, w: .5 }, murka: { T: 44 }, piro: { T: 46, w: 3.5, g: .8 }, topt: { T: 50 }, matr: { T: 50, w: 6 }, sneg: { T: 52, w: 6 }, nut: { T: 56 }, princ: { T: 60 }, samo: { T: 66, w: 5 }, sharm: { T: 62, w: 5.4, g: 1.6 } };
 export const SLOW = 2, FAST = 1.6, BANK = 14;    // во сколько раз дольше без ударов, предел ускорения, запас
 export const U22 = {
   ultK(p) { return Math.min(FAST, 1 + .2 * lv(p, 'ult') + this.fv('disco') / 100); },
