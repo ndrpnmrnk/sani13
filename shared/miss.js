@@ -106,7 +106,7 @@ export const M8 = {
   answer(p, a) { const o = this.obj; if (o?.k !== 'tree' || o.st || o.done) return; if (a) { this.burst = 4; this.ev({ t: 'deal', n: p ? p.n : -1 }); this.step8(1); } else { o.done = true; o.st = 8; this.timer = 14; this.burst = 99; this.ev({ t: 'missno' }); } },
   // ---------- летуны ----------
   under(x, z) { if (Math.abs(z) > W) return 0; const c = this.train.cars, i = carAt(x, c.length); return i < 0 ? 0 : closed(c[i]) ? 2 : i === 1 ? 1 : 0; },
-  air(t, n) { const z = R() < .5 ? -15 : 13, x = cl((this.up()[0]?.x ?? -4) + (R() - .5) * 22, rear(this.train.cars.length) - 4, 16); for (let i = 0; i < n; i++) { const e = this.spawn(t, x + (R() - .5) * 4, z + (R() - .5) * 3, 3); e.cd = 1.2 + R() * 1.5; e.w = R() * 6.28; e.dir = R() < .5 ? 1 : -1; } this.ev({ t: 'air', k: t }); },
+  air(t, n) { const z = R() < .5 ? -15 : 13, x = this.bag30('air', [6, ...this.train.cars.map((k, i) => carC(i))]) + (R() - .5) * 8; for (let i = 0; i < n; i++) { const e = this.spawn(t, x + (R() - .5) * 4, z + (R() - .5) * 3, 3); e.cd = 1.2 + R() * 1.5; e.w = R() * 6.28; e.dir = R() < .5 ? 1 : -1; } this.ev({ t: 'air', k: t }); },
   fly(e, U, dt) {
     const D = E[e.t], t = this.train, n = t.cars.length; e.age = (e.age || 0) + dt; e.cd -= dt; e.w = (e.w || 0) + dt * (e.t === T.finch ? 1.25 : .5) * (e.dir || 1); if (e.lv !== 3) { e.lv = 3; this.ev({ t: 'takeoff', i: e.id }); }
     // кого видно с неба: стоящих на земле, на крыше и в открытом вагоне с ёлкой
