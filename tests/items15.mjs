@@ -18,6 +18,6 @@ const swing = (g, e, n) => { for (let i = 0; i < n; i++) { g.p.tok = 6; g.s.msg(
 { const g = mk('whis'), { s, p } = g; p.lv = 1; p.x = -3; p.z = 0; const L = [0, 1, 2, 3].map(i => { const e = s.spawn(T.elf, TREE.x + 2 + i * .5, 1.5, 1); e.st = 0; e.hp = e.mhp = 99; return e; }); g.go(.6); ok('свисток уводит от ёлки', g.ev.some(m => m.t === 'whis14') && L.every(e => e.taunt === p)); }
 { const g = mk('snowp'), e = g.foe(10, 7); g.go(5, () => { e.x = 10; e.z = 7; e.st = 4; e.stun = 9; }); ok('подсумок кидает снежки', g.ev.filter(m => m.t === 'snb14').length >= 2 && e.hp < 400, e.hp); }
 { const g = mk('watch'), { s, p } = g; p.aT = 9; for (let i = 0; i < 8; i++) s.kill(g.foe(8, 7, T.elf, 1), p, 0, 1, 1); ok('часы: каждый восьмой приближает умение', p.aT < 6.6 && g.ev.some(m => m.t === 'tick14'), p.aT); }
-{ let c = 0; for (const k in EQ) for (let i = 0; i < 40; i++) { const w = roll13(k); if (w.l < 1 || w.l > 3 || EQ[k].r === 2 && w.l !== 1) c++; } ok('запас: простые на 2–3 заезда, сильные на 1', !c); }
+ok('вещь навсегда: у неё нет запаса заездов', Object.keys(EQ).every(k => JSON.stringify(roll13(k)) === JSON.stringify({ k })));
 { const g = mk('smoke'); for (let i = 0; i < 6; i++) { g.s.leg++; } ok('в пути вещь не изнашивается', g.p.eq[0].l === 2); }
 console.log(bad ? 'ошибок ' + bad : 'всё хорошо'); process.exit(bad ? 1 : 0);
