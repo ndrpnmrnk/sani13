@@ -1,0 +1,16 @@
+// Подарки по дням: при входе в депо раз в сутки открывается полка на семь дней. Пропуск ничего не сжигает, на седьмой день золотой билет, потом круг начинается заново
+import { I } from './icons.js'; import { meta, save, owned } from './meta.js'; import { HERO_IDS, BOX } from '../shared/data.js';
+const im = k => `<img src="${import.meta.env.BASE_URL}assets/i_dy_${k}.webp" alt="" draggable="false">`, $ = (s, r) => r.querySelector(s), day = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+export const DAYS = [{ b: 30, i: 'b1' }, { b: 50, i: 'b1' }, { b: 80, i: 'b2' }, { x: 10, i: 'ten' }, { b: 120, i: 'b2' }, { b: 160, i: 'b3' }, { t: 1, i: 'tick' }];
+export const UDY31 = {
+  dayDue31() { const q = meta.d.dl; return !q || q.d !== day(); },
+  // награда дня: бубенцы, открытия подарков или билет. Все герои уже есть — вместо билета бубенцы на его цену
+  dayTake31() { const m = meta.d, n = (m.dl?.n || 0) % 7, q = DAYS[n], all = !HERO_IDS.some(k => !owned(k)); if (!this.dayDue31()) return null; m.dl = { d: day(), n: n + 1 }; const b = q.b || (q.t && all ? BOX.hero : 0); if (b) m.bells += b; else if (q.x) m.fb = (m.fb | 0) + q.x; else if (q.t) { m.tk = (m.tk | 0) + 1; m.tkS = 1; } save(); return { n, b, x: q.x, t: q.t && !all }; },
+  day31(on) {
+    this.dy31?.remove(); this.dy31 = null; if (!on) return; const m = meta.d, n = (m.dl?.n || 0) % 7, all = !HERO_IDS.some(k => !owned(k)), d = this.dy31 = document.createElement('div'); d.className = 'dy31'; const am = q => q.x ? `<b>${I.gift}×${q.x}</b>` : q.t && !all ? '<b class="tk">Герой</b>' : `<b>${I.bells}${q.b || BOX.hero}</b>`;
+    d.innerHTML = `<div class="sh31"><h3>Подарок дня</h3><div class="rw31">${DAYS.map((q, i) => `<div class="d31${i < n ? ' was' : i === n ? ' now' : ''}${i === 6 ? ' big' : ''}" style="--i:${i}"><small>${i + 1}</small><span class="pc31">${im(q.t && all ? 'b3' : q.i)}${i === n ? `<span class="bx31">${im('pod')}</span>` : ''}</span>${am(q)}${i < n ? `<em>${I.check}</em>` : ''}</div>`).join('')}</div><button class="btn big ui-hit">Забрать</button></div>`; this.el.append(d); this.play(false); this.a.au.play('box', .7);
+    const go = () => { const r = this.dayTake31(); if (!r) return this.dayOff31(); const t = $('.now', d); t.classList.add('open'); $('.btn', d).disabled = true; this.a.au.play('open', .9); for (let i = 0; i < 22; i++) { const s = document.createElement('i'), a = i / 22 * 6.283 + Math.random(), q = 70 + Math.random() * 120; s.className = 'sp31'; s.style.cssText = `--x:${Math.cos(a) * q}px;--y:${Math.sin(a) * q}px;--c:${['#ffd24a', '#ff6a5a', '#8dffb0', '#fff'][i % 4]};--d:${(Math.random() * .15).toFixed(2)}s`; $('.pc31', t).append(s); } setTimeout(() => this.a.au.play(r.t ? 'relic' : 'coin', .9), 250); if (r.t || r.x) setTimeout(() => this.a.au.play('rise', .6), 350); this.pur31?.(); setTimeout(() => { this.dayOff31(); if (r.t) this.stand('hero'); }, r.t ? 1900 : 1500); };
+    $('.btn', d).addEventListener('click', go); this.dyGo31 = go;
+  },
+  dayOff31() { const d = this.dy31; if (!d) return; this.dy31 = null; this.dyGo31 = null; d.classList.add('bye'); setTimeout(() => d.remove(), 350); if (this.view === 'hud' && !this.top.innerHTML) this.play(true); },
+};

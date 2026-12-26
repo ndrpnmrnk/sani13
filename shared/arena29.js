@@ -1,13 +1,15 @@
 // 9.19: арена в хабе. Любой герой пробует здесь удары, умения и ульту на манекенах. Цели сами выстраиваются, шатаются, чинятся и меняют порядок. Никого не ранит, наград нет. Подмешивается в Sim.
-import { T } from './data.js';
+import { T, HEROES } from './data.js';
+const TMP31 = ['whirl', 'spin', 'shield', 'mid', 'dz', 'uL', 'kom', 'fo', 'fly', 'can', 'sm', 'ko'];
 // середина и радиус круга (a = b); GT — арка входа на ограде: точка, направление наружу и вдоль ограды
 export const AR = { x: -40.8, z: 13, a: 8.4, b: 8.4 };
 const R = Math.random, PI = Math.PI, C = Math.cos, S = Math.sin, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100, pick = a => a[R() * a.length | 0];
 export const GT = (() => { const t = PI / 6, n = [C(t) / AR.a, S(t) / AR.b], l = hyp(...n); return { t, x: AR.x + C(t) * AR.a, z: AR.z + S(t) * AR.b, n: [n[0] / l, n[1] / l] }; })(), POST29 = [1, -1].map(s => [GT.x - GT.n[1] * 2 * s, GT.z + GT.n[0] * 2 * s]);
+export const LK31 = { on: 0 }, RACK = { x: AR.x + 6.35, z: AR.z - 3.5, a: Math.atan2(3.5, -6.35), px: AR.x + 5.0, pz: AR.z - 2.75, gx: GT.x - GT.n[0] * 1.5, gz: GT.z - GT.n[1] * 1.5 };   // LK31.on: на этом экране ворота закрыты, потому что герой взят на пробу; RACK: вешалка с масками внутри круга
 export const ell29 = (x, z) => hyp((x - AR.x) / AR.a, (z - AR.z) / AR.b), inAr = (x, z, k = 1) => ell29(x, z) < k;
 // ограда по кругу: внутрь и наружу только через ворота. o сдвигается, если зашёл в брёвна
 export function walkAr(o, r = .42) {
-  if (o.x > -31.5 || o.x < -57.5 || o.z < 4.3) return; const dx = o.x - GT.x, dz = o.z - GT.z, u = dx * GT.n[0] + dz * GT.n[1], w = -dx * GT.n[1] + dz * GT.n[0], gate = Math.abs(w) < 2 && Math.abs(u) < 1.3;
+  if (o.x > -31.5 || o.x < -57.5 || o.z < 4.3) return; const dx = o.x - GT.x, dz = o.z - GT.z, u = dx * GT.n[0] + dz * GT.n[1], w = -dx * GT.n[1] + dz * GT.n[0], gate = Math.abs(w) < 2 && Math.abs(u) < 1.3 && !(LK31.on && u > -1.4);
   for (const [x, z] of POST29) { const a = o.x - x, b = o.z - z, d = hyp(a, b), q = .42 + r; if (d < q && d > 1e-6) { o.x += a * (q - d) / d; o.z += b * (q - d) / d; } }
   if (gate) return; const a = (o.x - AR.x) / AR.a, b = (o.z - AR.z) / AR.b, d = hyp(a, b) || 1e-6, t = Math.atan2(b, a), m = (.2 + r) * hyp(AR.b * C(t), AR.a * S(t)) / (AR.a * AR.b); if (Math.abs(d - 1) < m) { const k = (d < 1 ? 1 - m : 1 + m) / d; o.x = AR.x + a * k * AR.a; o.z = AR.z + b * k * AR.b; }
 }
@@ -34,7 +36,7 @@ export const AR29 = {
     f.q.forEach((p, i) => put(T.man, p, i)); (f.b || []).forEach((p, i) => put(T.manb, p, i + 20)); q.n = f.q.length + (f.b?.length || 0); this.ev({ t: 'ar29', k });
   },
   arena29(dt) {
-    const A = this.act(); let on = 0; for (const p of A) { p.ar = !p.down && p.lv === 0 && inAr(p.x, p.z) ? 1 : 0; if (p.ar) { on = 1; p.inv = Math.max(p.inv, .4); p.hp = p.maxhp; if (!(p.whirl > 0 || p.dz > 0 || p.uL > 0 || this.busy22(p))) p.ult = Math.min(100, p.ult + dt * 3); } } const q = this.ar29 ||= { off: 9 }; q.off = on ? 0 : q.off + dt; const D = this.en.filter(e => e.dm);
+    const A = this.act(); let on = 0; for (const p of A) if (p.hr31 && p.ar && !p.down && (p.lv || !inAr(p.x, p.z, 1.12))) this.try31(p, 0); for (const p of A) { p.ar = !p.down && p.lv === 0 && inAr(p.x, p.z) ? 1 : 0; if (p.ar) { on = 1; p.inv = Math.max(p.inv, .4); p.hp = p.maxhp; if (!(p.whirl > 0 || p.dz > 0 || p.uL > 0 || this.busy22(p))) p.ult = Math.min(100, p.ult + dt * 3); } } const q = this.ar29 ||= { off: 9 }; q.off = on ? 0 : q.off + dt; const D = this.en.filter(e => e.dm);
     if (q.off > 2.2) { if (q.k !== undefined || D.length || this.pr.length || this.fx.length || this.tur.length) { for (const e of this.en) if (!(e.sk > 0)) e.sk = .5; if (q.off > 3.4) { this.en = []; this.pr = []; this.fx = []; this.tur = []; this.pz28 = []; this.emb = []; q.k = undefined; for (const p of A) p.ult = 0; } } if (q.off > 4) return; } else if (on) {
       q.T = (q.T ?? 0) - dt; const L = D.filter(e => !(e.sk > 0)); if (q.k === undefined || q.nx > 0 && (q.nx -= dt) <= 0) { q.nx = 0; this.form29(); } else if (!q.nx && (!L.length || q.T <= 0 || L.length <= q.n * .25 && this.time - q.t0 > 4)) { for (const e of L) e.sk = .5; q.nx = 1.15; }
     }
@@ -47,6 +49,10 @@ export const AR29 = {
     if (on || q.off < 3.4) { this.elem9(dt); this.mods10(dt); this.proj(dt); this.turrets(dt); this.fxT(dt); this.sld12(dt); } this.emb.length = 0;
   },
   clr29() { this.ar29 = null; for (const p of this.players.values()) p.ar = 0; },
+  // примерить любого героя можно только внутри круга; h пусто — вернуть своего
+  try31(p, h) {
+    if (this.phase !== 'lobby' || h && (!p.ar || !HEROES[h] || h === p.hero)) return; if (!h && !p.hr31) return; if (h && !p.hr31) p.hr31 = p.hero; const to = h || p.hr31; if (!h || h === p.hr31) p.hr31 = null; p.hero = to; this.pr = this.pr.filter(q => q.p !== p); this.tur = this.tur.filter(q => q.p !== p); for (const k of TMP31) if (p[k]) p[k] = 0; p.gv25 = p.sg25 = p.gs25 = p.kr31 = p.bl28 = p.clb = p.jk = p.mg = null; p.mkL = []; p.dz = p.dzT = p.rb28 = p.rjT = p.kom = p.mk = p.cn = 0; p.rid = undefined; p.ct28 = -9; for (const e of this.en) if (e.dm && (e.frz > 0 || e.st === 6)) { e.frz = 0; e.st = 0; } p.lure = null; p.shell = 0; p.aT = 0; p.sT = 0; p.ult = 100; p.maxhp = p.hp = this.ST(p).hp; this.ev({ t: 'try31', n: p.n, h: to, x: r1(p.x), z: r1(p.z), b: p.hr31 ? 1 : 0 }); this.roster();
+  },
   // урон по цели уходит всем, кто на арене: по нему рисуются числа. Ульта здесь копится за удары по целям, как в бою
   dmg29(e, d, p, crit) { e.ht = this.time; if (d > 90) d = Math.max(0, e.hp + d); if (p && !(p.uL > 0) && !this.busy22(p)) p.ult = Math.min(100, p.ult + Math.min(d, 24) * .42); if (d > .004) this.ev({ t: 'dm29', i: e.id, d: r2(d), n: p ? p.n : -1, x: r1(e.x), z: r1(e.z), c: crit ? 1 : 0 }); },
   kill29(e, p, a, kind) { const i = this.en.indexOf(e); if (i < 0) return; if (e.ctl) this.free13(e); this.en.splice(i, 1); this.ev({ t: 'kill', i: e.id, k: e.t, x: r2(e.x), z: r2(e.z), y: 0, a: r2(a), f: e.frz > 0 ? 1 : 0, h: kind, l: e.lim, n: p ? p.n : -1, g: 0 }); }

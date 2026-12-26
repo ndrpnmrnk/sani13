@@ -1,10 +1,10 @@
 // Финал 10.0. Последний перегон: поджигатели на санях бросают факелы в хвост, или лавина глотает вагон за вагоном. Горит и пропадает только то, что не отбили.
-// Концовка складывается из забега: целы ли ёлка и звезда, сколько вагонов доехало, помогали ли людям, сколько собрали напастей, удержали ли тормоз. Подмешивается в Sim
+// Концовка складывается из забега, и каждая рассказывает свою историю (src/kino31.js). Игроку условия нигде не показываем. Подмешивается в Sim
 import { T, BOSS, MINI, FLY, nutK, trainK } from './data.js'; import { W, FURN, carC, carX, rear, carAt, closed, setTail, tailX, gapX } from './train.js'; import { biomeAt } from './route.js';
 const R = Math.random, hyp = Math.hypot, S = Math.sin, cl = (x, a, b) => Math.max(a, Math.min(b, x)), r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100;
-// по порядку: какая подходит первой, та и будет
-export const ENDS = ['pust', 'krah', 'temno', 'ugol', 'nech', 'gorod', 'tiho'];
-export const end30 = q => q.n <= 2 ? 'pust' : !q.ok ? 'krah' : q.star ? 'temno' : q.hp < .4 ? 'ugol' : q.cur >= 3 ? 'nech' : q.hp >= .7 && q.n >= 4 && q.help > 0 ? 'gorod' : 'tiho';
+// по порядку: какая подходит первой, та и будет. n вагонов доехало, ok тормоз, star звезду украли, cur сколько напастей, hp ёлка, heat жар на въезде, clean ни вагона не потеряли и никто не падал, help скольким помогли
+export const ENDS = ['sled', 'krah', 'logovo', 'maski', 'rostok', 'nebo', 'son', 'pir', 'tiho'];
+export const end30 = q => q.n <= 2 ? 'sled' : !q.ok ? 'krah' : q.star ? 'logovo' : q.cur >= 2 ? 'maski' : q.hp < .4 ? 'rostok' : q.heat >= 96 ? 'nebo' : q.clean && q.hp >= .9 ? 'son' : q.help >= 2 ? 'pir' : 'tiho';
 export const FI30 = {
   finGo() {
     const L = this.node.s - this.train.S, n = this.train.cars.length, k = biomeAt(this.seed, this.node.s - 80), lav = k === 'forest' || k === 'ice'; this.boss = null; this.inc = null; this.mnAt = null; this.zn = null; this.obj = { k: 'fin', st: 1, v: 0, need: 1, x: FURN.x, z: FURN.z, L0: L, p: 0, hot: lav ? 128 : 0, sv: 0, cells: Array(n).fill(0), aT: 3, eT: 7, d: 27 }; this.train.heat = Math.max(this.train.heat, 80); this.ev({ t: 'miss', k: 'fin', st: 1 }); this.ev({ t: 'fin30', k: lav ? 1 : 0 });
@@ -38,7 +38,7 @@ export const FI30 = {
   },
   finV(v) { const o = this.obj; return o.st === 2 ? 8.6 * (1 - .62 * o.p) : o.hot & 128 ? cl(v, 6.6, 12) : 8.6; },
   home() {
-    const o = this.obj, t = this.train, ok = o?.k === 'fin' && o.ok, q = { n: t.cars.length, ok: o?.k !== 'fin' || ok, star: this.star30, hp: t.hp / t.max, cur: (this.cond || []).length, help: this.help30 || 0 }, k = end30(q); this.obj = null; this.tl = null; setTail(99, 0); this.reward(50 + (ok ? 25 : 0) + (k === 'gorod' ? 30 : 0)); if (!ok && o?.k === 'fin') this.ev({ t: 'crash9' });
-    this.ev({ t: 'win', leg: this.leg, m: Math.round(t.S), ok: ok ? 1 : 0, f: o?.k === 'fin' ? 1 : 0, e: k, hp: r2(q.hp), w: q.n, h: q.help });
+    const o = this.obj, t = this.train, ok = o?.k === 'fin' && o.ok, q = { n: t.cars.length, ok: o?.k !== 'fin' || ok, star: this.star30, hp: t.hp / t.max, cur: (this.cond || []).length, help: this.help30 || 0, heat: t.heat, clean: !this.lost31 && !this.dn31 }, k = end30(q); this.obj = null; this.tl = null; setTail(99, 0); this.reward(50 + (ok ? 25 : 0) + (k === 'pir' || k === 'son' ? 30 : 0)); if (!ok && o?.k === 'fin') this.ev({ t: 'crash9' });
+    this.ev({ t: 'win', leg: this.leg, m: Math.round(t.S), ok: ok ? 1 : 0, f: o?.k === 'fin' ? 1 : 0, e: k, hp: r2(q.hp), w: q.n });
   },
 };

@@ -6,7 +6,7 @@ export const PR13 = { sos: 27, hold: 28, pogr: 29, gas: 30, conf: 31, tear: 32, 
 // тиры: первый в начале забега, второй в середине, третий в конце
 export const TIER = [['boss', 'stag', 'hlop'], ['table', 'clock', 'pups'], ['rival', 'kukl', 'metel', 'vagon']], tierOf = k => TIER.findIndex(q => q.includes(k)) + 1;
 export const BS13 = {
-  boss13(e, tg, bd, dt) { if (e.t === T.ruka) return this.ruka13(e, dt); e.cd -= dt * (e.lim ? 1.25 : 1); if (e.t === T.metel) this.cold13(e, dt); if (!tg) return; this[['hlop13', 'pups13', 'kukl13', 'metel13'][e.t - T.hlop]](e, tg, bd, dt, tg.lv === 0, Math.atan2(tg.z - e.z, tg.x - e.x)); },
+  boss13(e, tg, bd, dt) { if (e.t === T.ruka) return this.ruka13(e, dt); e.cd -= dt * (e.lim ? 1.25 : 1); if (e.t === T.metel) this.cold13(e, dt); if (!tg) return; this[['hlop13', 'pups13', 'kukl13', 'metel13'][e.t - T.hlop]](e, tg, bd, dt, tg.lv === 0, this.la31(e, tg)); },
   tell13(e, m, w, x) { e.st = 1; e.mode = m; e.tm = w; e.lk = 0; this.ev({ t: 'btell', i: e.id, m: 5, x: r1(e.x), z: r1(e.z), w, s: m, ...x }); },
   shot13(k, x, z, a, v, T_, l = 0) { if (this.pr.length < 190) this.pr.push({ id: this.id(), k, x, z, a, v, T: T_, td: .3, lv: l }); },
   next13(e, P) { const F = P.filter(m => m !== e.pm), m = pick(F.length ? F : P); e.pm = m; return m; },

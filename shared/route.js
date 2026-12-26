@@ -60,7 +60,7 @@ export function spots(n) {
   if (n.o === 'coal') p = [[-31, -20], [-12, -1], [8, 15]].map(([a, b], i) => [u(a, b), z[i] * u(6.5, 8.1)]); if (n.o === 'nest') p = [[-26, -14], [-9, 3], [8, 15]].map(([a, b], i) => [u(a, b), z[i] * u(7, 8)]); if (n.o === 'switch') p = [[u(9, 12), w * 6.2]]; if (n.o === 'cart') { const q = cartPath(n); p = [0, 18, 36].map(s => q.at(s)).map(k => [r1_(k.x), r1_(k.z)]); } if (n.o === 'barr') p = [[11.5, 0]]; if (n.o === 'pas') p = [[13, 17, 1], [-3, 2, -1], [-16, -11, 1], [-27, -21, -1], [2, 6, 1], [-11, -7, -1]].map(([a, b, s], i) => [u(a, b), s * w * (i ? u(5.9, 7.8) : 7.6)]); if (n.o === 'gnt') { const x = u(-14, -9); p = [[x, w * 7.1], [x - 8.4, w * 6.8], [x + 7.6, w * 7], [x + u(-3, 3), -w * 7.2]]; }
   return n.sp = { p, a: R() * 6 };
 }
-const busy = (seed, s, z) => route(seed).nodes.some(n => n.t === 'stop' && Math.abs(n.s - s) < 38 && (n.o === 'cart' ? z > 2.4 && s < n.s + 20 : spots(n).p.some((q, i) => { const B = n.o === 'gnt' || n.o === 'pas' && !i; return Math.abs(n.s + q[0] - s) < (B ? 6 : 2.8) && Math.abs(q[1] - z) < (B ? 4 : 2.8); })));
+const busy = (seed, s, z) => route(seed).nodes.some(n => n.t === 'stop' && (n.o === 'belt' ? s > n.s - 56 && s < n.s + 20 : Math.abs(n.s - s) < 38) && (n.o === 'belt' ? 1 : n.o === 'cart' ? z > 2.4 && s < n.s + 20 : spots(n).p.some((q, i) => { const B = n.o === 'gnt' || n.o === 'pas' && !i; return Math.abs(n.s + q[0] - s) < (B ? 6 : 2.8) && Math.abs(q[1] - z) < (B ? 4 : 2.8); })));
 const cache = new Map();
 export function route(seed) {
   let r = cache.get(seed); if (r) return r; const O = opt(seed), R = rng(O.s * 31 + 7), sh = a => { a = a.slice(); for (let i = a.length; i-- > 1;) { const j = R() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }, nodes = [], bio = []; let s = 60;
@@ -132,7 +132,7 @@ export function block(seed, i) {
   }
   out.p = out.p.filter(p => !(/^(z_hall|z_tank|p_wheel|p_shater|p_karus|p_gorka|p_tir|cliff)/.test(p.k) && zones(seed).some(z => p.s + 7 > z.s + ZX0 - 1 && p.s - 7 < z.s + ZX1 + 1)));
   if (zones(seed).some(q => q.s + ZX1 + 14 > s0 && q.s + ZX0 - 14 < s0 + BLOCK)) { out.b = out.b.filter(q => { const w = (B.find(b => b[0] === q.k)?.[1] || 11) / 2; return !zones(seed).some(z => q.s + w > z.s + ZX0 - 1 && q.s - w < z.s + ZX1 + 1); }); out.al = out.al.filter(s => !inZone(seed, s)); for (const z of zones(seed)) for (let k = 0; k < 29; k++) { const e = k - 20, s = e < 0 ? z.s + ZX0 - 3 + k * 3.1 : z.s + (e % 2 ? ZX1 + 1.8 : ZX0 - 1.8) + (e % 3) * .5, d = e < 0 ? 33.4 + (k * 7 % 5) * .8 : 14.5 + e * 2.1; if (s >= s0 && s < s0 + BLOCK) out.p.push({ k: ['fir1', 'fir3', 'fir2'][k % 3], s, z: -d, a: k, sc: .95 + (k * 3 % 4) * .1 }); } }
-  tidy(seed, s0, bk, R, out, st); return out;
+  tidy(seed, s0, bk, R, out, st); const BL_ = route(seed).nodes.filter(n => n.t === 'stop' && n.o === 'belt' && n.s + 40 > s0 && n.s - 54 < s0 + BLOCK); if (BL_.length) out.p = out.p.filter(p => !(Math.abs(p.z) < 15.6 && !/^(z_hall|z_tank)/.test(p.k) && BL_.some(n => p.s > n.s - 52 && p.s < n.s + 38))); return out;   // у конвейера вдоль обоих краёв ездят сани воров
 }
 // сценки у дороги: снеговики, фонтан, костёр, иглу, робот, карамельный лес. Не ближе 8 метров к пути, чтобы не мешать бою
 const SCN = { city: ['c_kast', 'c_fount', 'c_snow', 'c_sani', 'c_elka', 'c_tumba'], forest: ['f_kost', 'f_sova', 'f_lisa', 'f_idol'], ice: ['i_iglu', 'i_ping', 'i_korab', 'i_lunka'], zavod: ['z_robot', 'z_lenta', 'z_shest'], park: ['p_popk', 'p_konfa', 'p_kon', 'c_snow'] };

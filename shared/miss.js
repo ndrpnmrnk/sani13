@@ -52,7 +52,7 @@ export const M8 = {
   fail8() { const o = this.obj; this.ev({ t: 'missfail', k: o.k }); this.jinx14(2); o.done = true; o.T = 2.5; o.st = 8; },
   halt() { const o = this.obj; this.train.v = 0; this.train.S = o.s; this.phase = 'stop'; this.settle(); this.zn = { k: 'boil', s: o.s }; this.burst = 5; this.mercy = true; this.step8(1); this.ev({ t: 'stop', o: 'boil' }); this.roster(); },
   // ---------- ноша ----------
-  dropPart(p) { const o = this.obj, q = p.hold && o?.parts?.[p.hold - 1]; if (!p.hold) return; p.hold = 0; if (q && q.s === 1) { q.s = 0; q.x = p.lv ? cl(p.x, ZX0 + 2, ZX1 - 2) : p.x; q.z = p.lv ? -4.2 : p.z; this.ev({ t: 'pdrop', n: p.n, x: r1(q.x), z: r1(q.z) }); } },
+  dropPart(p) { const o = this.obj, q = p.hold && o?.parts?.[p.hold - 1]; if (!p.hold) return; p.hold = 0; if (p.gf31) { const g = p.gf31; p.gf31 = null; if (o?.k === 'belt' && !o.done && g.g === 4) this.lay31(g, p.x, p.lv ? (p.z < 0 ? -4.2 : 4.2) : p.z); return; } if (q && q.s === 1) { q.s = 0; q.x = p.lv ? cl(p.x, ZX0 + 2, ZX1 - 2) : p.x; q.z = p.lv ? -4.2 : p.z; this.ev({ t: 'pdrop', n: p.n, x: r1(q.x), z: r1(q.z) }); } },
   take8(p, i) { const q = this.obj?.parts?.[i]; if (!q || q.s || p.hold) return; q.s = 1; p.hold = i + 1; this.ev({ t: 'ptake', n: p.n, i, k: this.obj.k }); if (this.obj.k === 'klad') this.wake26(q); },
   use8(p, u, dt, step) {
     const o = this.obj, P = (d, f) => { p.use = true; p.prog = Math.min(1, (p.prog || 0) + dt / d); if (p.prog >= 1) { p.prog = 0; f(); } };

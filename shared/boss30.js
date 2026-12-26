@@ -3,10 +3,10 @@
 import { T, BOSS, MINI, E, nutK, lv } from './data.js'; import { W, IN, LOCO, TREE, TRX, carC, carX, carAt, rear, closed, panelsOf, roofFrom, roofX, pushOut, tailX } from './train.js'; import { fitZ, route, XB } from './route.js'; import { ex } from './use.js';
 const R = Math.random, hyp = Math.hypot, C = Math.cos, S = Math.sin, PI = Math.PI, cl = (x, a, b) => Math.max(a, Math.min(b, x)), r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100, pick = a => a[R() * a.length | 0], angd = (a, b) => Math.atan2(S(a - b), C(a - b));
 // girya гиря Курантов, garp гарпун Экспресса, kasa сани Дона, boch бочка Хлопуши, kor корень, kruk крючок с нитью, lest лестница абордажа, fak факел, ruki руки Пупса, zatv затвор, zved звезда вора
-export const VK = { girya: 1, garp: 2, kasa: 3, boch: 4, kor: 5, kruk: 6, lest: 7, fak: 8, ruki: 9, zatv: 10 }, VN = Object.keys(VK);
+export const VK = { girya: 1, garp: 2, kasa: 3, boch: 4, kor: 5, kruk: 6, lest: 7, fak: 8, ruki: 9, zatv: 10, yaic: 11 }, VN = Object.keys(VK);
 export const BOCH = [[-9, 8.6], [8.6, -9.4], [18, 8.4], [-16, -13], [4, -20], [16, -18]];
 export const B30 = {
-  vesh30(k, x, z, l, hp, o = {}) { const e = this.spawn(T.vesh, x, z, l); return Object.assign(e, { lv: l, vk: k, load: VK[k], hp, mhp: hp, yk: 0, cd: 99, kx: 0, kz: 0, r: { kasa: 1.3, girya: .75, lest: .55, kor: .8, ruki: .8, garp: .6 }[k] || .6 }, o); },
+  vesh30(k, x, z, l, hp, o = {}) { const e = this.spawn(T.vesh, x, z, l); return Object.assign(e, { lv: l, vk: k, load: VK[k], hp, mhp: hp, yk: 0, cd: 99, kx: 0, kz: 0, r: { kasa: 1.3, girya: .75, lest: .55, kor: .8, ruki: .8, garp: .6, yaic: .55 }[k] || .6 }, o); },
   my30(e, k) { return this.en.filter(q => q.t === T.vesh && q.own === e && (!k || q.vk === k)); },
   gone30(q) { const i = this.en.indexOf(q); if (i >= 0) this.en.splice(i, 1); this.ev({ t: 'vx30', i: q.id, k: q.load, x: r1(q.x), z: r1(q.z), y: q.lv, f: 1 }); },
   // вещь стоит на месте; на земле уезжает вместе с дорогой

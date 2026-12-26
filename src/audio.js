@@ -39,6 +39,8 @@ export class Audio {
       case 'vlick': n(0, .3, 400, 3200, .36, 'bandpass', 2.2, .05); o(.04, .22, 190, 620 * r, .14, 'sine'); break;
       case 'vinh': n(0, 2.7, 200, 1500, .55, 'bandpass', 1.4, 1.3, this.S, 1); o(0, 2.7, 48, 92, .3, 'sawtooth', 1.2); break;
       case 'wind': n(0, 2.8, 380 * r, 760, .34, 'bandpass', .8, 1.1); n(.5, 2.2, 1500, 900, .1, 'bandpass', 2, .9); break;
+      case 'land': o(0, .12, 120 * r, 46, .35); n(0, .08, 900, 200, .22, 'lowpass'); break;
+      case 'honk31': for (const [w, f, d] of [[0, 430, .2], [.23, 380, .42]]) { o(w, d, f * r, f * .78, .34, 'sawtooth', .012, this.S, 1); o(w, d, f * 1.51 * r, f * 1.1, .2, 'square', .012, this.S, 1); n(w, d, 1700, 900, .3, 'bandpass', 3, .01, this.S, 1); } break;
       case 'thud': o(0, .28, 95 * r, 28, .75); n(0, .16, 600, 90, .45); break;
       case 'clang': for (const f of [523, 1240, 2130]) o(0, .3, f * r, f * .98, .1, 'square', .001, this.S, 1); n(0, .04, 5000, 2500, .22, 'highpass'); break;
       case 'pick': o(0, .09, 640 * r, 960, .16, 'triangle'); break;

@@ -2,7 +2,7 @@
 import { FREE, HERO_IDS, BOX, OUTFITS, PAINTS, levelOf } from '../shared/data.js'; import { EQ, EK, CELLS } from '../shared/eq13.js'; import { st, SERVER } from './net.js';
 // жители: o кто спасён, c какие вагоны уже ездили, rs в ремонте, g сколько станций росли ёлки, pl что растёт, br разведанные ветки, dry заездов без встречи, ch последний выбор, nw с кем ещё не говорили
 const np0 = () => ({ o: [], c: [], rs: '', g: {}, pl: '', br: [], dry: 0, ch: {}, nw: [] });
-const D = () => ({ bells: 60, own: [], out: {}, sk: {}, pnt: [0], pt: 0, hero: 'klaus', pity: 0, tut: 0, xp: 0, tro: {}, trd: null, tk: 1, np: np0(), v: 1 });
+const D = () => ({ bells: 60, own: [], out: {}, sk: {}, pnt: [0], pt: 0, hero: 'klaus', pity: 0, tut: 0, xp: 0, tro: {}, trd: null, tk: 1, fb: 0, dl: null, np: np0(), v: 1 });
 export const meta = { d: D() };
 // раскраски до версии 8.6 сняты: за каждую полученную возвращаем бубенцы, один раз
 function fresh(q) { if (q.pnt || !q.paints) return q; const n = q.paints.filter(i => i > 0).length; delete q.paints; q.pnt = [0]; q.pt = 0; q.bells = (q.bells | 0) + n * BOX.dup; if (n) meta.back = n * BOX.dup; return q; }
@@ -30,7 +30,7 @@ const pool = () => { const m = meta.d, room = wd().c.includes(null), gear = r =>
 // честные шансы следующего подарка: их же видит игрок
 export function odds(P = pool()) { if (P.hero.length && meta.d.pity + 1 >= BOX.pity) return { hero: 1, outfit: 0, paint: 0, rare: 0, leg: 0 }; const n = KINDS.reduce((a, k) => a + (P[k].length ? W[k] : 0), 0); return Object.fromEntries(KINDS.map(k => [k, n && P[k].length ? W[k] / n : 0])); }
 export function openBox(rnd = Math.random) {
-  const m = meta.d, P = pool(), O = odds(P); if (m.bells < BOX.price || !KINDS.some(k => O[k])) return null; m.bells -= BOX.price; m.pity++;
+  const m = meta.d, P = pool(), O = odds(P); const free = m.fb > 0; if (!free && m.bells < BOX.price || !KINDS.some(k => O[k])) return null; if (free) m.fb--; else m.bells -= BOX.price; m.pity++;
   let r = rnd(), t; for (const k of KINDS) if (O[k]) { t = k; if ((r -= O[k]) < 0) break; } const q = P[t][rnd() * P[t].length | 0]; let out;
   if (t === 'hero') { m.pity = 0; m.own.push(q); out = { t, k: q }; } else if (t === 'outfit') { const [k, i] = q; m.out[k] = [...(m.out[k] || []), i]; out = { t, k, i, n: OUTFITS[k][i - 1] }; } else if (t === 'paint') { m.pnt.push(q); out = { t, i: q }; }
   else { const c = wd(); c.c[c.c.indexOf(null)] = { k: q }; c.t = Date.now(); out = { t: 'gear', k: q, r: EQ[q].r }; } save(); return out;

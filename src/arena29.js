@@ -1,5 +1,5 @@
 // 9.19: арена в хабе (правила в shared/arena29.js). Круг с оградой и воротами, манекены на пружинах, числа урона, счётчик. Подмешивается в Game
-import { Matrix4 } from 'three'; import { U } from './gfx.js'; import { mk, rig } from './rig.js'; import { T, E, HEROES } from '../shared/data.js'; import { AR, GT, POST29, inAr } from '../shared/arena29.js'; import { TREES } from './dvor26.js'; import { DEPOT } from './world6.js';
+import { Matrix4 } from 'three'; import { U } from './gfx.js'; import { mk, rig } from './rig.js'; import { T, E, HEROES } from '../shared/data.js'; import { AR, GT, POST29, inAr } from '../shared/arena29.js'; import { TREES } from './dvor26.js';
 const M = new Matrix4(), R = Math.random, S = Math.sin, C = Math.cos, PI = Math.PI, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), rr = (a, b) => a + R() * (b - a), sm = x => { x = cl(x, 0, 1); return x * x * (3 - 2 * x); }, angd = (a, b) => Math.atan2(S(a - b), C(a - b));
 const LOOK = ['man29', 'man29s', 'man29t'], STRAW = [[.75, .5, .18], [.9, .66, .28], [.5, .32, .12]], SNOW = [[.85, .92, 1.1], [.7, .8, 1.05]], CHIP = [[.6, .36, .16], [.75, .12, .1], [.8, .62, .3]];
 const rnd = (() => { let s = 71; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
@@ -16,7 +16,7 @@ export const AN29 = {
     if (E_?.p) for (const [x, z, k, a, s] of TREE29) if (see(x, 3)) E_.add(k, mk(M, o + x, 0, z, 0, a, 0, s)); if (!B?.p?.floor || !see(AR.x, 14)) return;
     B.add('floor', mk(M, o + AR.x, 0, AR.z)); for (const [x, z, a, k] of FEN) { if (!see(x, 1.6)) continue; mk(M, o + x, 0, z, 0, a, 0); const e = M.elements; e[0] *= k; e[1] *= k; e[2] *= k; B.add('zabor', M); } B.add('arka', mk(M, o + GT.x, 0, GT.z, 0, -Math.atan2(GT.n[1], GT.n[0]), 0));
     LMP.forEach(([x, z], i) => { if (!see(x, 7)) return; B.add('stolb', mk(M, o + x, 0, z, 0, i, 0)); L.push([o + x, 2.7, z + (z > AR.z ? -1.3 : 1.3), 7, i & 1 ? [2, 1.25, .5] : [1.8, 1.3, .65]]); }); L.push([o + AR.x, 5.4, AR.z, 13, [.95, .9, 1]], [o + GT.x + 1, 3.6, GT.z + 1.6, 6, [2.2, 1.35, .7]]);
-    const [px, pz] = DEPOT.ar; B.add('stoyka', mk(M, o + px, 0, pz - 1.1, 0, -PI / 2, 0));
+    this.rack31(o, L);
   },
   // ---------- цель ----------
   man29(e, v, dt, q, fx, st0) {
@@ -31,7 +31,7 @@ export const AN29 = {
     if (stn && R() < dt * 9) P.add({ x: e.x + rr(-.3, .3), y: v.y + (big ? 3.4 : 2.2), z: e.z, vx: 0, vy: .3, vz: 0, s: .08, life: .6, cell: 10, col: [2.6, 2.1, .7], a: 1, add: 1 });
   },
   // из цели вместо крови летит солома, снег или щепки
-  chip29(x, z, a, n, sp = 5) { let b = null, bd = 2.2; for (const e of this.v.values()) if (e.t >= T.man) { const d = hyp(e.x - x, e.z - z); if (d < bd) { bd = d; b = e; } } const lk = b ? b.t === T.manb ? 0 : b.lim : 0, K = [STRAW, SNOW, CHIP][lk] || STRAW; for (let i = 0; i < n; i++) { const w = a + rr(-.8, .8), v = rr(.2, 1) * sp; this.g.parts.add({ x: x + rr(-.15, .15), y: 1 + rr(-.3, .4), z: z + rr(-.15, .15), vx: C(w) * v, vy: rr(.8, 4.4), vz: S(w) * v, s: lk === 1 ? rr(.05, .13) : rr(.06, .13), asp: lk === 1 ? 1 : .22, dir: lk === 1 ? 0 : 1, flat: lk === 1 ? 0 : 1, life: rr(.5, 1.1), cell: 10, col: K[i % K.length], a: 1, grav: lk === 1 ? 12 : 7, drag: lk === 1 ? .6 : 2.2 }); } },
+  chip29(x, z, a, n, sp = 5) { let b = null, bd = 2.2; for (const e of this.v.values()) if (e.t === T.man || e.t === T.manb) { const d = hyp(e.x - x, e.z - z); if (d < bd) { bd = d; b = e; } } const lk = b ? b.t === T.manb ? 0 : b.lim : 0, K = [STRAW, SNOW, CHIP][lk] || STRAW; for (let i = 0; i < n; i++) { const w = a + rr(-.8, .8), v = rr(.2, 1) * sp; this.g.parts.add({ x: x + rr(-.15, .15), y: 1 + rr(-.3, .4), z: z + rr(-.15, .15), vx: C(w) * v, vy: rr(.8, 4.4), vz: S(w) * v, s: lk === 1 ? rr(.05, .13) : rr(.06, .13), asp: lk === 1 ? 1 : .22, dir: lk === 1 ? 0 : 1, flat: lk === 1 ? 0 : 1, life: rr(.5, 1.1), cell: 10, col: K[i % K.length], a: 1, grav: lk === 1 ? 12 : 7, drag: lk === 1 ? .6 : 2.2 }); } },
   gor29(k, x, z, a, o) {
     const big = k === T.manb, lk = big ? 0 : o.l || 0, B = this.g.B[big ? 'man29b' : LOOK[lk] || LOOK[0]]; if (!B?.p) return; const f = o.f ? 1 : 0, sp = big ? 7 : 5.4; this.chip29(x, z, a, big ? 60 : 26, 7); this.puff(x, z, big ? 16 : 7, lk === 1 ? [.85, .92, 1.1] : [.7, .56, .34]); if (f) { this.ice(x, z, big ? 20 : 12, 0); this.au.play('shatter'); }
     for (const n of ['head', 'torso']) { const p = B.p[n]?.piv; if (!p) continue; const w = a + rr(-.6, .6), v = rr(.55, 1) * sp * (n === 'head' ? 1.25 : .6); this.piece(B, n, x, Math.max(.3, p.y + (n === 'head' ? .1 : .4)), z, C(w) * v, rr(3, 6), S(w) * v, { fz: f, bl: 0, r: n === 'head' ? .22 : .34, ry: -a }); } this.au.play(lk === 1 ? 'snow8' : 'chop', .8 * this.nr22(x));

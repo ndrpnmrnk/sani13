@@ -1,5 +1,5 @@
 // Что сделает клавиша E. Одна функция для сервера и подсказок на экране.
-import { pick24 } from './split24.js'; import { pick30 } from './ev30.js'; import { pick26, lift26 } from './npc26u.js'; import { canLift } from './eq13.js'; import { TREE, W, FURN, COALBOX, DEP, nearGap, panelsOf, carC, carX, carAt, closed, gapX, fuRect, TL, tailX } from './train.js'; import { ELKA, RUB, MOUNT, CEH } from './route.js'; import { capOf, FURN_UP, BUNK_UP, FU, lv } from './data.js';
+import { pick24 } from './split24.js'; import { gate31, GF31 } from './ev31.js'; import { pick30 } from './ev30.js'; import { pick26, lift26 } from './npc26u.js'; import { canLift } from './eq13.js'; import { TREE, W, FURN, COALBOX, DEP, nearGap, panelsOf, carC, carX, carAt, closed, gapX, fuRect, TL, tailX } from './train.js'; import { ELKA, RUB, MOUNT, CEH } from './route.js'; import { capOf, FURN_UP, BUNK_UP, FU, lv } from './data.js';
 // кучи угля: на угольной вылазке три, каждая кончается; на остальных одна запасная. [x, z, сколько осталось, номер]
 export const piles = o => !o || o.k === 'clean' ? [] : o.k === 'coal' || o.k === 'gnt' ? (o.nests || []).map((q, i) => [q.x, q.z, q.hp, i]).filter(q => q[2] > .001) : [o.k === 'belt' || o.k === 'tir' ? [-13.4, 6.6, 1, -1] : o.k === 'budka' ? [-9.2, -5.7, 1, -1] : [-9.2, -7.9, 1, -1]];
 export const pileAt = (o, p) => piles(o).sort((a, b) => hyp(a[0] - p.x, a[1] - p.z) - hyp(b[0] - p.x, b[1] - p.z))[0] || null;
@@ -23,7 +23,7 @@ export function pickUse(w, p) { if (p.cn) return p.cn === 1 ? { k: 'coff' } : p.
 function pick0(w, p) {   // w: phase, cars, pan[], mods, stock, players, obj, stalls
   const n = w.cars.length, P = panelsOf(w.cars), CR = carryOf(p); if (p.mg) return fixAt(w, p, P);   // за пулемётом E чинит стену рядом, встать — F
   if (p.rid !== undefined) return { k: 'offr' }; for (const q of w.players) if (q.down && q !== p && q.n !== p.n && q.lv === p.lv && hyp(q.x - p.x, q.z - p.z) < 1.9) return { k: 'revive', q };
-  if (p.lv === 0 && w.obj?.k === 'belt' && !w.obj.done) { let b = -1, bd = 1.75; w.obj.nests.forEach((q, i) => { const d = hyp(q.x - p.x, q.z - p.z); if (q.hp > 0 && (q.max ?? (q.hp > .9 ? 1 : 2.5)) === 1 && d < bd) { bd = d; b = i; } }); if (b >= 0) return { k: 'grab', i: b }; }
+  if (p.lv === 0 && w.obj?.k === 'belt' && !w.obj.done) { if (p.hold) { for (let l = 0; l < (w.obj.parts?.length || 0); l++) { const g = gate31(l); if (hyp(g[0] - p.x, g[1] - p.z) < 2.6) return { k: 'gput31', i: l }; } } else { let b = -1, bd = 1.9; w.obj.nests.forEach((q, i) => { const d = hyp(q.x - p.x, q.z - p.z); if (d < bd && GF31(q) === 2) { bd = d; b = i; } }); if (b >= 0) return { k: 'gpick31', i: b }; } }
   const m = w.obj && !w.obj.done ? w.obj : null, tl = TL.o > .8;
   if (m && p.lv === 0 && m.parts) {
     if ((m.k === 'boil' || m.k === 'klad') && p.hold) { for (const q of MOUNT) if (hyp(p.x - q[0], p.z - q[1]) < 2) return { k: 'mount' }; } if (m.k === 'boil' && m.st === 2 && hyp(p.x - MOUNT[1][0], p.z - MOUNT[1][1]) < 2.4) return { k: 'crank' };

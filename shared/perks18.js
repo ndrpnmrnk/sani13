@@ -5,7 +5,7 @@ export const P18 = {
   // ---------- сила удара: прибавки складываются, а не перемножаются ----------
   mul18(p, e) {
     if (!p.up) return 1; let k = 1, l; if ((l = lv(p, 'first')) && e.hp > e.mhp * .85) k += .35 * l; if ((l = lv(p, 'big')) && big(e)) k += .18 * l; if ((l = lv(p, 'edge')) && low(p)) k += [0, .35, .65][l]; if (p.hot18 > this.time) k += p.hk18;
-    if (p.rg18 && p.rgT18 > this.time) k += .03 * p.rg18; if (p.pr18 > 0 && lv(p, 'pres')) k += [0, .3, .55][lv(p, 'pres')] * p.pr18; if (p.mr18 > this.time) k += p.mk18; if (p.sl18) k += .1 * p.sl18; return k;
+    if (p.rg18 && p.rgT18 > this.time) k += .04 * p.rg18; if (p.pr18 > 0 && lv(p, 'pres')) k += [0, .3, .55][lv(p, 'pres')] * p.pr18; if (p.mr18 > this.time) k += p.mk18; if (p.sl18) k += .1 * p.sl18; return k;
   },
   rag18(p) { const m = [0, 8, 14][lv(p, 'rage')]; return m && p.rgT18 > this.time ? (p.rg18 || 0) / m : 0; },
   // насколько слабее ранят

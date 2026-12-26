@@ -8,7 +8,7 @@ export const U22 = {
   ultK(p) { return Math.min(FAST, 1 + .2 * lv(p, 'ult') + this.fv('disco') / 100); },
   // доля здоровья врага, которую сняли, в очках шкалы
   gain22(p, e, d) { if (p.uL > 0 || this.busy22(p)) return; const big = BOSS.has(e.t), m = MINI.has(e.t), n = this.act().length || 1; p.uB = Math.min(BANK, (p.uB || 0) + d / (e.mhp || 1) * (big ? 190 * n : m ? 55 * n : 1.5 + 1.6 * Math.min(6, E[e.t].cost || 0)) * (ULT[p.hero].g || 1)); if ((big || m) && lv(p, 'x_game')) p.uG = this.time + 1.5; },
-  busy22: p => p.can > 0 || p.sm > 0 || p.nk > 0 || p.mid > 0 || p.kom > 0 || p.mk > 0 || p.lp > 0 || !!p.gv25 || p.dzT > 0 || !!p.bl28,
+  busy22: p => p.can > 0 || p.sm > 0 || p.nk > 0 || p.mid > 0 || p.kom > 0 || p.mk > 0 || p.lp > 0 || !!p.gv25 || p.dzT > 0 || !!p.bl28 || !!p.kr31,
   tick22(p, dt) {
     if (p.uL > 0) p.uL -= dt; if (p.uL > 0 || this.busy22(p)) { p.uB = 0; return; } if (p.ult >= 100 || p.down || p.dead) return;
     const near = this.boss && this.boss.hp > 0 || this.en.some(e => e.hp > 0 && Math.hypot(ex(e, p.x) - p.x, e.z - p.z) < 14), r = 100 / ULT[p.hero].T * dt, q = Math.min(p.uB || 0, r * (near ? 1 - 1 / SLOW : 1)); p.uB = (p.uB || 0) - q;

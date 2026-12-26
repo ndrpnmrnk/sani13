@@ -1,17 +1,18 @@
 // Мини-боссы, Медведь, Фокусник, события фабрики и парка, салют, снегирь и почта: подмешивается в Sim.
-import { has13 } from './eq13.js'; import { HUNT, T, E, BOSS, MINI, FLY, ITEMS, CARS, nutK, lv, fuv } from './data.js'; import { W, IN, carC, carX, rear, carAt, panelsOf, closed, roofFrom, roofX, pushOut, fuPos, sees, moveIn, canHit } from './train.js'; import { fitZ, bound, pushSite, collide, outZ, BELT, TIR, XB } from './route.js'; import { ex } from './use.js'; import { HUGN } from './foes11.js';
+import { has13 } from './eq13.js'; import { HUNT, T, E, BOSS, MINI, FLY, ITEMS, CARS, nutK, lv, fuv } from './data.js'; import { W, IN, carC, carX, rear, carAt, panelsOf, closed, roofFrom, roofX, pushOut, fuPos, sees, moveIn, canHit } from './train.js'; import { fitZ, bound, pushSite, collide, outZ, TIR, XB } from './route.js'; import { ex } from './use.js'; import { HUGN } from './foes11.js';
 const R = Math.random, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), angd = (a, b) => { let d = (a - b) % 6.283185; if (d > Math.PI) d -= 6.283185; if (d < -Math.PI) d += 6.283185; return d; }, r1 = x => +x.toFixed(1), r2 = x => +x.toFixed(2), pick = a => a[R() * a.length | 0];
 export const N8 = {
   // ---------- мини-боссы ----------
   planMini() { if (this.cd14('elit')) this.wantMini = 1; this.mnAt = null; this.mnW = 0; if (this.leg < (this.cd14('elit') ? 2 : 3) || this.tut || this.node.t === 'win') return; if (!this.wantMini && this.leg - (this.mnL ?? 0) < 2 && R() > .22) return; if (this.inc || this.node.t === 'boss' && (this.node.k === 'stag' || this.node.k === 'rival')) { this.mnW = 1; return; } const L = this.node.s - this.train.S; if (L < 220) { this.mnW = 1; return; } this.mnAt = this.train.S + 80 + R() * Math.min(90, L - 190); },
   miniIn(k) {
-    if (!k) { if (!this.mnB?.length) this.mnB = [T.fonar, T.kocheg, T.prima].sort(() => R() - .5); k = this.mnB.pop(); } this.mnL = this.leg; this.wantMini = 0; this.mnAt = null; this.mnW = 0; const mv = this.moving, c = this.train.cars; let x, z = 0, l = 0;
+    if (!k) { if (!this.mnB?.length) this.mnB = [T.fonar, T.kocheg, T.prima, T.gus, T.ryb].sort(() => R() - .5); k = this.mnB.pop(); } this.mnL = this.leg; this.wantMini = 0; this.mnAt = null; this.mnW = 0; const mv = this.moving, c = this.train.cars; let x, z = 0, l = 0;
     if (mv) { const U = this.up()[0]; x = Math.max(rear(c.length) - 4, (U?.x ?? -12) - 13); z = R() < .5 ? -9 : 9; }   // на ходу догоняет поезд сбоку, а не стоит на крыше под арками
      else { const U = this.up().find(p => p.lv === 0) || this.up()[0]; x = cl((U?.x ?? 0) + (R() < .5 ? -8 : 8), -26, 17); z = U && U.z > 0 ? 7 : -7; }
     const e = this.spawn(k, x, z, l); e.st = mv ? 0 : 8; e.tm = .8; e.cd = 1.6; e.sg = 0; this.ev({ t: 'mini', i: e.id, k, x: r1(x), z: r1(z), y: l }); return e;
   },
   // ход мини-босса; own4 — оглушён по своей вине, это окно для удара
   mini(e, tg, bd, same, dt) {
+    if (e.t >= T.gus) return this.mini31(e, tg, bd, same, dt);
     if (this.suck30(e, dt)) return;
     const D = E[e.t], t = this.train, n = t.cars.length, mv = this.moving; e.age = (e.age || 0) + dt; e.cd -= dt;
     const walk = (x, z, v) => { const dx = x - e.x, dz = z - e.z, d = hyp(dx, dz) || 1, k = Math.min(1, v * dt / d); this.step9(e, e.x + dx * k, e.z + dz * k); if (d > .2) e.a += angd(Math.atan2(dz, dx), e.a) * Math.min(1, dt * 6); return d; }, face = k => { if (tg) e.a += angd(Math.atan2(tg.z - e.z, tg.x - e.x), e.a) * Math.min(1, dt * k); };
@@ -77,6 +78,7 @@ export const N8 = {
   flame(x, z, r, T_, l) { this.haz.push({ x, z, r, T: T_, l }); this.ev({ t: 'flame8', x: r1(x), z: r1(z), r, d: T_, y: l }); },
   // сколько урона дойдёт: заслонка, фонари, вихрь
   guard(e, dmg, a, kind) {
+    if (e.t >= T.gus) return e.o4 ? dmg * 1.4 : e.st === 9 ? dmg * .5 : dmg;
     if (e.t === T.fonar) return e.lim ? (this.wardEv(e), dmg * .06) : dmg; if (e.t === T.prima) return e.st === 3 ? (this.wardEv(e), dmg * .12) : e.o4 ? dmg * 1.5 : dmg;
     if (e.o4) return dmg * 1.35; if (kind === 3 || kind === 4) return dmg * .55; if (Math.cos(angd(a + Math.PI, e.a)) > .2) { this.wardEv(e); return dmg * .12; } return dmg * 1.15;
   },
@@ -89,13 +91,7 @@ export const N8 = {
   // ---------- Фокусник: меняется местами ----------
   trick(e, tg, bd, same, dt) { e.bk = Math.max(0, (e.bk || 0) - dt); if (e.st === 1) { if (tg) e.a += angd(Math.atan2(tg.z - e.z, tg.x - e.x), e.a) * Math.min(1, dt * 8); if ((e.tm -= dt) <= 0) { e.st = 2; e.tm = .4; const p = e.swp; e.swp = null; if (p && p.lv === e.lv && !p.down && !p.dead && !(p.inv > 0) && !p.grb && !(p.hid > 0) && !p.lure && hyp(p.x - e.x, p.z - e.z) < 11) { const x = p.x, z = p.z; p.x = e.x; p.z = e.z; e.x = x; e.z = z; p.mg = null; p.swT = this.time + .7; this.ev({ t: 'swap', n: p.n, i: e.id, x: r2(p.x), z: r2(p.z), x1: r2(x), z1: r2(z), y: e.lv }); } else this.ev({ t: 'fizz', i: e.id }); } return true; } if (e.fc31 === undefined) { e.fc31 = 1; e.cd = Math.max(e.cd || 0, 4 + R() * 3); } if (tg && same && e.cd <= 0 && bd < E[e.t].reach && bd > 2.4 && !tg.lure && !((this.fkT31 || 0) > this.time) && !((tg.fkT31 || 0) > this.time)) { this.fkT31 = this.time + 7; tg.fkT31 = this.time + 18; e.st = 1; e.tm = E[e.t].wind; e.cd = E[e.t].cd * (.85 + R() * .4); e.swp = tg; this.ev({ t: 'swtell', i: e.id, n: tg.n, d: e.tm }); return true; } return false; },
   blink(e) { if (e.bk > 0 || e.lv === 1) return; e.bk = 10; const x0 = e.x, z0 = e.z, a = R() * 6.28; this.step9(e, e.x + Math.cos(a) * 4.5, e.z + Math.sin(a) * 4.5); this.ev({ t: 'blink', i: e.id, x: r1(x0), z: r1(z0), x1: r1(e.x), z1: r1(e.z), y: e.lv }); },
-  // ---------- конвейер и тир ----------
-  belt(o, dt) {
-    if ((o.sT -= dt) <= 0) { const q = o.nests.find(q => q.hp <= 0); o.sT = 1.05 + R() * .35; if (q) { const b = R() < .3 && !o.nests.some(z => z.hp > 0 && z.max === 2.5 && z.x < BELT.x0 + 6); q.x = BELT.x0; q.max = b ? 2.5 : 1; q.hp = 1; } }
-    for (const q of o.nests) if (q.hp > 0) { q.x += 2.5 * dt; if (q.x > BELT.x1) { q.hp = 0; if (q.max === 2.5) { this.ev({ t: 'boom', x: r1(q.x), z: BELT.z, r: 3.4, y: 0, s: 3 }); this.pn = null; for (const p of this.up()) if (!p.lv && hyp(p.x - q.x, p.z - BELT.z) < 3) this.hitP(p, 1, 0); this.hitTrain(3.5, 5, -2.4, 0); } else this.ev({ t: 'lost8', x: r1(q.x), z: BELT.z }); } }
-  },
-  grab8(p, i) { const o = this.obj, q = o?.nests?.[i]; if (o?.k !== 'belt' || o.done || !q || q.hp <= 0 || q.max !== 1 || hyp(q.x - p.x, q.z - p.z) > 2.6) return; q.hp = 0; o.v++; this.ev({ t: 'grab8', n: p.n, x: r1(q.x), z: r1(q.z) }); if (o.v >= o.need) this.fin8(); },
-  kick8(q, a) { q.hp = 0; let b = null, bd = 13; for (const e of this.en) if (!e.lv && e.hp > 0) { const d = hyp(e.x - q.x, e.z - q.z); if (d < bd && d > 1.5) { bd = d; b = e; } } const x = b ? b.x : q.x + Math.cos(a) * 5, z = b ? b.z : fitZ(this.zn, x, q.z + Math.sin(a) * 5); this.ev({ t: 'bkick', x0: r1(q.x), z0: r1(q.z), x: r1(x), z: r1(z), d: .45 }); this.later(.45, () => { this.ev({ t: 'boom', x: r1(x), z: r1(z), r: 3, y: 0, s: 3 }); this.pn = null; this.area(x, z, 3.1, 8, null, 2.6, 3, 0); }); },
+  // ---------- тир ----------
   tir(o, dt) { let up = 0; for (const q of o.nests) if (q.hp > 0) up++; for (const q of o.nests) { q.t -= dt; if (q.hp > 0) { if (q.t <= 0) { q.hp = 0; q.t = 1 + R() * 2.4; } } else if (q.t <= 0 && up < 4 + (this.act().length > 2 ? 1 : 0)) { up++; const r = R(); q.max = r < .24 ? 2.5 : r < .5 ? 1.5 : 1; q.hp = 1; q.t = q.max === 2.5 ? 3.4 : 4.6; this.ev({ t: 'popup', i: o.nests.indexOf(q) }); } } },
   shot8(q, i) { const o = this.obj; q.hp = 0; q.t = 1.2 + R() * 2; const w = q.max === 2.5 ? -2 : q.max === 1.5 ? 2 : 1; o.v = Math.max(0, o.v + w); this.ev({ t: 'tirhit', i, w, x: r1(q.x), z: r1(q.z) }); if (w > 0) this.gain(1); if (o.v >= o.need) this.fin8(); },
   fin8() { this.gift10(this.act().length); this.obj.nests.forEach(q => { q.hp = 0; }); this.done(); },
@@ -106,6 +102,6 @@ export const N8 = {
     // снегирь один на команду: кружит у хозяина, раз в 14–26 секунд перелетает к другому
     if (!P) this.pet = null; else { const L = this.up(); let o = L.find(p => p.n === this.pet?.n); if (this.pet) this.pet.T -= dt; if (!o || L.length > 1 && this.pet.T <= 0) { const K = L.filter(p => p !== o); if (K.length) { o = pick(K); const old = this.pet; this.pet = { n: o.n, T: 14 + R() * 12 }; if (old) { this.ev({ t: 'pet12', n: o.n }); this.ptT = Math.max(this.ptT || 0, 1.2); } } } }
     if (P && (this.ptT = (this.ptT ?? 1) - dt) <= 0) { const [x, z] = fuPos(P), U = this.up().find(p => p.n === this.pet?.n) || { x, z, lv: 1 }; let b = null, bd = 10; for (const e of this.en) if (e.st !== 5 && e.st !== 8 && e.t !== T.lampa) { const d = hyp(e.x - U.x, e.z - U.z) + (e.lv === U.lv ? 0 : 1.5); if (d < bd) { bd = d; b = e; } } if (b) { this.ptT = 1.15; this.ev({ t: 'peck', i: b.id, n: this.pet?.n, x: r1(b.x), z: r1(b.z), y: b.lv }); this.hurt(b, fuv(F, 'ptica'), null, R() * 6.28, .3, 1); } else this.ptT = .3; }
-    for (const h of this.haz.slice()) { if ((h.T -= dt) <= 0) { this.haz.splice(this.haz.indexOf(h), 1); continue; } if (this.moving && !h.l) h.x -= this.train.v * dt; for (const p of this.up()) if (p.lv === h.l && hyp(p.x - h.x, p.z - h.z) < h.r + .2 && !(p.bnT > this.time)) { p.bnT = this.time + .8; this.hitP(p, .25, 0); } }
+    this.holes31(dt); for (const h of this.haz.slice()) { if ((h.T -= dt) <= 0) { this.haz.splice(this.haz.indexOf(h), 1); continue; } if (this.moving && !h.l) h.x -= this.train.v * dt; for (const p of this.up()) if (p.lv === h.l && hyp(p.x - h.x, p.z - h.z) < h.r + .2 && !(p.bnT > this.time)) { p.bnT = this.time + .8; if (h.k31) { this.webHit(p); continue; } this.hitP(p, .25, 0); } }
   },
 };

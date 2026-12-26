@@ -1,0 +1,17 @@
+# Концовки в самой игре: полосы, склейки, пропуск пробелом, итоги, возврат в депо без следов чужих сцен
+import subprocess, time
+from playwright.sync_api import sync_playwright
+bad = 0
+def ok(n, v, x=''):
+    global bad; print('ok ' if v else 'ПЛОХО', n, x if not v else ''); bad += not v
+srv = subprocess.Popen(['node', 'node_modules/vite/bin/vite.js', 'preview', '--port', '4197', '--strictPort'], stdout=-3, stderr=-3); time.sleep(1.5)
+try:
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); pg = b.new_page(viewport={'width': 1366, 'height': 768}); err = []; pg.on('pageerror', lambda e: err.append(str(e)[:300])); pg.goto('http://localhost:4197/#dev'); pg.wait_for_function('window.app && !document.querySelector(".load")', timeout=180000); pg.evaluate("app.quality('.6')"); pg.add_script_tag(path='tests/harness.js'); J = pg.evaluate
+        J("async()=>{const m=app.meta.d;m.tut=1;m.xp=9000;m.dl={d:(d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate())(new Date()),n:1};app.begin();H.bot=false;await H.step(2)}")
+        GO = """async([e,cars])=>{const s=app.net.sim;if(s.phase==='lobby'){s.msg('me',{t:'start'});await H.step(3)}s.hold27=0;s.cut=0;const N=app.game.rt26(),i=N.findIndex(n=>n.t==='win');s.ni=i;s.en=[];s.boss=null;s.inc=null;s.train.S=N[i].s;s.train.v=0;if(cars){s.train.cars.length=cars;s.syncPan()}s.train.heat=e==='nebo'?100:85;s.train.hp=s.train.max*(e==='rostok'?.2:e==='son'?1:.7);s.star30=e==='logovo'?1:0;s.cond=e==='maski'?['a','b']:[];s.help30=e==='pir'?3:0;s.dn31=e==='son'?0:1;s.lost31=0;s.obj={k:'fin',ok:e!=='krah',st:2,cells:[],hot:0,p:1,v:1,need:1};s.train.v=6;await H.step(.4);return app.game.kn31?.k}"""
+        for e, c in [('sled', 2)] if __import__('os').environ.get('Q') else [('sled', 2), ('krah', 0), ('logovo', 0), ('maski', 0), ('rostok', 0), ('nebo', 0), ('son', 0), ('pir', 0), ('tiho', 0)]:
+            k = J(GO, [e, c]); r = J("""async()=>{const g=app.game,K=g.kn31,o=[];if(!K)return 0;for(let i=0;i<60&&!K.end;i++){await H.step(.5);H.draw();o.push(K.i);if(!g.cam30.flat().every(Number.isFinite))return 'камера'}return [K.end,Math.max(...o)+1===K.L.length,K.t,!!document.querySelector('.ov h2')]}"""); ok('концовка ' + e, k == e and r and r[0] and r[1] and r[3] and 12 < r[2] < 25, [k, r]); J("async()=>{app.net.sim.msg('me',{t:'again'});await H.step(1.5);H.draw()}"); z = J("[app.game.phase,app.game.g.gr.visible,app.game.g.decals.mesh.visible,!app.game.cam30,!document.querySelector('.kn31'),app.game.g.tun31||0,!document.querySelector('.ov')]"); ok('  депо чистое', z == ['lobby', True, True, True, True, 0, True], z)
+        J(GO, ['pir', 0]); ok('сначала кино, потом итоги', not J("!!document.querySelector('.ov')"), J("[app.game.kn31.t,app.game.kn31.D,app.game.kn31.end,app.game.kn31.k,!!app.ui.endM]")); J("async()=>{await H.step(2.2);H.draw()}"); pg.screenshot(path='/tmp/s/kn1.png'); pg.keyboard.press('Space'); J("app.game.press('Space')"); J("async()=>{await H.step(1.4);H.draw()}"); pg.wait_for_timeout(1000); pg.screenshot(path='/tmp/s/kn2.png'); ok('пробел сразу к итогам', J("app.game.kn31.end===1&&!!document.querySelector('.ov h2')")); ok('нигде не написано, какая это концовка', not J("/праздник|нечисть|обуглен|паровоз|тих/i.test(document.querySelector('.ov').innerText)"), J("document.querySelector('.ov').innerText")); ok('без ошибок', not err, err[:3]); b.close()
+finally: srv.terminate()
+print('ошибок', bad); raise SystemExit(bad)
