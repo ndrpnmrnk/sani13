@@ -1,7 +1,7 @@
 // Топтыгин и Шпилька: враг вместо дубины, крыса за рулём у врага, снежный ком, друг верхом на спине.
 import { BOSS, MINI, FLY, T, E, lv } from './data.js'; import { lvR, canHit, W, rear, pushOut, moveIn, carX, roofX, roofFrom } from './train.js'; import { ex } from './use.js'; import { JBACK } from './rat20.js'; import { HALF } from './route.js';
 const R = Math.random, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100, angd = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
-export const SMALL = new Set([T.elf, T.snowman, T.mimic, T.head, T.wolf, T.jack, T.frost, T.fuse, T.fokus, T.kolya, T.pauk, T.man]), KOM = 5, komR = n => .95 + .1 * Math.min(n, 13), CLUB = { r: 1.05, arc: 1.75 }, HOP = 1.62, NOJ = new Set([T.lampa, T.sled, T.ruka, T.naryv, T.vagon, T.gold]);
+export const SMALL = new Set([T.elf, T.snowman, T.mimic, T.head, T.wolf, T.jack, T.frost, T.fuse, T.fokus, T.kolya, T.pauk, T.man]), KOM = 5, komR = n => .95 + .1 * Math.min(n, 13), CLUB = { r: 1.05, arc: 1.75 }, HOP = 1.62, NOJ = new Set([T.lampa, T.vesh, T.sled, T.ruka, T.naryv, T.vagon, T.gold]);
 export const G13 = {
   // ЛКМ: лапой по дуге; мелкого, кто ближе всех, хватает за ноги. Дальше бьёт им самим и швыряет в прицел
   bearA(p, m) {

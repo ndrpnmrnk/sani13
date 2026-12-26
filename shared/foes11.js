@@ -2,7 +2,7 @@
 import { T, E, BOSS, MINI, FLY } from './data.js'; import { W } from './train.js'; import { EL } from './route.js';
 const R = Math.random, hyp = Math.hypot, angd = (a, b) => { let d = (a - b) % 6.283185; if (d > Math.PI) d -= 6.283185; if (d < -Math.PI) d += 6.283185; return d; }, r1 = x => +x.toFixed(1), r2 = x => +x.toFixed(2);
 export const GRAMP = 20, HUGN = 10;   // секунд на сборку турели; нажатий, чтобы вырваться от медведя
-const can = q => q.hp > 0 && q.t !== T.sled && q.t !== T.kolya && q.t !== T.lampa && q.t !== T.head && !BOSS.has(q.t) && !MINI.has(q.t) && !FLY.has(q.t) && q.st !== 8;
+const can = q => q.hp > 0 && q.t !== T.sled && q.t !== T.kolya && q.t !== T.lampa && q.t !== T.vesh && q.t !== T.head && !BOSS.has(q.t) && !MINI.has(q.t) && !FLY.has(q.t) && q.st !== 8;
 export const FO11 = {
   // поёт: раз в несколько секунд накрывает щитом до четырёх соседей. Возвращает true, пока занят
   kolya(e, dt) {

@@ -34,10 +34,10 @@ export const HEROES = {
   topt: { name: 'Топтыгин и Шпилька', role: 'Громила', color: '#ff9a5a', hp: 6, speed: 4.6, dmg: 2.5, cd: .56, range: 2.75, arc: 1.2, kb: 1.5, bars: [5, 3, 4], aCd: 12,
     k: ['Живая дубина', 'Хватает мелкого врага, бьёт им и швыряет. Больших рвёт когтями'], a: ['Перехват', '10 секунд управляете врагом, медведь дерётся сам'], u: ['Снежный ком', '5 секунд катится комом, потом взрыв'], p: 'Друг может сесть на спину (E) и стрелять' },
 };
-export const T = { elf: 0, snowman: 1, ginger: 2, mimic: 3, deer: 4, boss: 5, head: 6, wolf: 7, sled: 8, jack: 9, treem: 10, frost: 11, stag: 12, rival: 13, table: 14, clock: 15, gold: 16, finch: 17, zep: 18, fuse: 19, fonar: 20, kocheg: 21, prima: 22, mishka: 23, fokus: 24, lampa: 25, kolya: 26, pauk: 27, hlop: 28, pups: 29, kukl: 30, metel: 31, ruka: 32, vagon: 33, naryv: 34, man: 35, manb: 36 };
+export const T = { elf: 0, snowman: 1, ginger: 2, mimic: 3, deer: 4, boss: 5, head: 6, wolf: 7, sled: 8, jack: 9, treem: 10, frost: 11, stag: 12, rival: 13, table: 14, clock: 15, gold: 16, finch: 17, zep: 18, fuse: 19, fonar: 20, kocheg: 21, prima: 22, mishka: 23, fokus: 24, lampa: 25, kolya: 26, pauk: 27, hlop: 28, pups: 29, kukl: 30, metel: 31, ruka: 32, vagon: 33, naryv: 34, man: 35, manb: 36, vesh: 37 };
 export const MINI = new Set([20, 21, 22]);   // мини-боссы: выходят прямо посреди волны
 export const FLY = new Set([17, 18]);   // летают: их достают стрелки, взрывы и те, кто стоит на крыше
-export const BOSS = new Set([5, 12, 13, 14, 15, 28, 29, 30, 31, 32, 33]), RIDEB = new Set(['stag', 'rival', 'vagon']);   // RIDEB нападают на ходу, остальные ждут на пути
+export const BOSS = new Set([5, 12, 13, 14, 15, 28, 29, 30, 31, 32, 33]), RIDEB = new Set(['stag', 'rival', 'vagon', 'table']);   // RIDEB нападают на ходу, остальные ждут на пути
 export const E = [
   { k: 'elf', hp: 1, r: .38, sp: 3.7, dmg: .5, td: .45, reach: .95, wind: .46, cd: 2.2, coal: .012, cost: .5 },
   { k: 'snowman', hp: 3, r: .55, sp: 1.8, dmg: .5, td: 1, reach: 7.2, wind: .5, cd: 2.9, coal: .06, cost: 2 },
@@ -75,7 +75,8 @@ export const E = [
   { k: 'vagon', hp: 400, r: 2, sp: 9, dmg: 1, td: 3, reach: 6, wind: 1, cd: 2, coal: 0, cost: 90 },
   { k: 'naryv', hp: 20, r: .62, sp: 0, dmg: 0, td: 0, reach: 0, wind: 1, cd: 9, coal: 0, cost: 0 },
   { k: 'man29', hp: 24, r: .5, sp: 0, dmg: 0, td: 0, reach: 0, wind: 1, cd: 9, coal: 0, cost: 0 },
-  { k: 'man29b', hp: 150, r: .95, sp: 0, dmg: 0, td: 0, reach: 0, wind: 1, cd: 9, coal: 0, cost: 0 }
+  { k: 'man29b', hp: 150, r: .95, sp: 0, dmg: 0, td: 0, reach: 0, wind: 1, cd: 9, coal: 0, cost: 0 },
+  { k: 'vesh', hp: 10, r: .6, sp: 0, dmg: 0, td: 0, reach: 0, wind: 1, cd: 9, coal: 0, cost: 0 }
 ];
 // сложность под размер команды: врагов столько же, меняется урон по поезду и запас сил босса. leg — номер волны, hp — сколько осталось у поезда
 export const CREW = [null, { wall: .36, train: .2, last: .45, boss: .58, heat: .82 }, { wall: .74, train: .62, last: .7, boss: 1.5, heat: .92 }, { wall: .9, train: .84, last: .85, boss: 2.35, heat: 1 }, { wall: 1, train: 1, last: .9, boss: 3.2, heat: 1 }];

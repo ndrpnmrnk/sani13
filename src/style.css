@@ -319,3 +319,9 @@ body:not(.play) .tkc18{display:none}
 .ab{position:relative}
 .ab:not(.r) svg{opacity:.55}
 .warn30{font:500 16px/1.35 var(--f);color:#ffb08a;margin:2px 0 0;text-align:center}
+.sq30{display:inline-flex;gap:7px;margin-left:12px;vertical-align:middle}
+.sq30 i{width:24px;height:24px;display:grid;place-items:center;font-size:19px;color:#fff;font-style:normal;background:var(--c);opacity:.55;box-shadow:inset 0 0 0 2px #0006}
+.sq30 i.on{opacity:1;transform:scale(1.28);box-shadow:0 0 0 2px #fff,0 0 14px var(--c);animation:bob .7s infinite alternate ease-in-out}
+.sq30 i.ok{opacity:.9}
+.mk{transform-origin:50% 100%}
+.mk:not(.far):not(.st):not(.nm):not(.bsz)>span{display:grid;place-items:center;min-width:46px;height:46px;padding:0 6px;background:#15101ae6;box-shadow:0 0 0 2.5px var(--brass),0 0 18px #ffd98a66;animation:bob .8s infinite alternate ease-in-out}

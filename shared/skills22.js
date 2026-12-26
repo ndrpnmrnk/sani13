@@ -19,7 +19,7 @@ export const S22 = {
     this.ev({ t: 'rj22', n: p.n, x: r2(x), z: r2(z), l, a: r2(a), s: m.j === 2 ? 0 : 1 }); this.pop(x, z, 2.3, s.dmg * 1.15, p, l, 2);
   },
   // ---------- Мурка: в спину больнее. a — куда идёт удар ----------
-  back22(p, e, a) { if (this.nop || e.t === T.clock || e.t === T.rival || e.t === T.lampa || e.st === 5 || !(C(angd(e.a || 0, a)) > .3)) return 1; if (!(e.bk22 > this.time)) { e.bk22 = this.time + .4; this.ev({ t: 'back22', i: e.id, a: r2(a), n: p.n }); } return 1.5; },
+  back22(p, e, a) { if (this.nop || e.t === T.clock || e.t === T.rival || e.t === T.lampa || e.t === T.vesh || e.st === 5 || !(C(angd(e.a || 0, a)) > .3)) return 1; if (!(e.bk22 > this.time)) { e.bk22 = this.time + .4; this.ev({ t: 'back22', i: e.id, a: r2(a), n: p.n }); } return 1.5; },
   // ---------- Михалыч: отпавшая сосиска лежит, кто подобрал — быстрее и сильнее ----------
   snack22(q, p) {
     const l = this.on14(q.x, q.z, q.lv), o = { x: q.x, z: q.z }; if (!l && this.moving) return; if (l) o.z = cl(o.z, -1.7, 1.7); else { pushOut(o, .5, this.train.cars.length); collide(this.seed, this.train.S, o, .4); pushSite(this.zn, o, .4); bound(this.zn, o, .5); }

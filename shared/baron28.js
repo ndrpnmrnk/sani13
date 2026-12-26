@@ -8,7 +8,7 @@ export const orb28 = (t, b0, k = 0) => [b0 + 5.4 * t + .85 * t * t, .5 + Math.mi
 export function at28(x, z, l, t, b0, k, n) { const [b, r] = orb28(t, b0, k), o = { x: x + C(b) * r, z: z + S(b) * r }; return [o.x, o.z, b]; }
 // шар летает сквозь стены вагонов: снаружи катится по снегу, внутри по полу или по крыше
 export const in28 = (x, z, n) => Math.abs(z) < W + .1 && x < LOCO.x1 + .6 && x > rear(n) - .2, lvl28 = (x, z, l, n) => in28(x, z, n) ? Math.max(1, l) : 0;
-const can = e => !big(e) && !e.wt && !e.fake && !e.ctl && !e.pro && !e.gl && !e.ib && e.hp > 0 && e.st !== 8 && e.st !== 11 && e.st !== 12 && e.st !== 7 && e.st !== 9 && e.st !== 10 && e.lv < 3 && e.t !== T.lampa && e.t !== T.vagon && e.t !== T.naryv && e.t !== T.man && e.t !== T.manb;
+const can = e => !big(e) && !e.wt && !e.fake && !e.ctl && !e.pro && !e.gl && !e.ib && e.hp > 0 && e.st !== 8 && e.st !== 11 && e.st !== 12 && e.st !== 7 && e.st !== 9 && e.st !== 10 && e.lv < 3 && e.t !== T.lampa && e.t !== T.vesh && e.t !== T.vagon && e.t !== T.naryv && e.t !== T.man && e.t !== T.manb;
 export const BN28 = {
   // ---------- лопатка: 0 влево, 1 вправо, 2 сверху ----------
   cmb28(p) { p.cb28 = this.time - (p.ct28 ?? -9) > BRN.go ? 0 : ((p.cb28 ?? 2) + 1) % 3; p.ct28 = this.time; return p.cb28 === 2 ? .6 : 1.25; },

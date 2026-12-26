@@ -8,7 +8,7 @@ export const GLB = { r: 1.75, fw: 9, v: 9.5, h: [.9, 2.3], k: [.7, 1.02, 1.4], g
 export function cloud25(g, x, z, l, now) { if (!g || now - g.t > .8 || g.l !== l || hyp(x - g.x, z - g.z) > GLB.fw) return { x, z, l, k: 0, t: now }; const dt = Math.min(.45, now - g.t), d = hyp(x - g.x, z - g.z), s = d > .001 ? Math.min(1, GLB.v * dt / d) : 0; g.x += (x - g.x) * s; g.z += (z - g.z) * s; g.k = Math.max(0, g.k + dt * (d > 1.6 ? -.35 : 1)); g.t = now; return g; }
 export const stage25 = (k, up = 0) => { const f = [1, .75, .55][up]; return k > GLB.h[1] * f ? 2 : k > GLB.h[0] * f ? 1 : 0; };
 export const miss25 = (hp, mx) => GLB.miss * cl((mx - hp) / Math.max(1, mx - 1), 0, 1);
-const can = e => !big(e) && !e.wt && !e.fake && !e.ctl && !e.pro && !e.gl && e.hp > 0 && e.st !== 8 && e.st !== 11 && e.st !== 12 && e.t !== T.lampa && e.t !== T.vagon && e.t !== T.naryv;
+const can = e => !big(e) && !e.wt && !e.fake && !e.ctl && !e.pro && !e.gl && e.hp > 0 && e.st !== 8 && e.st !== 11 && e.st !== 12 && e.t !== T.lampa && e.t !== T.vesh && e.t !== T.vagon && e.t !== T.naryv;
 export const GL25 = {
   // ---------- снегопад ----------
   snow25(p, a, d, dmg, s) {

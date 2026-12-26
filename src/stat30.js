@@ -6,6 +6,11 @@ const rd = (x, k = 1) => (Math.round(x * 10 ** k) / 10 ** k + '').replace('.', '
 const ST = [['hp', 'Сердца', 'heart', 1, ''], ['dmg', 'Урон', 'sword', 2, ''], ['spd', 'Бег', 'speed', 1, ''], ['arm', 'Защита', 'armor', 0, '%'], ['cd', 'Умение, с', 'cd', 1, '', 1], ['ult', 'Заряд ульты', 'ult', 0, '%'], ['crit', 'Двойной удар', 'target', 0, '%'], ['coal', 'Угля за раз', 'coal', 0, '']];
 const WHY = { hp: 'Обычно у героя', dmg: 'Обычный удар героя', spd: 'Обычный бег героя', arm: '', cd: 'Обычная перезарядка', ult: 'Обычный заряд', crit: '', coal: 'Обычно за раз' };
 export const UB30 = {
+  // порядок рычагов цветными квадратами: сделанные с галочкой, нужный сейчас крупнее
+  seq30(o) {
+    const c = ['#ff6a50', '#5fe08a', '#6aa2ff']; if (o.k === 'budka' && o.st === 1) return `<span class="sq30">${o.cells.slice(0, 4).map((v, i) => `<i class="${i < o.hot ? 'ok' : i === o.hot ? 'on' : ''}" style="--c:${c[Math.round(v * 3)]}">${i < o.hot ? I.check : ''}</i>`).join('')}</span>`;
+    if (o.k === 'zast' && o.st === 2) { const s = o.parts[0].s; return `<span class="sq30"><i class="on" style="--c:${s > 0 && s < 4 ? c[s - 1] : '#4a4054'}">${s > 0 && s < 4 ? [I.star, I.elka, I.moon || I.star][s - 1] : ''}</i></span>`; } return '';
+  },
   // восемь карточек и раскрытая под ними строка источников
   stats30(P, me, L) {
     const S = parts30({ ...P, hero: me.hero, shell: me.shell || 0, lv: me.lv, eq: me.eq }, L.cars.fu, L.rel), on = this.so30, tile = ([k, n, ic, d, u, low]) => { const q = S[k], b = q.v - q.base, any = q.list.length; return `<button data-st="${k}" class="s30${on === k ? ' on' : ''}${any ? '' : ' z'}" aria-expanded="${on === k}">${I[ic] || I.star}<b>${rd(k === 'cd' ? q.v : q.v, d)}${u}</b><small>${n}</small><em class="${Math.abs(b) > 1e-6 ? (low ? b < 0 : b > 0) ? 'up' : 'dn' : ''}">${any ? `${rd(q.base, d)}${u} ${sg(b, d, u)}` : 'без бонусов'}</em></button>`; };

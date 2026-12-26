@@ -12,6 +12,7 @@ export const N8 = {
   },
   // ход мини-босса; own4 — оглушён по своей вине, это окно для удара
   mini(e, tg, bd, same, dt) {
+    if (this.suck30(e, dt)) return;
     const D = E[e.t], t = this.train, n = t.cars.length, mv = this.moving; e.age = (e.age || 0) + dt; e.cd -= dt;
     const walk = (x, z, v) => { const dx = x - e.x, dz = z - e.z, d = hyp(dx, dz) || 1, k = Math.min(1, v * dt / d); this.step9(e, e.x + dx * k, e.z + dz * k); if (d > .2) e.a += angd(Math.atan2(dz, dx), e.a) * Math.min(1, dt * 6); return d; }, face = k => { if (tg) e.a += angd(Math.atan2(tg.z - e.z, tg.x - e.x), e.a) * Math.min(1, dt * k); };
     if (e.o4) { e.st = 4; if ((e.stun -= dt) <= 0) { e.o4 = 0; e.st = 0; e.cd = .7; } return; } if (e.mvL !== mv) { e.mvL = mv; e.st = 0; e.cd = Math.max(e.cd, .6); }   // поезд тронулся или встал: начатый приём сбрасывается
