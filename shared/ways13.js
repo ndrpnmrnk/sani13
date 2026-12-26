@@ -1,7 +1,7 @@
 // Тёмный тоннель, гнилой мост и спящий великан. Подмешивается в Sim.
 import { T, E, BOSS, MINI, FLY, nutK, trainK } from './data.js'; import { W, FURN, carC, carX, rear, closed, carAt, pushOut } from './train.js'; import { spots } from './route.js';
 const R = Math.random, hyp = Math.hypot, cl = (x, a, b) => Math.max(a, Math.min(b, x)), r1 = x => +x.toFixed(1), r2 = x => +x.toFixed(2), pick = a => a[R() * a.length | 0];
-export const TUN = 40, LR = 6.4, MOST = 180, MBAD = 10, MCR = .45, GN = { r: 2.0, c: [-4.6, -2.2, .2, 2.4, 3.6] };   // длина тоннеля в секундах, радиус фонаря, длина моста в метрах, сколько секунд поезд терпит крен и с какого крена они идут, круги великана вдоль тела
+export const TUN = 40, LR = 6.4, MOST = 180, MBAD = 5.5, MCR = .45, GN = { r: 2.0, c: [-4.6, -2.2, .2, 2.4, 3.6] };   // длина тоннеля в секундах, радиус фонаря, длина моста в метрах, сколько секунд поезд терпит крен и с какого крена они идут, круги великана вдоль тела
 // сквозь великана не пройти
 export function pushG(g, o, r = .42) { for (const c of GN.c) { const dx = o.x - g.x - c, dz = o.z - g.z, q = GN.r * (c > 2 ? .8 : 1) + r, d = hyp(dx, dz); if (d < q && d > 1e-6) { const k = (q - d) / d; o.x += dx * k; o.z += dz * k; } } }
 export const V13 = {
