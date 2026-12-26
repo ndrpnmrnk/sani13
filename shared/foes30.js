@@ -8,8 +8,8 @@ export const X30 = {
   // десант с неба: по двое на вагон. На открытую платформу с ёлкой прыгают прямо к ней, тяжёлые туда не падают
   drop(t, n) {
     const c = this.train.cars, L = c.map((k, i) => i).filter(i => i); let i = 1; for (let k = 0; k < n; k++) {
-      if (k % 2 === 0) { i = this.bag30('d', L); if (!closed(c[i]) && HEAVY.has(t) && c.some(closed)) i = this.bag30('d', L); if (this.tl && i >= this.tl.i) i = 1; } const roof = closed(c[i]); let x = carC(i) + (R() - .5) * 8, z = (R() - .5) * 3.4;
-      if (!roof && hyp(x - TREE.x, z - TREE.z) < 2) { const a = R() * 6.28; x = TREE.x + Math.cos(a) * 2.6; z = cl(TREE.z + Math.sin(a) * 1.9, -1.9, 1.9); if (Math.abs(x - TREE.x) < 1.6) x = TREE.x + (Math.sign(x - TREE.x) || 1) * 2; } const e = this.spawn(t, x, z, roof ? 2 : 1); e.st = 8; e.tm = .75 + k * .16;
+      if (k % 2 === 0) { i = this.bag30('d', L); if (!closed(c[i]) && c.some(closed) && (HEAVY.has(t) || this.leg < 3 || R() < .5)) i = this.bag30('d', L); if (this.leg < 3 && !closed(c[i]) && c.some(closed)) i = c.findIndex(closed); if (this.tl && i >= this.tl.i) i = 1; } const roof = closed(c[i]); let x = carC(i) + (R() - .5) * 8, z = (R() - .5) * 3.4;
+      if (!roof && hyp(x - TREE.x, z - TREE.z) < 2) { const a = R() * 6.28; x = TREE.x + Math.cos(a) * 2.6; z = cl(TREE.z + Math.sin(a) * 1.9, -1.9, 1.9); if (Math.abs(x - TREE.x) < 1.6) x = TREE.x + (Math.sign(x - TREE.x) || 1) * 2; } const e = this.spawn(t, x, z, roof ? 2 : 1); if (!roof) e.cd += 1.4; e.st = 8; e.tm = .75 + k * .16;
     }
   },
   // стенка для того, кто бежит рядом: из мешка своего борта
@@ -36,5 +36,5 @@ export const X30 = {
     if (!mv && e.r < .75) { const P = panelsOf(this.train.cars), s = Math.sign(e.z) || 1, c = P.map((q, i) => i).filter(i => P[i].s === s && P[i].c).sort((a, b) => Math.abs(P[a].x - e.x) - Math.abs(P[b].x - e.x)); if (c.length && Math.abs(e.z) > W && Math.abs(P[c[0]].x - e.x) < 9) { e.pn = c[0]; e.st = 9; e.tm = .62; e.sx = e.x; e.sz = e.z; this.ev({ t: 'leap', i: e.id }); return true; } } return false;
   },
   // вокруг игрока уже трое: кому не хватило места, идёт к ёлке и стенам, а не топчется рядом
-  crowd30(e) { if ((e.wt30 = (e.wt30 || 0) + 1) > 3) { e.wt30 = 0; e.yk = 1; e.pn = undefined; e.bz30 = this.time + 5; } },
+  crowd30(e) { if ((e.wt30 = (e.wt30 || 0) + 1) > 6 && this.leg > 2) { e.wt30 = 0; e.yk = 1; e.pn = undefined; e.bz30 = this.time + 5; } },
 };
