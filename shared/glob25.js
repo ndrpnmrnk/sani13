@@ -3,9 +3,9 @@ import { BOSS, MINI, FLY, T, lv } from './data.js'; import { W, IN, rear, moveIn
 const R = Math.random, hyp = Math.hypot, C = Math.cos, S = Math.sin, cl = (x, a, b) => Math.max(a, Math.min(b, x)), r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100, K_ = p => 1 + .2 * lv(p, 'dmg'), big = e => BOSS.has(e.t) || MINI.has(e.t);
 // снегопад: радиус, дальше какого скачка прицела туча начинается заново, скорость тучи, когда град и сосульки (секунды), доля урона
 // малый шар: радиус, сколько стоит, сколько врагов, предел урона одному; купол: радиус, высота, рост, сколько держит, падение, урон
-export const GLB = { r: 1.55, fw: 2.6, v: 7, h: [1.1, 2.7], k: [.6, 1, 1.45], gr: 2.35, gT: [3, 3.5, 4], gN: [5, 7, 9], gd: [10, 13, 16], sh: 1.1, R: 7, H: 6.6, up: .55, hang: [2.5, 3.3, 4.1], dn: .42, hit: 12, miss: .33 };
-// туча идёт за прицелом. Резко увели прицел или отпустили кнопку — снег начинается сначала. Один и тот же счёт на сервере и на экране
-export function cloud25(g, x, z, l, now) { if (!g || now - g.t > .8 || g.l !== l || hyp(x - g.x, z - g.z) > GLB.fw) return { x, z, l, k: 0, t: now }; const dt = Math.min(.45, now - g.t), d = hyp(x - g.x, z - g.z), s = d > .001 ? Math.min(1, GLB.v * dt / d) : 0; g.x += (x - g.x) * s; g.z += (z - g.z) * s; g.k = Math.max(0, g.k + dt * (d > 1.1 ? -.6 : 1)); g.t = now; return g; }
+export const GLB = { r: 1.75, fw: 9, v: 9.5, h: [.9, 2.3], k: [.7, 1.02, 1.4], gr: 2.35, gT: [3, 3.5, 4], gN: [5, 7, 9], gd: [10, 13, 16], sh: 1.1, R: 7, H: 6.6, up: .55, hang: [2.5, 3.3, 4.1], dn: .42, hit: 12, miss: .33 };
+// туча плавно летит за прицелом и на лету немного слабеет. Отпустили кнопку или ушли на другой этаж — снег начинается сначала. Один и тот же счёт на сервере и на экране
+export function cloud25(g, x, z, l, now) { if (!g || now - g.t > .8 || g.l !== l || hyp(x - g.x, z - g.z) > GLB.fw) return { x, z, l, k: 0, t: now }; const dt = Math.min(.45, now - g.t), d = hyp(x - g.x, z - g.z), s = d > .001 ? Math.min(1, GLB.v * dt / d) : 0; g.x += (x - g.x) * s; g.z += (z - g.z) * s; g.k = Math.max(0, g.k + dt * (d > 1.6 ? -.35 : 1)); g.t = now; return g; }
 export const stage25 = (k, up = 0) => { const f = [1, .75, .55][up]; return k > GLB.h[1] * f ? 2 : k > GLB.h[0] * f ? 1 : 0; };
 export const miss25 = (hp, mx) => GLB.miss * cl((mx - hp) / Math.max(1, mx - 1), 0, 1);
 const can = e => !big(e) && !e.wt && !e.fake && !e.ctl && !e.pro && !e.gl && e.hp > 0 && e.st !== 8 && e.st !== 11 && e.st !== 12 && e.t !== T.lampa && e.t !== T.vagon && e.t !== T.naryv;
@@ -13,7 +13,7 @@ export const GL25 = {
   // ---------- снегопад ----------
   snow25(p, a, d, dmg, s) {
     const [x, z, l] = this.aimAt(p, a, cl(d, 1.2, s.range)), g = p.gs25 = cloud25(p.gs25, x, z, l, this.time), k = lv(p, 'gsnow'), q = stage25(g.k, k), n = p.gn25 = (p.gn25 || 0) + 1, r = GLB.r + .2 * k + .1 * q; this.pn = null; this.pk = .35;
-    this.area(g.x, g.z, r, dmg * GLB.k[q], p, q > 1 ? .6 : .1, 1, l, e => { e.slT = this.time + .7; }); if (q > 1 && lv(p, 'x_gice') && n % 4 === 0) { const L = this.en.filter(e => e.hp > 0 && !BOSS.has(e.t) && !e.gl && e.st !== 8 && e.st !== 12 && (e.lv === l || lvR(l, e)) && hyp(ex(e, g.x) - g.x, e.z - g.z) < r + e.r).slice(0, 3); for (const e of L) this.freeze(e, p, 1.4); } this.pk = undefined;
+    this.ev({ t: 'gs30', n: p.n, x: r2(g.x), z: r2(g.z), l, k: r1(g.k) }); this.area(g.x, g.z, r, dmg * GLB.k[q], p, q > 1 ? .6 : .1, 1, l, e => { e.slT = this.time + .7; }); if (q > 1 && lv(p, 'x_gice') && n % 4 === 0) { const L = this.en.filter(e => e.hp > 0 && !BOSS.has(e.t) && !e.gl && e.st !== 8 && e.st !== 12 && (e.lv === l || lvR(l, e)) && hyp(ex(e, g.x) - g.x, e.z - g.z) < r + e.r).slice(0, 3); for (const e of L) this.freeze(e, p, 1.4); } this.pk = undefined;
   },
   // враг оторвался от пола: отпускает всё, за что держался
   up25(e, o) { if (e.hg) this.unhug(e.hg); e.air25 = e.lv === 3; if (e.air25) e.lv = this.under(e.x, e.z); if (e.st === 7 || e.st === 9 || e.st === 10) { e.lv = 0; e.z = (Math.sign(e.z) || 1) * (W + 1.2); } Object.assign(e, { st: 13, gl: o, frz: 0, kx: 0, kz: 0, pull: 0, flee: 0, dnT: 0, at: null }); },
